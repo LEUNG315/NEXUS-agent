@@ -96,24 +96,23 @@ export const webFetchTool: ToolManifest = {
 
       const text = await response.text();
 
-      // Limit response to 5 MB, strip HTML for large pages
-      const MAX_RESPONSE_SIZE = 5 * 1024 * 1024;
-      if (text.length > MAX_RESPONSE_SIZE) {
-        const stripped = stripHtml(text).slice(0, 100_000);
-        return {
-          toolCallId: '',
-          output: stripped,
-          error: `Response too large (${(text.length/1024/1024).toFixed(1)}MB). Showing extracted text.`,
-        };
+      // Always strip HTML. Raw HTML is wasteful context — models don't need tags.
+      // For text/* content types, keep as-is.
+      const isHtml = text.trim().startsWith('<') || response.headers.get('content-type')?.includes('html');
+      let result: string;
+      if (isHtml) {
+        result = stripHtml(text);
+        // Hard cap at 20K chars. Beyond this, the model can't usefully process the output.
+        if (result.length > 20_000) {
+          result = result.slice(0, 20_000) + `\n\n[Truncated from ${(text.length/1024).toFixed(0)}KB HTML. Use targeted selectors or a more specific URL for narrower results.]`;
+        }
+      } else if (text.length > 50_000) {
+        result = text.slice(0, 50_000) + `\n\n[Truncated from ${(text.length/1024).toFixed(0)}KB. Fetch a more specific resource if needed.]`;
+      } else {
+        result = text;
       }
 
-      // For HTML > 500KB: strip tags to reduce noise for the model
-      if (text.length > 500 * 1024) {
-        const stripped = stripHtml(text);
-        return { toolCallId: '', output: stripped.slice(0, 200_000) };
-      }
-
-      return { toolCallId: '', output: text };
+      return { toolCallId: '', output: result };
     } catch (err) {
       if (err instanceof Error && err.name === 'AbortError') {
         return {
