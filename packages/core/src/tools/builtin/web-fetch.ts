@@ -3,6 +3,16 @@ import { checkSSRF } from '../../security/SSRFCheck.js';
 
 const DEFAULT_TIMEOUT_MS = 30_000;
 
+function stripHtml(html: string): string {
+  return html
+    .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
+    .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&[a-z]+;/gi, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
 async function fetchWithTimeout(url: string, timeoutMs: number): Promise<Response> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -86,21 +96,24 @@ export const webFetchTool: ToolManifest = {
 
       const text = await response.text();
 
-      // Limit response size to 1 MB
-      const MAX_RESPONSE_SIZE = 1 * 1024 * 1024;
+      // Limit response to 5 MB, strip HTML for large pages
+      const MAX_RESPONSE_SIZE = 5 * 1024 * 1024;
       if (text.length > MAX_RESPONSE_SIZE) {
-        const truncated = text.slice(0, MAX_RESPONSE_SIZE);
+        const stripped = stripHtml(text).slice(0, 100_000);
         return {
           toolCallId: '',
-          output: truncated,
-          error: `Response truncated: size ${text.length} exceeds max ${MAX_RESPONSE_SIZE} bytes`,
+          output: stripped,
+          error: `Response too large (${(text.length/1024/1024).toFixed(1)}MB). Showing extracted text.`,
         };
       }
 
-      return {
-        toolCallId: '',
-        output: text,
-      };
+      // For HTML > 500KB: strip tags to reduce noise for the model
+      if (text.length > 500 * 1024) {
+        const stripped = stripHtml(text);
+        return { toolCallId: '', output: stripped.slice(0, 200_000) };
+      }
+
+      return { toolCallId: '', output: text };
     } catch (err) {
       if (err instanceof Error && err.name === 'AbortError') {
         return {

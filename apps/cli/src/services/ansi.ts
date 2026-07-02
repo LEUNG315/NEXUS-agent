@@ -138,7 +138,28 @@ export function writeToolOutput(toolName: string, output: string | undefined, er
   if (error) {
     writeOut(red(`  ✗ ${toolName}: ${error.slice(0, 120)}`) + '\n');
   } else if (output) {
-    const summary = output.replace(/\n/g, ' ').slice(0, 150).trim();
+    let summary: string;
+    // Try to show meaningful content, not raw JSON
+    try {
+      const parsed = JSON.parse(output);
+      if (parsed && typeof parsed === 'object') {
+        if (Array.isArray(parsed.results) && parsed.results.length > 0) {
+          summary = `${parsed.results.length} results`;
+          const first = parsed.results[0];
+          if (first?.title) summary += `: ${String(first.title).slice(0, 80)}`;
+        } else if (parsed.query) {
+          summary = `query="${String(parsed.query).slice(0, 60)}"`;
+        } else if (parsed.chart || parsed.data) {
+          summary = `data received (${output.length.toLocaleString()} chars)`;
+        } else {
+          summary = output.replace(/\n/g, ' ').slice(0, 120).trim();
+        }
+      } else {
+        summary = output.replace(/\n/g, ' ').slice(0, 120).trim();
+      }
+    } catch {
+      summary = output.replace(/\n/g, ' ').slice(0, 120).trim();
+    }
     writeOut(dim(`  │ ${summary}`) + '\n');
   }
 }

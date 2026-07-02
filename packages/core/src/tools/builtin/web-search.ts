@@ -54,13 +54,8 @@ export const webSearchTool: ToolManifest = {
     if (!config) {
       return {
         toolCallId: '',
-        output: JSON.stringify({
-          query,
-          results: [],
-          message:
-            'Web search is not configured. Please set up a search API key in the configuration settings. ' +
-            'Supported providers include SerpAPI, Brave Search, and Google Custom Search.',
-        }),
+        output: '',
+        error: 'Web search is not configured. Set up a search API key in settings. Supported: SerpAPI, Brave Search, Google Custom Search.',
       };
     }
 
