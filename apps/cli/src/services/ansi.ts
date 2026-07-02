@@ -91,41 +91,37 @@ export function writeDivider(char?: string, width?: number): void {
 }
 
 export function writeSeparator(): void {
-  writeOut('\n');
+  writeOut(dim('─'.repeat(Math.min(termWidth(), 80))) + '\n\n');
 }
 
 export function writeRoleLabel(role: 'user' | 'assistant'): void {
   if (role === 'user') {
-    writeOut(dim('▸ ') + white('You') + '\n');
+    writeOut(cyan('▸ You') + '\n');
   } else {
-    writeOut(dim('◂ ') + accent('Assistant') + '\n');
+    writeOut(accent('◂ Assistant') + '\n');
   }
 }
 
 export function writeToolBanner(name: string, status: 'running' | 'done' | 'error'): void {
-  if (status === 'running') {
-    writeOut(`  ${dim(name)} ${yellow('…')}\n`);
-  } else if (status === 'done') {
-    writeOut(`  ${dim(name)} ${dim('✓')}\n`);
-  } else {
-    writeOut(`  ${red(name)} ${red('✗')}\n`);
-  }
+  const statusIcon = status === 'running' ? yellow(' ⟳')
+    : status === 'done' ? green(' ✓')
+    : red(' ✗');
+  writeOut(`  ${yellow('⚙')} ${name}${statusIcon}\n`);
 }
 
 export function writeCostLine(totalTokens: number, cost: number, breakdown?: { inputTokens: number; outputTokens: number; cacheRead?: number }): void {
-  const parts: string[] = [];
   if (breakdown) {
-    parts.push(`${(breakdown.inputTokens + breakdown.outputTokens).toLocaleString()} tokens`);
+    const parts = [`${breakdown.inputTokens.toLocaleString()}→${breakdown.outputTokens.toLocaleString()} tokens`];
     if (breakdown.cacheRead && breakdown.cacheRead > 0) {
       const totalInput = breakdown.inputTokens + breakdown.cacheRead;
       const pct = Math.round((breakdown.cacheRead / totalInput) * 100);
-      parts.push(`${pct}% cached`);
+      parts.push(`cache: ${breakdown.cacheRead.toLocaleString()}t saved (${pct}%)`);
     }
+    parts.push(`$${cost.toFixed(4)}`);
+    writeOut(dim(`  ${parts.join(' · ')}`) + '\n');
   } else {
-    parts.push(`${totalTokens.toLocaleString()} tokens`);
+    writeOut(dim(`  ${totalTokens.toLocaleString()} tokens · $${cost.toFixed(4)}`) + '\n');
   }
-  parts.push(`$${cost.toFixed(4)}`);
-  writeOut(dim(`  ${parts.join(' · ')}`) + '\n');
 }
 
 /** Thinking line: writes with \r to overwrite. MUST use direct stderr to avoid newlines. */
@@ -171,9 +167,9 @@ export function writeToolOutput(toolName: string, output: string | undefined, er
 /** Write a list of modified files (from tool execution). */
 export function writeFileChanges(files: string[]): void {
   if (files.length === 0) return;
-  const list = files.slice(0, 3).join(', ');
-  const more = files.length > 3 ? ` +${files.length - 3} more` : '';
-  writeOut(dim(`  ${list}${more}`) + '\n');
+  const list = files.slice(0, 5).join(', ');
+  const more = files.length > 5 ? ` +${files.length - 5} more` : '';
+  writeOut(dim(`  📄 ${list}${more}`) + '\n');
 }
 
 export function writeError(text: string): void {
@@ -193,16 +189,30 @@ export function writeApprovalPrompt(toolName: string, toolArgs: Record<string, u
 /** Write a streaming activity indicator to stderr so it stays visible as output scrolls. */
 export function writeStreamStatus(doneTokens?: number, cost?: number): void {
   if (doneTokens !== undefined && doneTokens > 0) {
-    writeOut(dim(`  ${doneTokens.toLocaleString()} tokens · $${(cost ?? 0).toFixed(4)}`) + '\n');
+    writeOut(dim(`  ● ${doneTokens.toLocaleString()} tokens · $${(cost ?? 0).toFixed(4)}`) + '\n');
   } else {
-    writeOut(dim('  …') + '\n');
+    writeOut(dim('  ● streaming') + '\n');
   }
 }
 
 // ── Banner ────────────────────────────────────────────────────────
 
 export function writeBanner(): void {
-  process.stderr.write(dim('nexus') + '\n');
+  const grad = [
+    hex(0xc084fc), hex(0xb57aee), hex(0xa36fdd), hex(0x8e5bcb), hex(0x7c3aed), hex(0x6d28d9),
+  ];
+  const lines = [
+    '███╗   ██╗███████╗██╗  ██╗██╗   ██╗███████╗',
+    '████╗  ██║██╔════╝╚██╗██╔╝██║   ██║██╔════╝',
+    '██╔██╗ ██║█████╗   ╚███╔╝ ██║   ██║███████╗',
+    '██║╚██╗██║██╔══╝   ██╔██╗ ██║   ██║╚════██║',
+    '██║ ╚████║███████╗██╔╝ ██╗╚██████╔╝███████║',
+    '╚═╝  ╚═══╝╚══════╝╚═╝  ╚═╝ ╚═════╝ ╚══════╝',
+  ];
+  for (let i = 0; i < lines.length; i++) {
+    process.stderr.write(colorText(lines[i], grad[i] ?? C_ACCENT) + '\n');
+  }
+  process.stderr.write(dim('Nexus AI — Terminal-native software engineering agent') + '\n');
 }
 
 // ── Markdown rendering ────────────────────────────────────────────
@@ -391,16 +401,14 @@ export function writeMarkdown(content: string, highlighter?: SyntaxHighlighter):
         codeBuf = '';
       } else {
         inCode = false;
-        // Render code block
+        // Render code block with clean style (no box decorations)
         const code = codeBuf.trimEnd();
-        writeOut(dim(`┌─ ${codeLang || 'code'} `.padEnd(Math.min(termWidth(), 60), '─')) + '\n');
         if (code) {
           const highlightedLines = hl.highlight(code, codeLang || undefined);
           for (const hlLine of highlightedLines) {
-            writeOut(hlLine + '\n');
+            writeOut(dim('  │ ') + hlLine + '\n');
           }
         }
-        writeOut(dim('└' + '─'.repeat(Math.min(termWidth() - 1, 59))) + '\n');
         codeBuf = '';
         codeLang = '';
       }
@@ -433,12 +441,11 @@ export function writeMarkdown(content: string, highlighter?: SyntaxHighlighter):
       continue;
     }
 
-    // Headers with hierarchy
+    // Headers
     if (line.startsWith('# ')) {
       const text = line.slice(2).trim();
       if (!prevBlank) writeOut('\n');
       writeOut(bold(white(text)) + '\n');
-      writeOut(dim('─'.repeat(Math.min(text.length + 2, termWidth()))) + '\n');
       prevBlank = false;
     } else if (line.startsWith('## ')) {
       const text = line.slice(3).trim();
@@ -448,28 +455,24 @@ export function writeMarkdown(content: string, highlighter?: SyntaxHighlighter):
     } else if (line.startsWith('### ')) {
       const text = line.slice(4).trim();
       if (!prevBlank) writeOut('\n');
-      writeOut(bold(accent(text)) + '\n');
+      writeOut(bold(text) + '\n');
       prevBlank = false;
 
     // Lists
     } else if (/^[\s]*-\s+\[ \]\s/.test(line)) {
-      // Unchecked checklist
       const text = line.replace(/^[\s]*-\s+\[ \]\s/, '');
-      writeOut('  ' + dim('☐') + ' ' + applyInlineFormatting(text) + '\n');
+      writeOut('  ' + dim('- [ ]') + ' ' + applyInlineFormatting(text) + '\n');
       prevBlank = false;
     } else if (/^[\s]*-\s+\[x\]\s/i.test(line)) {
-      // Checked checklist
       const text = line.replace(/^[\s]*-\s+\[[xX]\]\s/, '');
-      writeOut('  ' + green('☑') + ' ' + applyInlineFormatting(text) + '\n');
+      writeOut('  ' + dim('- [x]') + ' ' + applyInlineFormatting(text) + '\n');
       prevBlank = false;
     } else if (/^[\s]*[-*+]\s/.test(line)) {
-      // Bullet list
       const indent = line.match(/^(\s*)/)?.[1]?.length ?? 0;
       const text = line.replace(/^[\s]*[-*+]\s/, '');
-      writeOut(' '.repeat(indent + 2) + accent('•') + ' ' + applyInlineFormatting(text) + '\n');
+      writeOut(' '.repeat(indent + 2) + dim('-') + ' ' + applyInlineFormatting(text) + '\n');
       prevBlank = false;
     } else if (/^[\s]*\d+[.)]\s/.test(line)) {
-      // Numbered list
       const indent = line.match(/^(\s*)/)?.[1]?.length ?? 0;
       const numMatch = line.match(/^[\s]*(\d+)[.)]\s/);
       const num = numMatch?.[1] ?? '';
@@ -497,11 +500,11 @@ export function writeMarkdown(content: string, highlighter?: SyntaxHighlighter):
   // Flush any remaining table at end of input
   flushTable();
 
-  // Unclosed code block — flush as-is
+  // Unclosed code block — flush with subtle border
   if (inCode && codeBuf.trim()) {
-    writeOut(dim('┌─ ' + (codeLang || 'code') + ' '.repeat(Math.min(termWidth(), 60))) + '\n');
-    writeOut(codeBuf.trimEnd() + '\n');
-    writeOut(dim('└' + '─'.repeat(Math.min(termWidth() - 1, 59))) + '\n');
+    codeBuf.trimEnd().split('\n').forEach((codeLine: string) => {
+      writeOut(dim('  │ ') + codeLine + '\n');
+    });
   }
 }
 
