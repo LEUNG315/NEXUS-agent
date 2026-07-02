@@ -4,13 +4,21 @@ import { checkSSRF } from '../../security/SSRFCheck.js';
 const DEFAULT_TIMEOUT_MS = 30_000;
 
 function stripHtml(html: string): string {
-  return html
-    .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
-    .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&[a-z]+;/gi, ' ')
-    .replace(/\s{2,}/g, ' ')
-    .trim();
+  let result = html;
+  // Remove entire boilerplate sections: nav, footer, header, aside, script, style, noscript, iframe, form, svg
+  const BLOCK_TAGS = ['script', 'style', 'noscript', 'nav', 'footer', 'header', 'aside', 'iframe', 'form', 'svg', 'select', 'textarea', 'figure', 'figcaption'];
+  for (const tag of BLOCK_TAGS) {
+    result = result.replace(new RegExp(`<${tag}[^>]*>[\\s\\S]*?<\\/${tag}>`, 'gi'), '');
+  }
+  // Remove self-closing/void boilerplate elements
+  result = result.replace(/<(?:link|meta|base)[^>]*\/?>/gi, '');
+  // Strip remaining HTML tags
+  result = result.replace(/<[^>]+>/g, ' ');
+  // Decode common entities
+  result = result.replace(/&amp;/gi, '&').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>').replace(/&quot;/gi, '"').replace(/&#x27;/gi, "'").replace(/&#(\d+);/gi, (_m, n) => String.fromCodePoint(parseInt(n, 10)));
+  // Collapse whitespace
+  result = result.replace(/\s{2,}/g, ' ').trim();
+  return result;
 }
 
 async function fetchWithTimeout(url: string, timeoutMs: number): Promise<Response> {
