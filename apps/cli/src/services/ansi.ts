@@ -91,37 +91,41 @@ export function writeDivider(char?: string, width?: number): void {
 }
 
 export function writeSeparator(): void {
-  writeOut(dim('─'.repeat(Math.min(termWidth(), 80))) + '\n\n');
+  writeOut('\n');
 }
 
 export function writeRoleLabel(role: 'user' | 'assistant'): void {
   if (role === 'user') {
-    writeOut(cyan('▸ You') + '\n');
+    writeOut(dim('▸ ') + white('You') + '\n');
   } else {
-    writeOut(accent('◂ Assistant') + '\n');
+    writeOut(dim('◂ ') + accent('Assistant') + '\n');
   }
 }
 
 export function writeToolBanner(name: string, status: 'running' | 'done' | 'error'): void {
-  const statusIcon = status === 'running' ? yellow(' ⟳')
-    : status === 'done' ? green(' ✓')
-    : red(' ✗');
-  writeOut(`  ${yellow('⚙')} ${name}${statusIcon}\n`);
+  if (status === 'running') {
+    writeOut(`  ${dim(name)} ${yellow('…')}\n`);
+  } else if (status === 'done') {
+    writeOut(`  ${dim(name)} ${dim('✓')}\n`);
+  } else {
+    writeOut(`  ${red(name)} ${red('✗')}\n`);
+  }
 }
 
 export function writeCostLine(totalTokens: number, cost: number, breakdown?: { inputTokens: number; outputTokens: number; cacheRead?: number }): void {
+  const parts: string[] = [];
   if (breakdown) {
-    const parts = [`${breakdown.inputTokens.toLocaleString()}→${breakdown.outputTokens.toLocaleString()} tokens`];
+    parts.push(`${(breakdown.inputTokens + breakdown.outputTokens).toLocaleString()} tokens`);
     if (breakdown.cacheRead && breakdown.cacheRead > 0) {
       const totalInput = breakdown.inputTokens + breakdown.cacheRead;
       const pct = Math.round((breakdown.cacheRead / totalInput) * 100);
-      parts.push(`cache: ${breakdown.cacheRead.toLocaleString()}t saved (${pct}%)`);
+      parts.push(`${pct}% cached`);
     }
-    parts.push(`$${cost.toFixed(4)}`);
-    writeOut(dim(`  ${parts.join(' · ')}`) + '\n');
   } else {
-    writeOut(dim(`  ${totalTokens.toLocaleString()} tokens · $${cost.toFixed(4)}`) + '\n');
+    parts.push(`${totalTokens.toLocaleString()} tokens`);
   }
+  parts.push(`$${cost.toFixed(4)}`);
+  writeOut(dim(`  ${parts.join(' · ')}`) + '\n');
 }
 
 /** Thinking line: writes with \r to overwrite. MUST use direct stderr to avoid newlines. */
@@ -167,9 +171,9 @@ export function writeToolOutput(toolName: string, output: string | undefined, er
 /** Write a list of modified files (from tool execution). */
 export function writeFileChanges(files: string[]): void {
   if (files.length === 0) return;
-  const list = files.slice(0, 5).join(', ');
-  const more = files.length > 5 ? ` +${files.length - 5} more` : '';
-  writeOut(dim(`  📄 ${list}${more}`) + '\n');
+  const list = files.slice(0, 3).join(', ');
+  const more = files.length > 3 ? ` +${files.length - 3} more` : '';
+  writeOut(dim(`  ${list}${more}`) + '\n');
 }
 
 export function writeError(text: string): void {
@@ -189,30 +193,16 @@ export function writeApprovalPrompt(toolName: string, toolArgs: Record<string, u
 /** Write a streaming activity indicator to stderr so it stays visible as output scrolls. */
 export function writeStreamStatus(doneTokens?: number, cost?: number): void {
   if (doneTokens !== undefined && doneTokens > 0) {
-    writeOut(dim(`  ● ${doneTokens.toLocaleString()} tokens · $${(cost ?? 0).toFixed(4)}`) + '\n');
+    writeOut(dim(`  ${doneTokens.toLocaleString()} tokens · $${(cost ?? 0).toFixed(4)}`) + '\n');
   } else {
-    writeOut(dim('  ● streaming') + '\n');
+    writeOut(dim('  …') + '\n');
   }
 }
 
 // ── Banner ────────────────────────────────────────────────────────
 
 export function writeBanner(): void {
-  const grad = [
-    hex(0xc084fc), hex(0xb57aee), hex(0xa36fdd), hex(0x8e5bcb), hex(0x7c3aed), hex(0x6d28d9),
-  ];
-  const lines = [
-    '███╗   ██╗███████╗██╗  ██╗██╗   ██╗███████╗',
-    '████╗  ██║██╔════╝╚██╗██╔╝██║   ██║██╔════╝',
-    '██╔██╗ ██║█████╗   ╚███╔╝ ██║   ██║███████╗',
-    '██║╚██╗██║██╔══╝   ██╔██╗ ██║   ██║╚════██║',
-    '██║ ╚████║███████╗██╔╝ ██╗╚██████╔╝███████║',
-    '╚═╝  ╚═══╝╚══════╝╚═╝  ╚═╝ ╚═════╝ ╚══════╝',
-  ];
-  for (let i = 0; i < lines.length; i++) {
-    process.stderr.write(colorText(lines[i], grad[i] ?? C_ACCENT) + '\n');
-  }
-  process.stderr.write(dim('Nexus AI — Terminal-native software engineering agent') + '\n');
+  process.stderr.write(dim('nexus') + '\n');
 }
 
 // ── Markdown rendering ────────────────────────────────────────────
