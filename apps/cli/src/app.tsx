@@ -890,9 +890,10 @@ const App: React.FC = () => {
               const toolName = toolNameMap.get(event.result.toolCallId) ?? 'tool';
               writeToolBanner(toolName, event.result.error ? 'error' : 'done');
               writeToolOutput(toolName, event.result.output, event.result.error);
-              // Inline status so user sees activity even when Ink footer scrolls up
+              // Only extract file paths from edit tools (not web-fetch/web-search etc.)
+              const editTools = new Set(['write', 'edit', 'multi-edit', 'notebook-edit', 'Write', 'Edit', 'MultiEdit', 'NotebookEdit']);
               writeStreamStatus();
-              if (!event.result.error && event.result.output) {
+              if (!event.result.error && event.result.output && editTools.has(toolName)) {
                 try {
                   const pm = event.result.output.match(/(?:^|\s)((?:\/[^\s"'`\]]+|[\w.-]+\/[\w.\/-]+\.(?:ts|tsx|js|jsx|py|rs|go|java|rb|json|md|yaml|yml|toml)))/gm);
                   if (pm) for (const m of pm) { const p = m.trim(); if (p.length>1&&p.includes('/')) filesSeen.add(p); }

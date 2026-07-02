@@ -134,11 +134,12 @@ export class ToolExecutor {
     const approvalDecision = this.approval?.check(toolCall.name, toolCall.arguments) ?? 'ask-user';
     const permission = this.permissionManager.checkPermission(toolCall.name);
 
-    // Allow if either SmartApproval or ToolPermissionManager says allow
-    const effectivePermission =
-      approvalDecision === 'allow' || permission === 'allow' ? 'allow' :
-      approvalDecision === 'deny' || permission === 'deny' ? 'deny' :
-      'ask-user';
+    // Allow if: SmartApproval, ToolPermissionManager, OR manifest default says allow
+    // (and no source explicitly says deny)
+    const manifestDefault = manifest.permission;
+    const anyAllow = approvalDecision === 'allow' || permission === 'allow' || manifestDefault === 'allow';
+    const anyDeny = approvalDecision === 'deny' || permission === 'deny';
+    const effectivePermission = anyDeny ? 'deny' : anyAllow ? 'allow' : 'ask-user';
 
     if (effectivePermission === 'deny') {
       audit.logPermission(toolCall.name, 'deny', sessionId, this.traceId);

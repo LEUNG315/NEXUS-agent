@@ -14,3 +14,9 @@ Thumbs.db
 *.tsbuildinfo
 __pycache__/
 *.pyc
+*.bak
+*.bak2
+*.full-bak
+*.db
+*.db-shm
+*.db-wal
