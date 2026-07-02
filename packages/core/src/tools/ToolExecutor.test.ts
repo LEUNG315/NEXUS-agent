@@ -168,7 +168,7 @@ describe('ToolExecutor', () => {
     });
 
     it('returns needsConfirmation when permission is ask-user', async () => {
-      const manifest = makeToolManifest();
+      const manifest = makeToolManifest({ permission: 'ask-user' });
       registry.register(manifest);
       permissionManager.setMode('strict');
 

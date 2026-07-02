@@ -6,6 +6,17 @@ import { webSearchTool, setWebSearchConfigGetter } from './web-search.js';
 const mockFetch = vi.fn();
 vi.stubGlobal('fetch', mockFetch);
 
+// Helper to create mock responses with the headers.get() method the tool now uses
+function mockResponse(body: string, status = 200, statusText = 'OK', contentType = 'text/html') {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    statusText,
+    headers: { get: (name: string) => name === 'content-type' ? contentType : null },
+    text: async () => body,
+  };
+}
+
 describe('webFetchTool', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -18,31 +29,30 @@ describe('webFetchTool', () => {
 
   // --- Happy path ---
 
-  it('fetches a URL and returns the response text', async () => {
-    mockFetch.mockResolvedValueOnce({
-      ok: true,
-      status: 200,
-      statusText: 'OK',
-      text: async () => '<html><body>Hello</body></html>',
-    });
+  it('fetches a URL and returns cleaned article text', async () => {
+    mockFetch.mockResolvedValueOnce(mockResponse(
+      '<html><head><title>Test</title></head><body>' +
+      '<nav>Home About Contact</nav>' +
+      '<article><h1>Test Article</h1>' +
+      '<p>Scientists have discovered something remarkable in the deep ocean.</p>' +
+      '<p>The discovery sheds new light on how marine life adapts to extreme pressure.</p>' +
+      '<p>Researchers spent many years studying this phenomenon in great detail.</p>' +
+      '</article>' +
+      '<footer>Copyright 2025</footer></body></html>'
+    ));
 
     const result = await webFetchTool.handler({ url: 'https://example.com' });
 
     expect(result.error).toBeUndefined();
-    expect(result.output).toContain('Hello');
-    expect(mockFetch).toHaveBeenCalledWith(
-      'https://example.com',
-      expect.objectContaining({ signal: expect.any(AbortSignal) }),
-    );
+    // Readability extracts article text, stripping nav/footer
+    expect(result.output).toContain('Scientists');
+    expect(result.output).toContain('discovery');
+    expect(result.output).not.toContain('Home');
+    expect(result.output).not.toContain('Copyright');
   });
 
-  it('handles HTTP URLs (non-HTTPS)', async () => {
-    mockFetch.mockResolvedValueOnce({
-      ok: true,
-      status: 200,
-      statusText: 'OK',
-      text: async () => 'http response',
-    });
+  it('handles plain text HTTP responses', async () => {
+    mockFetch.mockResolvedValueOnce(mockResponse('http response', 200, 'OK', 'text/plain'));
 
     const result = await webFetchTool.handler({ url: 'http://example.com' });
 
@@ -51,12 +61,7 @@ describe('webFetchTool', () => {
   });
 
   it('handles JSON API responses', async () => {
-    mockFetch.mockResolvedValueOnce({
-      ok: true,
-      status: 200,
-      statusText: 'OK',
-      text: async () => '{"key": "value"}',
-    });
+    mockFetch.mockResolvedValueOnce(mockResponse('{"key": "value"}', 200, 'OK', 'application/json'));
 
     const result = await webFetchTool.handler({ url: 'https://api.example.com/data' });
 
@@ -142,21 +147,15 @@ describe('webFetchTool', () => {
     expect(result.error).toContain('timed out');
   });
 
-  it('truncates response exceeding 1 MB', async () => {
-    const largeBody = 'x'.repeat(2 * 1024 * 1024); // 2 MB
-    mockFetch.mockResolvedValueOnce({
-      ok: true,
-      status: 200,
-      statusText: 'OK',
-      text: async () => largeBody,
-    });
+  it('truncates large text responses at 50KB', async () => {
+    const largeBody = 'x'.repeat(200 * 1024); // 200 KB
+    mockFetch.mockResolvedValueOnce(mockResponse(largeBody, 200, 'OK', 'text/plain'));
 
     const result = await webFetchTool.handler({ url: 'https://large.example.com' });
 
-    // Result has output (truncated) and an error about truncation
-    expect(result.output.length).toBeLessThanOrEqual(1024 * 1024);
-    expect(result.error).toContain('truncated');
-    expect(result.error).toContain('1');
+    // Output should be truncated to 50KB
+    expect(result.output.length).toBeLessThanOrEqual(55_000);
+    expect(result.output).toContain('Truncated');
   });
 });
 
@@ -174,15 +173,13 @@ describe('webSearchTool', () => {
 
   // --- Not configured ---
 
-  it('returns a message when search is not configured', async () => {
+  it('returns an error when search is not configured', async () => {
     setWebSearchConfigGetter(() => null);
 
     const result = await webSearchTool.handler({ query: 'test query' });
 
-    expect(result.error).toBeUndefined();
-    const output = JSON.parse(result.output);
-    expect(output.message).toContain('not configured');
-    expect(output.results).toHaveLength(0);
+    expect(result.output).toBe('');
+    expect(result.error).toContain('Web search is not configured');
   });
 
   it('returns an error when API key is missing', async () => {
