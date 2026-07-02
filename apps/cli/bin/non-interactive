@@ -1,0 +1,6 @@
+#!/bin/sh
+set -e
+if command -v readlink >/dev/null 2>&1; then SCRIPT="$(readlink -f "$0")"; else SCRIPT="$0"; fi
+BASEDIR="$(cd "$(dirname "$SCRIPT")" && pwd)"
+cd "$BASEDIR/../.."
+exec node "$BASEDIR/../dist/non-interactive.js" "$@"

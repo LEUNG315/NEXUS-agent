@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.env
+*.enc
+out/
+.forge/
+.vite/
+*.log
+.DS_Store
+Thumbs.db
+.nexus/
+.claude/
+.omc/
+*.tsbuildinfo
+__pycache__/
+*.pyc

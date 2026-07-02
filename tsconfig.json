@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "composite": true
+  },
+  "references": [
+    { "path": "packages/shared" },
+    { "path": "packages/core" },
+    { "path": "packages/memory" },
+    { "path": "packages/storage" },
+    { "path": "apps/cli" }
+  ],
+  "files": []
+}

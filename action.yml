@@ -1,0 +1,106 @@
+name: Nexus AI Code Review
+description: 'Automated PR review and auto-fix using Nexus AI'
+
+inputs:
+  github_token:
+    description: 'GitHub token for API access'
+    required: true
+    default: ${{ github.token }}
+  model:
+    description: 'Model to use (provider/model_id)'
+    required: false
+    default: 'anthropic/claude-sonnet-4-6'
+  api_key:
+    description: 'API key for the provider'
+    required: true
+  auto_fix:
+    description: 'Automatically commit fixes for review findings'
+    required: false
+    default: 'false'
+  max_files:
+    description: 'Maximum number of files to review'
+    required: false
+    default: '50'
+
+runs:
+  using: composite
+  steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+
+    - name: Install Nexus
+      shell: bash
+      run: npm install -g nexus-ai
+
+    - name: Configure Nexus
+      shell: bash
+      run: |
+        mkdir -p .nexus/config
+        echo '{"type":"${{ inputs.model }}","apiKey":"${{ inputs.api_key }}"}' | \
+          NEXUS_NON_INTERACTIVE=1 nexus --quick-add anthropic "${{ inputs.api_key }}"
+
+    - name: Get PR diff
+      id: diff
+      shell: bash
+      run: |
+        git diff origin/${{ github.base_ref }}...HEAD > /tmp/pr.diff
+        echo "files=$(git diff origin/${{ github.base_ref }}...HEAD --name-only | head -n ${{ inputs.max_files }} | wc -l)" >> $GITHUB_OUTPUT
+
+    - name: Run Nexus review
+      id: review
+      shell: bash
+      run: |
+        REVIEW_PROMPT=$(cat <<'REVIEWEOF'
+        Review this PR diff. For each issue found, report:
+        - Severity (critical/high/medium/low)
+        - File and line range
+        - Description of the issue
+        - Suggested fix
+
+        Focus on: security vulnerabilities, logic errors, performance regressions, race conditions, and code style violations.
+
+        Format output as a structured review comment.
+        REVIEWEOF
+        )
+        echo "$REVIEW_PROMPT" | NEXUS_NON_INTERACTIVE=1 nexus > /tmp/review.jsonl
+
+    - name: Post review comment
+      if: always() && steps.review.outcome == 'success'
+      shell: bash
+      run: |
+        CONTENT=$(cat /tmp/review.jsonl | grep '"type":"done"' | jq -r '.data.content // empty')
+        if [ -n "$CONTENT" ]; then
+          gh pr comment ${{ github.event.pull_request.number }} --body "$CONTENT"
+        fi
+      env:
+        GITHUB_TOKEN: ${{ inputs.github_token }}
+
+    - name: Auto-fix (optional)
+      if: inputs.auto_fix == 'true' && steps.review.outcome == 'success'
+      shell: bash
+      run: |
+        FIX_PROMPT=$(cat <<'FIXEOF'
+        Apply fixes for all issues found in the PR diff at /tmp/pr.diff.
+        Make minimal, targeted changes. Do not refactor unrelated code.
+        After applying fixes, verify each change is correct.
+        FIXEOF
+        )
+        echo "$FIX_PROMPT" | NEXUS_NON_INTERACTIVE=1 nexus
+        if [ -n "$(git diff --name-only)" ]; then
+          git config user.name "nexus-ai[bot]"
+          git config user.email "nexus-ai[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "fix: auto-fix review findings"
+          git push
+        fi
+
+branding:
+  icon: 'zap'
+  color: 'purple'

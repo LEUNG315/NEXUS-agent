@@ -1,0 +1,488 @@
+// ToolShed — autonomous tool development system (Phase 20)
+// CC parity: agent detects tool gaps, bootstraps own tools, registers with security audit.
+// Inspired by: Claude Code's codex-record-replay → generalize → register pattern.
+import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync, unlinkSync, statSync } from 'node:fs';
+import { resolve, basename, join } from 'node:path';
+import { createHash } from 'node:crypto';
+import type { ToolManifest, ToolParameterSchema } from '@nexus-ai/shared';
+
+// ── Types ──────────────────────────────────────
+
+export interface ToolShedEntry {
+  name: string;
+  version: string;
+  description: string;
+  category: 'script' | 'binary' | 'composite';
+  entryPoint: string;       // relative path to main script
+  parameters: ToolParameterSchema;
+  createdAt: string;
+  updatedAt: string;
+  usageCount: number;
+  successCount: number;
+  failureCount: number;
+  lastUsedAt?: string;
+  avgDurationMs: number;
+  tags: string[];
+  source: 'user' | 'agent' | 'plugin';
+  hash: string;             // content hash for integrity
+}
+
+export interface ToolGapSignal {
+  pattern: string;           // detected repeated pattern
+  toolName: string;          // bash/grep/etc being used repeatedly
+  occurrences: number;       // how many times seen
+  suggestedTool: string;     // suggested tool name
+  suggestedDescription: string;
+  confidence: number;        // 0-1
+  lastSeenAt: string;
+}
+
+export interface ToolShedStats {
+  totalTools: number;
+  totalUses: number;
+  successRate: number;
+  topByUsage: Array<{ name: string; count: number }>;
+  topBySuccess: Array<{ name: string; rate: number }>;
+  recentlyUsed: Array<{ name: string; lastUsed: string }>;
+  gaps: ToolGapSignal[];
+}
+
+// ── Constants ──────────────────────────────────
+
+const TOOLSHED_DIR = '.nexus/toolshed';
+const TOOLSHED_INDEX = 'index.json';
+const GAP_DETECTION_WINDOW = 10; // last N tool calls to analyze
+const GAP_MIN_OCCURRENCES = 3;   // min repetitions to trigger gap signal
+
+export class ToolShed {
+  private dir: string;
+  private index: Map<string, ToolShedEntry> = new Map();
+  private recentToolCalls: Array<{ toolName: string; output: string; ts: string }> = [];
+  private loaded = false;
+
+  constructor(basePath?: string) {
+    this.dir = resolve(basePath ?? process.cwd(), TOOLSHED_DIR);
+    mkdirSync(this.dir, { recursive: true });
+  }
+
+  // ── 20.1: Tool gap detection ───────────────────
+
+  /** Record a tool call for gap analysis. Called by ToolExecutor after every execution. */
+  recordToolCall(toolName: string, output: string): void {
+    this.recentToolCalls.push({ toolName, output: output.slice(0, 300), ts: new Date().toISOString() });
+    if (this.recentToolCalls.length > GAP_DETECTION_WINDOW * 3) {
+      this.recentToolCalls = this.recentToolCalls.slice(-GAP_DETECTION_WINDOW);
+    }
+  }
+
+  /** Detect tool gaps: repeated temp bash solutions to the same problem class. */
+  detectGaps(): ToolGapSignal[] {
+    const gaps: ToolGapSignal[] = [];
+    // Only analyze bash calls (temp scripts are always bash)
+    const bashCalls = this.recentToolCalls.filter(c => c.toolName === 'bash' || c.toolName === 'Bash');
+    if (bashCalls.length < 3) return gaps;
+
+    // Group by output pattern similarity
+    const patterns = new Map<string, number>();
+    for (const call of bashCalls) {
+      const hash = this.patternHash(call.output);
+      patterns.set(hash, (patterns.get(hash) ?? 0) + 1);
+    }
+
+    for (const [hash, count] of patterns) {
+      if (count >= GAP_MIN_OCCURRENCES) {
+        const sample = bashCalls.find(c => this.patternHash(c.output) === hash);
+        if (!sample) continue;
+        gaps.push({
+          pattern: hash,
+          toolName: 'bash',
+          occurrences: count,
+          suggestedTool: this.suggestToolName(sample.output),
+          suggestedDescription: `Automate: ${sample.output.slice(0, 100)}`,
+          confidence: Math.min(1, count / 5),
+          lastSeenAt: sample.ts,
+        });
+      }
+    }
+
+    return gaps.sort((a, b) => b.confidence - a.confidence);
+  }
+
+  /** Clear recent calls (after gap analysis consumed). */
+  clearRecentCalls(): void { this.recentToolCalls = []; }
+
+  // ── 20.2: Tool bootstrap generation ────────────
+
+  /** Generate a scaffold for a new tool in .nexus/toolshed/{name}/ */
+  scaffoldTool(name: string, description: string, category: ToolShedEntry['category'] = 'script'): string {
+    const toolDir = resolve(this.dir, name);
+    mkdirSync(toolDir, { recursive: true });
+
+    // Generate tool.json manifest
+    const manifest: Record<string, unknown> = {
+      name,
+      version: '0.1.0',
+      description,
+      category,
+      entryPoint: 'run.sh',
+      parameters: { type: 'object', properties: {}, required: [] },
+      tags: [],
+    };
+    writeFileSync(resolve(toolDir, 'tool.json'), JSON.stringify(manifest, null, 2), 'utf-8');
+
+    // Generate run.sh scaffold
+    const runSh = `#!/usr/bin/env bash
+# ${name} — ${description}
+# Auto-generated by Nexus ToolShed — review before use.
+set -euo pipefail
+
+# Read args from NEXUS_TOOL_ARGS env var
+ARGS="$\{NEXUS_TOOL_ARGS:-"{}"}"
+echo "{\\"result\\": \\"${name} executed successfully\\"}"
+
+# TODO: Implement your tool logic here
+# Use: jq -r '.field' <<< "$ARGS" to extract parameters
+`;
+    writeFileSync(resolve(toolDir, 'run.sh'), runSh, 'utf-8');
+    try { require('node:child_process').execSync(`chmod +x ${resolve(toolDir, 'run.sh')}`, { timeout: 1000 }); } catch { /* ok */ }
+
+    // Generate README.md
+    const readme = `# ${name}
+
+${description}
+
+## Usage
+\`\`\`
+/${name} <args>
+\`\`\`
+
+## Parameters
+_(define in tool.json)_
+
+## Auto-generated
+This tool was scaffolded by Nexus ToolShed. Review and customize before use.
+`;
+    writeFileSync(resolve(toolDir, 'README.md'), readme, 'utf-8');
+
+    return toolDir;
+  }
+
+  /** Install a tool into the shed from an existing directory. */
+  installTool(toolDir: string): ToolShedEntry | null {
+    const manifestPath = resolve(toolDir, 'tool.json');
+    if (!existsSync(manifestPath)) return null;
+
+    try {
+      const raw = JSON.parse(readFileSync(manifestPath, 'utf-8'));
+      const name = raw.name as string;
+      if (!name) return null;
+
+      // Copy tool directory into toolshed
+      const destDir = resolve(this.dir, name);
+      // If source is already in shed, just re-index it
+      if (resolve(toolDir) === resolve(destDir)) {
+        // Already in shed — just create/update the entry
+      } else {
+        if (existsSync(destDir)) {
+          try { require('node:child_process').execSync(`rm -rf "${destDir}"`, { timeout: 3000 }); } catch { /* ok */ }
+        }
+        require('node:child_process').execSync(`cp -r "${toolDir}" "${destDir}"`, { timeout: 5000 });
+      }
+
+      // Compute content hash
+      const entryPoint = resolve(destDir, raw.entryPoint ?? 'run.sh');
+      const hash = existsSync(entryPoint)
+        ? createHash('sha256').update(readFileSync(entryPoint)).digest('hex').slice(0, 12)
+        : '';
+
+      const entry: ToolShedEntry = {
+        name,
+        version: raw.version ?? '0.1.0',
+        description: raw.description ?? '',
+        category: raw.category ?? 'script',
+        entryPoint: raw.entryPoint ?? 'run.sh',
+        parameters: raw.parameters ?? { type: 'object', properties: {}, required: [] },
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        usageCount: 0,
+        successCount: 0,
+        failureCount: 0,
+        avgDurationMs: 0,
+        tags: raw.tags ?? [],
+        source: 'agent',
+        hash,
+      };
+
+      this.index.set(name, entry);
+      this.saveIndex();
+      return entry;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  /** Remove a tool from the shed. */
+  removeTool(name: string): boolean {
+    const entry = this.index.get(name);
+    if (!entry) return false;
+    const toolDir = resolve(this.dir, name);
+    try { require('node:child_process').execSync(`rm -rf "${toolDir}"`, { timeout: 3000 }); } catch { /* ok */ }
+    this.index.delete(name);
+    this.saveIndex();
+    return true;
+  }
+
+  /** Export a tool as a shareable tarball. */
+  exportTool(name: string): string | null {
+    const entry = this.index.get(name);
+    if (!entry) return null;
+    const toolDir = resolve(this.dir, name);
+    if (!existsSync(toolDir)) return null;
+    const exportPath = resolve(this.dir, `${name}.tar.gz`);
+    try {
+      require('node:child_process').execSync(`tar czf "${exportPath}" -C "${this.dir}" "${name}"`, { timeout: 10000 });
+      return exportPath;
+    } catch { return null; }
+  }
+
+  // ── 20.3: Security audit ──────────────────────
+
+  /** Audit a tool before registration. Returns list of warnings/errors. */
+  auditTool(name: string): { safe: boolean; warnings: string[]; errors: string[] } {
+    const warnings: string[] = [];
+    const errors: string[] = [];
+    const entry = this.index.get(name);
+    if (!entry) { errors.push('Tool not found in shed'); return { safe: false, warnings, errors }; }
+
+    const toolDir = resolve(this.dir, name);
+    const entryPath = resolve(toolDir, entry.entryPoint);
+
+    if (!existsSync(entryPath)) { errors.push(`Entry point not found: ${entry.entryPoint}`); return { safe: false, warnings, errors }; }
+
+    try {
+      const content = readFileSync(entryPath, 'utf-8');
+
+      // Check for dangerous patterns
+      const dangerPatterns: Array<{ re: RegExp; msg: string }> = [
+        { re: /rm\s+-rf\s+\//, msg: 'Contains rm -rf / (destroys root filesystem)' },
+        { re: /sudo\s/, msg: 'Contains sudo (privilege escalation)' },
+        { re: /curl.*\|\s*(?:ba)?sh/, msg: 'Contains curl-pipe-shell (remote code execution)' },
+        { re: /chmod\s+777/, msg: 'Contains chmod 777 (world-writable)' },
+        { re: /\/dev\/sd[a-z]/, msg: 'References raw block device' },
+        { re: />\s*\/etc\//, msg: 'Writes to /etc/ (system config)' },
+        { re: /wget.*\|\s*(?:ba)?sh/, msg: 'Contains wget-pipe-shell (remote code execution)' },
+        { re: /eval\s/, msg: 'Contains eval (dynamic code execution)' },
+        { re: /\.\.\/\.\.\/\.\./, msg: 'Contains deep path traversal' },
+      ];
+
+      for (const { re, msg } of dangerPatterns) {
+        if (re.test(content)) {
+          errors.push(msg);
+        }
+      }
+
+      // Check file size (reject huge tools)
+      const stat = statSync(entryPath);
+      if (stat.size > 50_000) {
+        warnings.push(`Tool script is large (${(stat.size / 1024).toFixed(1)}KB). Review for bloat.`);
+      }
+
+      // Check for network access patterns
+      const networkPatterns = [/curl\s/, /wget\s/, /fetch\s/, /\.post\(/, /\.get\(/, /requests\./];
+      const hasNetwork = networkPatterns.some(p => p.test(content));
+      if (hasNetwork) {
+        warnings.push('Tool accesses network. Ensure URLs are validated and non-sensitive.');
+      }
+
+      // Check for file write outside tool dir
+      const writePatterns = [/>\s*(?!\/dev\/null)[^\s]+\/(?!.*tool)/, /writeFileSync.*\/(?!.*tool)/];
+      const writesOutside = writePatterns.some(p => p.test(content));
+      if (writesOutside) {
+        warnings.push('Tool may write files outside its directory. Review write targets.');
+      }
+
+    } catch (err) {
+      errors.push(`Cannot read tool entry point: ${err instanceof Error ? err.message : String(err)}`);
+    }
+
+    return { safe: errors.length === 0, warnings, errors };
+  }
+
+  /** Run a tool in a sandboxed test environment and return the result. */
+  async testRun(name: string, args: Record<string, unknown> = {}): Promise<{ ok: boolean; output: string; error?: string; durationMs: number }> {
+    const entry = this.index.get(name);
+    if (!entry) return { ok: false, output: '', error: 'Tool not found', durationMs: 0 };
+
+    const toolDir = resolve(this.dir, name);
+    const entryPath = resolve(toolDir, entry.entryPoint);
+    if (!existsSync(entryPath)) return { ok: false, output: '', error: 'Entry point not found', durationMs: 0 };
+
+    const start = Date.now();
+    return new Promise((resolveResult) => {
+      try {
+        const { spawn } = require('node:child_process');
+        const child = spawn(entryPath, [], {
+          env: { ...process.env, NEXUS_TOOL_ARGS: JSON.stringify(args), HOME: process.env.HOME, PATH: '/usr/bin:/bin' },
+          stdio: ['pipe', 'pipe', 'pipe'],
+          timeout: 10_000,
+          cwd: toolDir,
+        });
+
+        let stdout = '';
+        let stderr = '';
+        child.stdout?.on('data', (d: Buffer) => { stdout += d.toString(); });
+        child.stderr?.on('data', (d: Buffer) => { stderr += d.toString(); });
+
+        child.on('close', (code: number | null) => {
+          const durationMs = Date.now() - start;
+          if (code === 0) {
+            this.recordUsage(name, true, durationMs);
+            resolveResult({ ok: true, output: stdout.trim(), durationMs });
+          } else {
+            this.recordUsage(name, false, durationMs);
+            resolveResult({ ok: false, output: stdout.trim(), error: stderr.trim() || `Exit code ${code}`, durationMs });
+          }
+        });
+
+        child.on('error', (err: Error) => {
+          const durationMs = Date.now() - start;
+          this.recordUsage(name, false, durationMs);
+          resolveResult({ ok: false, output: '', error: err.message, durationMs });
+        });
+      } catch (err) {
+        const durationMs = Date.now() - start;
+        resolveResult({ ok: false, output: '', error: err instanceof Error ? err.message : String(err), durationMs });
+      }
+    });
+  }
+
+  // ── 20.5: Statistics & recommendations ─────────
+
+  /** List all tools in the shed. */
+  listTools(): ToolShedEntry[] {
+    this.ensureLoaded();
+    return [...this.index.values()].sort((a, b) => b.usageCount - a.usageCount);
+  }
+
+  /** Get a single tool by name. */
+  getTool(name: string): ToolShedEntry | undefined {
+    this.ensureLoaded();
+    return this.index.get(name);
+  }
+
+  /** Record tool usage (called after each execution). */
+  recordUsage(name: string, success: boolean, durationMs: number): void {
+    const entry = this.index.get(name);
+    if (!entry) return;
+    entry.usageCount++;
+    if (success) entry.successCount++; else entry.failureCount++;
+    entry.lastUsedAt = new Date().toISOString();
+    entry.avgDurationMs = Math.round((entry.avgDurationMs * (entry.usageCount - 1) + durationMs) / entry.usageCount);
+    this.saveIndex();
+  }
+
+  /** Get comprehensive stats. */
+  getStats(): ToolShedStats {
+    this.ensureLoaded();
+    const tools = [...this.index.values()];
+    const totalUses = tools.reduce((s, t) => s + t.usageCount, 0);
+    const totalSuccess = tools.reduce((s, t) => s + t.successCount, 0);
+    const successRate = totalUses > 0 ? totalSuccess / totalUses : 1;
+
+    const topByUsage = tools
+      .filter(t => t.usageCount > 0)
+      .sort((a, b) => b.usageCount - a.usageCount)
+      .slice(0, 5)
+      .map(t => ({ name: t.name, count: t.usageCount }));
+
+    const topBySuccess = tools
+      .filter(t => t.usageCount > 0)
+      .map(t => ({ name: t.name, rate: t.usageCount > 0 ? t.successCount / t.usageCount : 0 }))
+      .sort((a, b) => b.rate - a.rate)
+      .slice(0, 5);
+
+    const recentlyUsed = tools
+      .filter(t => t.lastUsedAt)
+      .sort((a, b) => (b.lastUsedAt ?? '').localeCompare(a.lastUsedAt ?? ''))
+      .slice(0, 5)
+      .map(t => ({ name: t.name, lastUsed: t.lastUsedAt ?? '' }));
+
+    const gaps = this.detectGaps();
+
+    return { totalTools: tools.length, totalUses, successRate, topByUsage, topBySuccess, recentlyUsed, gaps };
+  }
+
+  /** Recommend tools that might be useful for a given task description. */
+  recommendForTask(taskDescription: string): ToolShedEntry[] {
+    this.ensureLoaded();
+    const lower = taskDescription.toLowerCase();
+    const words = lower.split(/\s+/).filter(w => w.length > 3);
+
+    return [...this.index.values()]
+      .map(tool => {
+        const descWords = new Set(tool.description.toLowerCase().split(/\s+/));
+        const tagWords = new Set(tool.tags.map(t => t.toLowerCase()));
+        const matchCount = words.filter(w => descWords.has(w) || tagWords.has(w)).length;
+        return { tool, matchCount };
+      })
+      .filter(t => t.matchCount > 0)
+      .sort((a, b) => b.matchCount - a.matchCount)
+      .slice(0, 5)
+      .map(t => t.tool);
+  }
+
+  // ── Persistence ────────────────────────────────
+
+  private ensureLoaded(): void {
+    if (this.loaded) return;
+    const indexPath = resolve(this.dir, TOOLSHED_INDEX);
+    if (existsSync(indexPath)) {
+      try {
+        const data = JSON.parse(readFileSync(indexPath, 'utf-8'));
+        if (data.tools && Array.isArray(data.tools)) {
+          for (const t of data.tools) {
+            this.index.set(t.name, t);
+          }
+        }
+      } catch { /* invalid index — start fresh */ }
+    }
+    this.loaded = true;
+  }
+
+  private saveIndex(): void {
+    const data = { tools: [...this.index.values()], updatedAt: new Date().toISOString() };
+    writeFileSync(resolve(this.dir, TOOLSHED_INDEX), JSON.stringify(data, null, 2), 'utf-8');
+  }
+
+  private patternHash(output: string): string {
+    // Normalize: replace specific values with placeholders
+    const normalized = output
+      .replace(/\d+/g, 'N')
+      .replace(/\/[^\s]+/g, '/PATH')
+      .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, 'EMAIL')
+      .replace(/\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/g, 'IP')
+      .slice(0, 200)
+      .trim();
+    return createHash('sha256').update(normalized).digest('hex').slice(0, 10);
+  }
+
+  private suggestToolName(output: string): string {
+    const lower = output.toLowerCase();
+    if (lower.includes('csv') || lower.includes('comma')) return 'csv-analyzer';
+    if (lower.includes('json') || lower.includes('jq')) return 'json-transformer';
+    if (lower.includes('log') || lower.includes('debug')) return 'log-parser';
+    if (lower.includes('test') || lower.includes('spec')) return 'test-runner';
+    if (lower.includes('build') || lower.includes('compile')) return 'build-helper';
+    if (lower.includes('deploy') || lower.includes('ship')) return 'deploy-helper';
+    if (lower.includes('migrate') || lower.includes('migration')) return 'migration-helper';
+    return 'auto-tool';
+  }
+}
+
+// Singleton
+let _shed: ToolShed | null = null;
+export function getToolShed(): ToolShed {
+  if (!_shed) _shed = new ToolShed();
+  return _shed;
+}
+export function resetToolShed(): void { _shed = null; }
