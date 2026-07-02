@@ -429,9 +429,10 @@ export class HarnessEngine {
             assistantContent += event.content;
             yield event;
             // ── Output budget enforcement ──
-            // Force-cut stream when approaching output budget to prevent runaway tokens.
-            if (event.usage?.outputTokens && event.usage.outputTokens >= outputBudget * 0.95) {
-              yield { type: 'done', usage: event.usage, cost: 0 };
+            // Track cumulative output. Force-stop stream when exceeding budget.
+            // This prevents runaway token generation on providers without native max_tokens support.
+            if (assistantContent.length > outputBudget * 3) {
+              yield { type: 'error' as const, error: new HarnessError(HarnessErrorCode.UNKNOWN, `Output budget exceeded (${assistantContent.length} chars > ${outputBudget * 3} char limit)`, { statusCode: 500, recoverable: false }) };
               return;
             }
             continue;
@@ -554,7 +555,7 @@ export class HarnessEngine {
           if (nextModel) currentModelId = nextModel;
           continue;
         }
-        yield { type: 'error', error: new HarnessError(HarnessErrorCode.PROVIDER_API_ERROR, `Stream processing error: ${err instanceof Error ? err.message : String(err)}`, { statusCode: 500, recoverable: true }) };
+        yield { type: 'error', error: new HarnessError(HarnessErrorCode.PROVIDER_API_ERROR, `Stream interrupted: ${err instanceof Error ? err.message : String(err)}`, { statusCode: 500, recoverable: true }) };
         return;
       }
     }
