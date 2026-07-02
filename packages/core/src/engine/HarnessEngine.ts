@@ -44,12 +44,16 @@ function isRecoverable(err: unknown): boolean {
 }
 
 /** Merge duplicate tool outputs so the model doesn't see N copies of the same result.
- *  Preserves the first occurrence of each unique output. */
+ *  Uses toolCallId in the key to avoid collapsing results from different tool calls
+ *  that happen to produce identical output (which would break OpenAI's
+ *  requirement that every tool_call have a corresponding tool_result message). */
 function deduplicateToolResults(results: Array<{ toolCallId: string; output: string; error?: string }>): Array<{ toolCallId: string; output: string; error?: string }> {
   const seen = new Map<string, { first: typeof results[0]; count: number }>();
   const order: string[] = [];
   for (const r of results) {
-    const key = r.output || r.error || r.toolCallId;
+    // Include toolCallId prefix so different tool calls with the same output are never collapsed
+    const contentFingerprint = (r.output || r.error || '').slice(0, 100);
+    const key = r.toolCallId.slice(0, 8) + '::' + contentFingerprint;
     const existing = seen.get(key);
     if (existing) {
       existing.count++;
