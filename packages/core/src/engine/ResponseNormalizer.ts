@@ -33,6 +33,21 @@ const JARGON_PATTERNS: Array<[RegExp, string]> = [
   [/\b水位\b/g, '水平'],
 ];
 
+// Hard-strip patterns: removed entirely from output, not replaced
+const HARD_STRIP_PATTERNS: RegExp[] = [
+  // Chinese meta-commentary anti-patterns
+  /^当前我[^。\n]*[。，]?\s*/gm,
+  /^如果你(?:愿意|需要|要)[^。\n]*[。]?\s*/gm,
+  /^你可以把[^。\n]*发[给我][^。\n]*[。]?\s*/gm,
+  /^以下是一个可[^。\n]*模板[^。\n]*[。]?\s*/gm,
+  /^下一步你[^。\n]*[。]?\s*/gm,
+  /^需要注意[的是][^。\n]*[。]?\s*/gm,
+  /^我可以(?:继续|立刻|马上|给你)[^。\n]*(?:升级|100字|300字|朋友圈|晨会|专业|短版|长版)[^。\n]*[。]?\s*/gm,
+  // Empty template rows
+  /^\| `[A-Z]+` \| `[^|]*` \| `[^|]*` \|\s*$/gm,
+  /^- (?:`[A-Z]+`|[A-Z]+)：`[^`]*`\s*$/gm,
+];
+
 export class OutputStyleFilter {
   enabled = true;
 
@@ -48,11 +63,11 @@ export class OutputStyleFilter {
       warnings.push(`Stripped ${emojiCount} emoji(s)`);
     }
 
-    // 2. Filler phrase detection (warn only, don't modify — model would re-generate)
+    // 2. Filler phrase detection (warn only)
     for (const pattern of FILLER_PATTERNS) {
       if (pattern.test(filtered)) {
         warnings.push(`Filler detected: ${pattern.source}`);
-        break; // one warning per message is enough
+        break;
       }
     }
 
@@ -63,6 +78,20 @@ export class OutputStyleFilter {
         warnings.push(`Replaced jargon: "${pattern.source}" → "${replacement}"`);
       }
     }
+
+    // 4. Hard-strip meta-commentary anti-patterns (removes the entire matching line)
+    for (const pattern of HARD_STRIP_PATTERNS) {
+      if (pattern.test(filtered)) {
+        const before = filtered.length;
+        filtered = filtered.replace(pattern, '');
+        if (filtered.length < before) {
+          warnings.push(`Hard-stripped pattern: ${pattern.source}`);
+        }
+      }
+    }
+
+    // 5. Post-strip cleanup: remove blank lines left by hard-strip
+    filtered = filtered.replace(/\n{3,}/g, '\n\n');
 
     return { filtered, warnings };
   }
