@@ -40,6 +40,10 @@ const DEFAULT_RETRY: RetryConfig = { maxRetries: 3, baseDelayMs: 1000, maxDelayM
 
 function isRecoverable(err: unknown): boolean {
   if (err instanceof HarnessError) return err.recoverable === true;
+  // Network errors, stream disconnects, and AbortErrors should trigger retry
+  if (err instanceof TypeError) return true; // fetch() network errors
+  if (err instanceof Error && err.name === 'AbortError') return true;
+  if (err && typeof err === 'object' && 'type' in err && (err as any).type === 'error') return true;
   return false;
 }
 
@@ -542,11 +546,24 @@ export class HarnessEngine {
           yield event;
         }
 
-        // If we got here without error, the stream completed successfully
-        if (retryAttempt > 0) break; // retry was successful
-        // If we broke out of for-await to retry, continue while loop
-        continue;
+        // If we got here because the for-await ended naturally (not via done/error)
+        // The stream terminated prematurely. If we have content, yield it as partial result.
+        if (assistantContent && retryAttempt === 0) {
+          yield { type: 'text-delta' as const, content: '\n\n[Stream ended early — response may be incomplete.]' };
+          yield { type: 'done' as const, usage: finalUsage ?? { inputTokens: 0, outputTokens: 0, totalTokens: 0, cacheReadTokens: 0 }, cost: 0 };
+          return;
+        }
+        if (retryAttempt <= this.retryConfig.maxRetries) {
+          retryAttempt++;
+          const delay = Math.min(this.retryConfig.baseDelayMs * Math.pow(2, retryAttempt) + jitter(), this.retryConfig.maxDelayMs);
+          await sleep(delay);
+          const nextModel = this.fallbackMgr?.getNextFallback(connectionConfig.id, currentModelId, connections);
+          if (nextModel) currentModelId = nextModel;
+          continue;
+        }
+        // All retries exhausted without reaching done
       } catch (err) {
+        const errMsg = err instanceof Error ? err.message : (typeof err === 'object' && err !== null && 'message' in err ? String((err as any).message) : String(err));
         if (retryAttempt < this.retryConfig.maxRetries && isRecoverable(err)) {
           retryAttempt++;
           const delay = Math.min(this.retryConfig.baseDelayMs * Math.pow(2, retryAttempt) + jitter(), this.retryConfig.maxDelayMs);
@@ -555,13 +572,19 @@ export class HarnessEngine {
           if (nextModel) currentModelId = nextModel;
           continue;
         }
-        yield { type: 'error', error: new HarnessError(HarnessErrorCode.PROVIDER_API_ERROR, `Stream interrupted: ${err instanceof Error ? err.message : String(err)}`, { statusCode: 500, recoverable: true }) };
+        yield { type: 'error', error: new HarnessError(HarnessErrorCode.PROVIDER_API_ERROR, `Stream interrupted: ${errMsg}`, { statusCode: 500, recoverable: true }) };
         return;
       }
     }
 
-    // All retries exhausted without reaching done
+    // If we exhausted all retry attempts without reaching done
     if (retryAttempt >= this.retryConfig.maxRetries) {
+      // Preserve any content we already received
+      if (assistantContent) {
+        yield { type: 'text-delta' as const, content: '\n\n[Stream ended early — response may be incomplete.]' };
+        yield { type: 'done' as const, usage: finalUsage ?? { inputTokens: 0, outputTokens: 0, totalTokens: 0, cacheReadTokens: 0 }, cost: 0 };
+        return;
+      }
       yield { type: 'error', error: new HarnessError(HarnessErrorCode.PROVIDER_API_ERROR, `All ${this.retryConfig.maxRetries} retries exhausted`, { statusCode: 500, recoverable: false }) };
     }
   }
