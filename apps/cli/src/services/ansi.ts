@@ -130,7 +130,7 @@ export function writeToolBanner(name: string, status: 'running' | 'done' | 'erro
   writeOut(`  ${yellow('⚙')} ${name}${statusIcon}\n`);
 }
 
-export function writeCostLine(totalTokens: number, cost: number, breakdown?: { inputTokens: number; outputTokens: number; cacheRead?: number }): void {
+export function writeCostLine(totalTokens: number, cost: number, breakdown?: { inputTokens: number; outputTokens: number; cacheRead?: number; elapsedMs?: number }): void {
   if (breakdown) {
     const fmtK = (n: number) => n >= 1000 ? `${(n / 1000).toFixed(1)}K` : String(n);
     const parts = [`↑${fmtK(breakdown.inputTokens)} ↓${breakdown.outputTokens}`];
@@ -140,10 +140,23 @@ export function writeCostLine(totalTokens: number, cost: number, breakdown?: { i
       parts.push(`cache ${breakdown.cacheRead.toLocaleString()}t (${pct}%)`);
     }
     parts.push(`$${cost.toFixed(4)}`);
+    if (breakdown.elapsedMs !== undefined && breakdown.elapsedMs >= 100) {
+      const sec = Math.round(breakdown.elapsedMs / 100) / 10;
+      parts.push(`${sec}s`);
+    }
     writeOut(dim(`  ${parts.join(' · ')}`) + '\n');
   } else {
     writeOut(dim(`  ${totalTokens.toLocaleString()}t · $${cost.toFixed(4)}`) + '\n');
   }
+}
+
+/** Live cost line — overwrites in place during streaming via \r.
+ *  Uses process.stderr.write so Ink's log-update doesn't interfere. */
+export function writeLiveCostLine(inputTokens: number, outputChars: number, cost: number, elapsedMs: number): void {
+  const fmtK = (n: number) => n >= 1000 ? `${(n / 1000).toFixed(1)}K` : String(n);
+  const outEst = outputChars > 200 ? Math.round(outputChars / 3.5) : outputChars; // rough char→token estimate
+  const sec = Math.round(elapsedMs / 100) / 10;
+  process.stderr.write(dim(`  ↑${fmtK(inputTokens)} ↓${outEst} · $${cost.toFixed(4)} · ${sec}s`) + '\r');
 }
 
 /** Thinking line: writes with \r to overwrite. MUST use direct stderr to avoid newlines. */

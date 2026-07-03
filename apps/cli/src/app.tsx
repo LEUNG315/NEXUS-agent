@@ -9,7 +9,7 @@ import { SyntaxHighlighter } from './services/highlight.js';
 import { Completer, COMMAND_REGISTRY } from './services/completion.js';
 import {
   writeBanner, writeDivider, writeSeparator, writeRoleLabel, writeMarkdown,
-  writeToolBanner, writeCostLine, writeThinkingLine, writeError, writeSysMsg,
+  writeToolBanner, writeCostLine, writeLiveCostLine, writeThinkingLine, writeError, writeSysMsg,
   writeApprovalPrompt, writeHelp, writeList, writeStats as writeStatsOut, writeResumeBanner,
   writeToolOutput, writeFileChanges, writeStreamStatus, writeCompactionNotice, writeContextGrid,
   setConsoleMode, dim, bold, setAnsiPalette, writeOut,
@@ -945,6 +945,7 @@ const App: React.FC = () => {
 
       try {
         let content = ''; const toolNameMap = new Map<string, string>(); const filesSeen = new Set<string>();
+        let prevInputTokens = state.contextTokens; // previous round's input for live display
         for await (const event of b.chat(sanitized, { planMode: state.planMode })) {
           if (ctrl.signal.aborted) break;
           switch (event.type) {
@@ -961,6 +962,8 @@ const App: React.FC = () => {
               }
               content += event.content;
               lineBuf += event.content;
+              // Live cost line: shows growing output + timer during streaming
+              writeLiveCostLine(prevInputTokens, content.length, 0, Date.now() - streamStartRef.current);
               // Flush on newlines so Ink's log-update tracks each line
               if (lineBuf.includes('\n')) {
                 const parts = lineBuf.split('\n');
@@ -1041,7 +1044,7 @@ const App: React.FC = () => {
             case 'done':
               flushLine();
               if (filesSeen.size > 0) writeFileChanges([...filesSeen]);
-              writeCostLine(event.usage?.totalTokens ?? 0, event.cost ?? 0, event.usage ? { inputTokens: event.usage.inputTokens, outputTokens: event.usage.outputTokens, cacheRead: event.usage.cacheReadTokens } : undefined);
+              writeCostLine(event.usage?.totalTokens ?? 0, event.cost ?? 0, event.usage ? { inputTokens: event.usage.inputTokens, outputTokens: event.usage.outputTokens, cacheRead: event.usage.cacheReadTokens, elapsedMs: Date.now() - streamStartRef.current } : undefined);
               const dc = b.getMessages().length;
               const dp = planToSetRef.current;
               planToSetRef.current = null;
