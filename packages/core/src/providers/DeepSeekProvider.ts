@@ -20,6 +20,28 @@ export class DeepSeekProvider extends BaseProvider {
     super();
   }
 
+  /** Repair orphaned tool messages before sending to DeepSeek.
+   *  DeepSeek requires every tool role message to follow an assistant
+   *  message with a matching tool_calls entry. Messages injected by the
+   *  engine (reminders, loop detection, etc.) can break this pairing.
+   *  Orphaned tool messages are converted to 'user' role to avoid 400 errors. */
+  private repairToolRolePairing(messages: Array<Record<string, unknown>>): Array<Record<string, unknown>> {
+    const validToolCallIds = new Set<string>();
+    for (const msg of messages) {
+      if (msg.role === 'assistant' && Array.isArray(msg.tool_calls)) {
+        for (const tc of msg.tool_calls as Array<{ id: string }>) {
+          if (tc.id) validToolCallIds.add(tc.id);
+        }
+      }
+    }
+    return messages.map((msg) => {
+      if (msg.role === 'tool' && msg.tool_call_id && !validToolCallIds.has(msg.tool_call_id as string)) {
+        return { ...msg, role: 'user' };
+      }
+      return msg;
+    });
+  }
+
   async *completeStream(
     request: ChatRequest,
   ): AsyncGenerator<HarnessStreamEvent> {
@@ -37,25 +59,26 @@ export class DeepSeekProvider extends BaseProvider {
     }
 
     const url = `${this.config.baseUrl}/chat/completions`;
+    const rawMessages = request.messages.map((m) => ({
+      role: (m.toolResult?.toolCallId ? 'tool' : m.role === 'tool' ? 'user' : m.role) as string,
+      content: (m.toolResult?.toolCallId ? m.toolResult.output : m.content) as string,
+      ...(m.toolCalls
+        ? { tool_calls: m.toolCalls.map((tc) => ({
+            id: tc.id,
+            type: 'function',
+            function: {
+              name: tc.name,
+              arguments: JSON.stringify(tc.arguments),
+            },
+          })) }
+        : {}),
+      ...(m.toolResult?.toolCallId
+        ? { tool_call_id: m.toolResult.toolCallId }
+        : {}),
+    }));
     const body = {
       model: request.modelId,
-      messages: request.messages.map((m) => ({
-        role: (m.toolResult?.toolCallId ? 'tool' : m.role === 'tool' ? 'user' : m.role) as string,
-        content: (m.toolResult?.toolCallId ? m.toolResult.output : m.content) as string,
-        ...(m.toolCalls
-          ? { tool_calls: m.toolCalls.map((tc) => ({
-              id: tc.id,
-              type: 'function',
-              function: {
-                name: tc.name,
-                arguments: JSON.stringify(tc.arguments),
-              },
-            })) }
-          : {}),
-        ...(m.toolResult?.toolCallId
-          ? { tool_call_id: m.toolResult.toolCallId }
-          : {}),
-      })),
+      messages: this.repairToolRolePairing(rawMessages),
       stream: true,
       ...(request.maxTokens ? { max_tokens: request.maxTokens } : {}),
       ...(request.temperature !== undefined ? { temperature: request.temperature } : {}),
@@ -214,25 +237,26 @@ export class DeepSeekProvider extends BaseProvider {
     }
 
     const url = `${this.config.baseUrl}/chat/completions`;
+    const rawMessages = request.messages.map((m) => ({
+      role: (m.toolResult?.toolCallId ? 'tool' : m.role === 'tool' ? 'user' : m.role) as string,
+      content: (m.toolResult?.toolCallId ? m.toolResult.output : m.content) as string,
+      ...(m.toolCalls
+        ? { tool_calls: m.toolCalls.map((tc) => ({
+            id: tc.id,
+            type: 'function',
+            function: {
+              name: tc.name,
+              arguments: JSON.stringify(tc.arguments),
+            },
+          })) }
+        : {}),
+      ...(m.toolResult?.toolCallId
+        ? { tool_call_id: m.toolResult.toolCallId }
+        : {}),
+    }));
     const body = {
       model: request.modelId,
-      messages: request.messages.map((m) => ({
-        role: (m.toolResult?.toolCallId ? 'tool' : m.role === 'tool' ? 'user' : m.role) as string,
-        content: (m.toolResult?.toolCallId ? m.toolResult.output : m.content) as string,
-        ...(m.toolCalls
-          ? { tool_calls: m.toolCalls.map((tc) => ({
-              id: tc.id,
-              type: 'function',
-              function: {
-                name: tc.name,
-                arguments: JSON.stringify(tc.arguments),
-              },
-            })) }
-          : {}),
-        ...(m.toolResult?.toolCallId
-          ? { tool_call_id: m.toolResult.toolCallId }
-          : {}),
-      })),
+      messages: this.repairToolRolePairing(rawMessages),
       stream: false,
       ...(request.maxTokens ? { max_tokens: request.maxTokens } : {}),
       ...(request.temperature !== undefined ? { temperature: request.temperature } : {}),
