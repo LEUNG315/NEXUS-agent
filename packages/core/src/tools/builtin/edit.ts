@@ -79,7 +79,7 @@ export const editTool: ToolManifest = {
   },
   permission: 'ask-user',
   handler: async (args: Record<string, unknown>): Promise<ToolResult> => {
-    const filePath = String(args.path ?? args.file_path ?? '');
+    const filePath = String(args.path ?? args.file_path ?? args.filePath ?? '');
     const oldString = String(args.old_string ?? '');
     const newString = String(args.new_string ?? '');
     const replaceAll = Boolean(args.replace_all);

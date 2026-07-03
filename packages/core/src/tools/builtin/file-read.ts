@@ -27,7 +27,7 @@ export const fileReadTool: ToolManifest = {
   },
   permission: 'allow',
   handler: async (args: Record<string, unknown>): Promise<ToolResult> => {
-    const filePath = String(args.path ?? args.file_path ?? '');
+    const filePath = String(args.path ?? args.file_path ?? args.filePath ?? '');
 
     if (!filePath) {
       return { toolCallId: '', output: '', error: 'Missing required argument: path' };

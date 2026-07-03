@@ -28,7 +28,7 @@ export const writeTool: ToolManifest = {
   },
   permission: 'ask-user',
   handler: async (args: Record<string, unknown>): Promise<ToolResult> => {
-    const filePath = String(args.path ?? args.file_path ?? '');
+    const filePath = String(args.path ?? args.file_path ?? args.filePath ?? '');
     const content = String(args.content ?? '');
 
     if (!filePath) {
