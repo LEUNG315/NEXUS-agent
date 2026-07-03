@@ -466,8 +466,14 @@ export class Backend {
     // Sync credentials from DB
 
     // ── Register model pricing with UsageTracker ────────────────
+    // Also backfill pricing for models fetched from API (API returns 0)
     for (const conn of this.connections) {
+      const defaults = KNOWN_PROVIDERS.find(p => p.type === conn.type);
       for (const model of conn.models) {
+        if (model.pricing.inputPer1k === 0 && model.pricing.outputPer1k === 0 && defaults) {
+          const match = defaults.models.find(dm => dm.id === model.id || model.id.includes(dm.id) || dm.id.includes(model.id));
+          if (match) model.pricing = { ...match.pricing };
+        }
         this.usageTracker.registerModel(conn.id, model);
       }
     }
@@ -866,6 +872,14 @@ export class Backend {
     try {
       const models = await this.fetchModels(customUrl ?? config.baseUrl, apiKey, type);
       if (models.length > 0) {
+        // Backfill pricing from built-in defaults (API returns 0)
+        const defaults = KNOWN_PROVIDERS.find(p => p.type === type);
+        for (const m of models) {
+          if (m.pricing.inputPer1k === 0 && m.pricing.outputPer1k === 0 && defaults) {
+            const match = defaults.models.find(dm => dm.id === m.id || m.id.includes(dm.id) || dm.id.includes(m.id));
+            if (match) m.pricing = { ...match.pricing };
+          }
+        }
         config.models = models;
         fetchedModels = models.length;
       }

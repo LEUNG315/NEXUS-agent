@@ -80,6 +80,23 @@ export const KNOWN_PROVIDERS: Array<{
       },
     ],
   },
+  {
+    type: 'deepseek',
+    defaultName: 'DeepSeek',
+    defaultBaseUrl: 'https://api.deepseek.com',
+    models: [
+      {
+        id: 'deepseek-chat',
+        name: 'DeepSeek V4.1 (Flash)',
+        contextWindow: 128000,
+        maxOutputTokens: 16384,
+        supportsVision: true,
+        supportsTools: true,
+        tier: 'fast',
+        pricing: { inputPer1k: 0.00014, outputPer1k: 0.00028 },
+      },
+    ],
+  },
 ];
 
 export function getProviderDefaults(type: ProviderType) {
