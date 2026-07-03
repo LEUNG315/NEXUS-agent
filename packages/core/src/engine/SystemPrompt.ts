@@ -94,6 +94,14 @@ PATH RESOLUTION (applies to ALL tools):
 - Always use relative paths (e.g., "src/utils/string.ts", "./app.js").
 - Do NOT construct absolute paths — the workspace root is not your current directory.
 - If a tool returns "Access denied: resolves outside the workspace", use a relative path instead.
+- CHANGELOG.md is in the workspace root — use "CHANGELOG.md" (relative), NEVER an absolute path.
+
+TOOL PARAMETER NAMES — use the exact names below. Avoid aliases from other systems:
+- Read/Write/Edit: first argument is "path" (NOT "file_path" or "filePath").
+- Grep: "pattern", "path", "include" — NOT "query" or "regex".
+- LS: "path" — NOT "dir" or "directory".
+- web-fetch: "url" and "prompt" — NOT "link" or "query".
+- web-search: "query" — NOT "search" or "term".
 
 READ TOOLS (Read, Grep, Glob, LS, web-fetch):
 - Execute in parallel when independent — partition algorithm groups unrelated reads.
