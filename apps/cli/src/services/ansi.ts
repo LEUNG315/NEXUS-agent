@@ -132,16 +132,17 @@ export function writeToolBanner(name: string, status: 'running' | 'done' | 'erro
 
 export function writeCostLine(totalTokens: number, cost: number, breakdown?: { inputTokens: number; outputTokens: number; cacheRead?: number }): void {
   if (breakdown) {
-    const parts = [`${breakdown.inputTokens.toLocaleString()}→${breakdown.outputTokens.toLocaleString()} tokens`];
+    const fmtK = (n: number) => n >= 1000 ? `${(n / 1000).toFixed(1)}K` : String(n);
+    const parts = [`↑${fmtK(breakdown.inputTokens)} ↓${breakdown.outputTokens}`];
     if (breakdown.cacheRead && breakdown.cacheRead > 0) {
       const totalInput = breakdown.inputTokens + breakdown.cacheRead;
       const pct = Math.round((breakdown.cacheRead / totalInput) * 100);
-      parts.push(`cache: ${breakdown.cacheRead.toLocaleString()}t saved (${pct}%)`);
+      parts.push(`cache ${breakdown.cacheRead.toLocaleString()}t (${pct}%)`);
     }
     parts.push(`$${cost.toFixed(4)}`);
     writeOut(dim(`  ${parts.join(' · ')}`) + '\n');
   } else {
-    writeOut(dim(`  ${totalTokens.toLocaleString()} tokens · $${cost.toFixed(4)}`) + '\n');
+    writeOut(dim(`  ${totalTokens.toLocaleString()}t · $${cost.toFixed(4)}`) + '\n');
   }
 }
 
