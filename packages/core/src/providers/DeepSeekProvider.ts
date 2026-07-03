@@ -9,6 +9,7 @@ import type {
 } from '@nexus-ai/shared';
 import { HarnessError, HarnessErrorCode, estimateTokenCount } from '@nexus-ai/shared';
 import { BaseProvider } from './BaseProvider.js';
+import { getSharedAgent } from './SharedAgent.js';
 
 export class DeepSeekProvider extends BaseProvider {
   readonly providerType: ProviderType = 'deepseek';
@@ -107,6 +108,7 @@ export class DeepSeekProvider extends BaseProvider {
         },
         body: JSON.stringify(body),
         signal: request.signal,
+        ...(getSharedAgent() as any ? { dispatcher: getSharedAgent() as any } : {}),
       });
     } catch (err) {
       yield {
@@ -284,6 +286,7 @@ export class DeepSeekProvider extends BaseProvider {
         },
         body: JSON.stringify(body),
         signal: request.signal,
+        ...(getSharedAgent() as any ? { dispatcher: getSharedAgent() as any } : {}),
       });
     } catch (err) {
       throw new HarnessError(
