@@ -466,14 +466,13 @@ export class Backend {
     // Sync credentials from DB
 
     // ── Register model pricing with UsageTracker ────────────────
-    // Also backfill pricing for models fetched from API (API returns 0)
     for (const conn of this.connections) {
-      const defaults = KNOWN_PROVIDERS.find(p => p.type === conn.type);
+      // If models have no pricing, try OpenRouter lookup
+      const needsPricing = conn.models.every(m => m.pricing.inputPer1k === 0 && m.pricing.outputPer1k === 0);
+      if (needsPricing && conn.models.length > 0) {
+        this.fetchPricingFromOpenRouter(conn.models).catch(() => {});
+      }
       for (const model of conn.models) {
-        if (model.pricing.inputPer1k === 0 && model.pricing.outputPer1k === 0 && defaults) {
-          const match = defaults.models.find(dm => dm.id === model.id || model.id.includes(dm.id) || dm.id.includes(model.id));
-          if (match) model.pricing = { ...match.pricing };
-        }
         this.usageTracker.registerModel(conn.id, model);
       }
     }
@@ -809,7 +808,9 @@ export class Backend {
 
   // ── One-step add: connection + credential + active ──
 
-  /** Auto-detect available models from a provider's API endpoint. */
+  /** Auto-detect available models from a provider's API endpoint.
+   *  Parses pricing from the response if the provider includes it
+   *  (OpenRouter, some proxies), otherwise leaves pricing as 0. */
   async fetchModels(url: string, apiKey: string, type: string): Promise<Array<{ id: string; name: string; contextWindow: number; maxOutputTokens: number; supportsVision: boolean; supportsTools: boolean; tier: import('@nexus-ai/shared').ModelTier; pricing: { inputPer1k: number; outputPer1k: number } }>> {
     const baseUrl = url.replace(/\/+$/, '');
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
@@ -821,36 +822,97 @@ export class Backend {
     }
 
     let modelsUrl: string;
-    let parseFn: (data: any) => Array<{ id: string }>;
     if (type === 'anthropic') {
       modelsUrl = `${baseUrl}/models?limit=100`;
-      parseFn = (data: any) => ((data?.data ?? []) as Array<{ id: string }>).map((m: any) => ({ id: typeof m === 'string' ? m : m.id }));
     } else if (type === 'gemini') {
-      // Gemini uses a different endpoint
       modelsUrl = `${baseUrl.replace(/\/v1.*$/, '')}/v1beta/models?key=${encodeURIComponent(apiKey)}`;
-      parseFn = (data: any) => ((data?.models ?? []) as Array<{ id: string; name: string }>).map((m: any) => ({ id: typeof m === 'string' ? m : (m.name ?? m.id) }));
     } else {
-      // OpenAI-compatible: /v1/models or /models
       modelsUrl = `${baseUrl}/models`;
-      parseFn = (data: any) => ((data?.data ?? []) as Array<{ id: string }>).map((m: any) => ({ id: typeof m === 'string' ? m : m.id }));
     }
 
     const resp = await fetch(modelsUrl, { headers, signal: AbortSignal.timeout(10000) });
     if (!resp.ok) return [];
     const data = await resp.json() as any;
-    const raw = parseFn(data);
-    if (raw.length === 0) return [];
 
-    return raw.map((m: { id: string }) => ({
-      id: m.id,
-      name: m.id,
-      contextWindow: type === 'anthropic' ? 200000 : 128000,
-      maxOutputTokens: 16384,
-      supportsVision: true,
-      supportsTools: true,
-      tier: 'balanced' as const,
-      pricing: { inputPer1k: 0, outputPer1k: 0 },
-    }));
+    // ── Parse response ──────────────────────────────
+    const rawList: any[] = data?.data ?? data?.models ?? [];
+    if (!Array.isArray(rawList) || rawList.length === 0) return [];
+
+    return rawList.map((m: any) => {
+      // ID: data[].id or data[].name or flat string
+      const id = typeof m === 'string' ? m : (m.id ?? m.name ?? m.model ?? '');
+      // Name: m.name (or same as id)
+      const name = typeof m === 'string' ? m : (m.name ?? id);
+      // Context window: m.context_window or m.contextWindow or m.max_tokens
+      const ctx = m.context_window ?? m.contextWindow ?? m.context_length ?? m.max_tokens ?? 128000;
+      // Output cap: m.max_output_tokens or m.maxOutputTokens or m.output_limit
+      const out = m.max_output_tokens ?? m.maxOutputTokens ?? m.top_provider?.max_completion_tokens ?? 16384;
+      // Vision: m.supports_vision or m.supportsVision or m.capabilities?.vision
+      const vision = m.supportsVision ?? m.supports_vision ?? m.capabilities?.includes?.('vision') ?? (m.modalities?.includes?.('image') ?? true);
+      // Tools: most models support tools, only very old ones don't
+      const tools = m.supportsTools ?? m.supports_tools ?? m.capabilities?.includes?.('tools') ?? true;
+      // Tier: m.tier or derived from context size
+      const tier = (m.tier ?? (ctx >= 200000 ? 'capable' : ctx >= 100000 ? 'balanced' : 'fast')) as any;
+
+      // ── Parse pricing from API response ─────────────
+      // OpenRouter: `pricing.prompt`, `pricing.completion` (per-token, need ×1000)
+      // Some proxies: `pricing.input`, `pricing.output` or `input_price`, `output_price`
+      // DeepSeek/OpenAI official: no pricing in models endpoint — stays 0
+      let inputPer1k = 0;
+      let outputPer1k = 0;
+      const pr = m.pricing;
+      if (pr) {
+        // OpenRouter format: per-token floats, convert to per-1K
+        if (typeof pr.prompt === 'string') inputPer1k = parseFloat(pr.prompt) * 1000;
+        else if (typeof pr.prompt === 'number') inputPer1k = pr.prompt * 1000;
+        if (typeof pr.completion === 'string') outputPer1k = parseFloat(pr.completion) * 1000;
+        else if (typeof pr.completion === 'number') outputPer1k = pr.completion * 1000;
+        // Per-1K float format
+        if (inputPer1k === 0 && (typeof pr.input === 'number' || typeof pr.inputPer1k === 'number')) inputPer1k = (pr.input ?? pr.inputPer1k) as number;
+        if (outputPer1k === 0 && (typeof pr.output === 'number' || typeof pr.outputPer1k === 'number')) outputPer1k = (pr.output ?? pr.outputPer1k) as number;
+        // String format
+        if (inputPer1k === 0 && typeof pr.input === 'string') inputPer1k = parseFloat(pr.input);
+        if (outputPer1k === 0 && typeof pr.output === 'string') outputPer1k = parseFloat(pr.output);
+        // OpenRouter top_provider fallback
+        const tp = m.top_provider;
+        if (inputPer1k === 0 && tp?.pricing?.prompt) {
+          inputPer1k = (typeof tp.pricing.prompt === 'string' ? parseFloat(tp.pricing.prompt) : tp.pricing.prompt) * 1000;
+          outputPer1k = (typeof tp.pricing.completion === 'string' ? parseFloat(tp.pricing.completion) : tp.pricing.completion) * 1000;
+        }
+      }
+
+      return { id, name, contextWindow: ctx, maxOutputTokens: out, supportsVision: vision, supportsTools: tools, tier, pricing: { inputPer1k, outputPer1k } };
+    }).filter((m: { id: string }) => m.id && m.id.length > 0 && !m.id.startsWith('dall-e') && !m.id.startsWith('tts-') && !m.id.startsWith('whisper') && !m.id.includes('embedding') && !m.id.includes('moderation'));
+  }
+
+  /** Fallback: fetch pricing from OpenRouter's public models endpoint.
+   *  Only called when the provider's own API didn't return pricing info. */
+  private async fetchPricingFromOpenRouter(models: Array<{ id: string; pricing: { inputPer1k: number; outputPer1k: number } }>): Promise<void> {
+    try {
+      const resp = await fetch('https://openrouter.ai/api/v1/models', { signal: AbortSignal.timeout(8000) });
+      if (!resp.ok) return;
+      const data = await resp.json() as any;
+      const orModels: any[] = data?.data ?? [];
+      if (!Array.isArray(orModels)) return;
+
+      for (const m of models) {
+        if (m.pricing.inputPer1k > 0) continue; // already has pricing
+        // Match by model ID
+        const match = orModels.find((orm: any) =>
+          orm.id === m.id ||
+          orm.slug === m.id ||
+          (typeof orm.id === 'string' && m.id.includes(orm.id)) ||
+          (typeof orm.id === 'string' && orm.id.includes(m.id))
+        );
+        if (!match?.pricing) continue;
+        const pr = match.pricing;
+        const inputPer1k = (typeof pr.prompt === 'string' ? parseFloat(pr.prompt) : pr.prompt ?? 0) * 1000;
+        const outputPer1k = (typeof pr.completion === 'string' ? parseFloat(pr.completion) : pr.completion ?? 0) * 1000;
+        if (inputPer1k > 0 || outputPer1k > 0) {
+          m.pricing = { inputPer1k, outputPer1k };
+        }
+      }
+    } catch { /* best-effort — pricing stays 0 if lookup fails */ }
   }
 
   async quickAdd(type: string, apiKey: string, label?: string, customUrl?: string): Promise<string> {
@@ -872,16 +934,12 @@ export class Backend {
     try {
       const models = await this.fetchModels(customUrl ?? config.baseUrl, apiKey, type);
       if (models.length > 0) {
-        // Backfill pricing from built-in defaults (API returns 0)
-        const defaults = KNOWN_PROVIDERS.find(p => p.type === type);
-        for (const m of models) {
-          if (m.pricing.inputPer1k === 0 && m.pricing.outputPer1k === 0 && defaults) {
-            const match = defaults.models.find(dm => dm.id === m.id || m.id.includes(dm.id) || dm.id.includes(m.id));
-            if (match) m.pricing = { ...match.pricing };
-          }
-        }
         config.models = models;
         fetchedModels = models.length;
+        // If API didn't return pricing, try OpenRouter as lookup
+        if (models.every(m => m.pricing.inputPer1k === 0 && m.pricing.outputPer1k === 0)) {
+          await this.fetchPricingFromOpenRouter(models);
+        }
       }
     } catch {
       // Use default models from createDefaultProviderConnection
