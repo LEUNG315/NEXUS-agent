@@ -40,8 +40,8 @@ export class OpenRouterProvider extends BaseProvider {
     const body = {
       model: request.modelId,
       messages: request.messages.map((m) => ({
-        role: m.role,
-        content: m.content,
+        role: (m.toolResult?.toolCallId ? 'tool' : m.role === 'tool' ? 'user' : m.role) as string,
+        content: (m.toolResult?.toolCallId ? m.toolResult.output : m.content) as string,
         ...(m.toolCalls
           ? { tool_calls: m.toolCalls.map((tc) => ({
               id: tc.id,
@@ -52,8 +52,8 @@ export class OpenRouterProvider extends BaseProvider {
               },
             })) }
           : {}),
-        ...(m.toolResult
-          ? { tool_call_id: m.toolResult.toolCallId, role: 'tool', content: m.toolResult.output }
+        ...(m.toolResult?.toolCallId
+          ? { tool_call_id: m.toolResult.toolCallId }
           : {}),
       })),
       stream: true,
@@ -219,8 +219,8 @@ export class OpenRouterProvider extends BaseProvider {
     const body = {
       model: request.modelId,
       messages: request.messages.map((m) => ({
-        role: m.role,
-        content: m.content,
+        role: (m.toolResult?.toolCallId ? 'tool' : m.role === 'tool' ? 'user' : m.role) as string,
+        content: (m.toolResult?.toolCallId ? m.toolResult.output : m.content) as string,
         ...(m.toolCalls
           ? { tool_calls: m.toolCalls.map((tc) => ({
               id: tc.id,
@@ -231,8 +231,8 @@ export class OpenRouterProvider extends BaseProvider {
               },
             })) }
           : {}),
-        ...(m.toolResult
-          ? { tool_call_id: m.toolResult.toolCallId, role: 'tool', content: m.toolResult.output }
+        ...(m.toolResult?.toolCallId
+          ? { tool_call_id: m.toolResult.toolCallId }
           : {}),
       })),
       stream: false,

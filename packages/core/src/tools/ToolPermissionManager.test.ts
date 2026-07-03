@@ -86,9 +86,9 @@ describe('ToolPermissionManager', () => {
       expect(tpm.checkPermission('Read')).toBe('allow');
     });
 
-    it('asks user for bash', () => {
-      expect(tpm.checkPermission('bash')).toBe('ask-user');
-      expect(tpm.checkPermission('Bash')).toBe('ask-user');
+    it('allows bash in acceptEdits mode', () => {
+      expect(tpm.checkPermission('bash')).toBe('allow');
+      expect(tpm.checkPermission('Bash')).toBe('allow');
     });
 
     it('asks user for agent spawning', () => {

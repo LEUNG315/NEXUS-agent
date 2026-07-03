@@ -8,6 +8,7 @@
 // research(7 stages) → baseline→sweep→ablation→analysis→paper→review→archive
 
 import type { PermissionMode } from '../tools/ToolPermissionManager.js';
+import type { ModelTier } from '@nexus-ai/shared';
 
 export type SystemMode = 'off' | 'quick' | 'deep' | 'research';
 
@@ -43,9 +44,49 @@ export interface ModeConfig {
   icon: string;
   /** Terminal color for this mode's UI chrome (status bar, stage indicator, etc.) */
   color: 'dim' | 'white' | 'cyan' | 'yellow' | 'green' | 'magenta';
+  /** Per-mode accent color for status bar chip and banner gradient base. */
+  accentHex: string;
   stages: Stage[];
   researchLayerActive: boolean;
+  /** Preferred model tier for this mode. Router uses this to bias model selection. */
+  preferredModelTier: ModelTier;
 }
+
+// ── Tool tier groups for mode-based curation ──────────────────
+
+/** Read-only inspection tools — always safe. */
+export const READ_ONLY_TOOLS = new Set([
+  'Read', 'Glob', 'Grep', 'LS',
+  'WebSearch', 'WebFetch',
+  'TaskList', 'TaskGet',
+  'TodoWrite',
+]);
+
+/** Standard read-write tools for code changes. */
+export const READ_WRITE_TOOLS = new Set([
+  ...READ_ONLY_TOOLS,
+  'Write', 'Edit', 'MultiEdit',
+  'Bash',
+  'TaskCreate', 'TaskUpdate',
+  'AskUserQuestion',
+  'EnterPlanMode', 'ExitPlanMode',
+]);
+
+/** Full tool set including agent spawning and destructive operations. */
+export const ALL_TOOLS = new Set([
+  ...READ_WRITE_TOOLS,
+  'Agent', 'Workflow',
+  'NotebookEdit',
+  'CronCreate', 'CronDelete', 'CronList',
+]);
+
+/** Tools allowed per mode. Stage constraints further narrow this set. */
+export const MODE_TOOL_ALLOWLISTS: Record<SystemMode, Set<string>> = {
+  off: READ_ONLY_TOOLS,
+  quick: READ_WRITE_TOOLS,
+  deep: READ_WRITE_TOOLS,
+  research: ALL_TOOLS,
+};
 
 // ── Stage library ───────────────────────────────────────────
 
@@ -96,6 +137,7 @@ export const MODE_CONFIGS: Record<SystemMode, ModeConfig> = {
     thinkingEffort: 'off',
     permissionMode: 'plan',
     researchLayerActive: false,
+    preferredModelTier: 'fast',
     outputStyle: 'minimal',
     promptAdditions: [
       'You are in QA mode. You may read files and search the codebase, but you must NOT write or edit any files or run shell commands.',
@@ -103,6 +145,7 @@ export const MODE_CONFIGS: Record<SystemMode, ModeConfig> = {
     maxAgentConcurrency: 1,
     icon: '◯',
     color: 'dim',
+    accentHex: '#7c8696',
     stages: [
       {
         id: 'qa',
@@ -121,6 +164,7 @@ export const MODE_CONFIGS: Record<SystemMode, ModeConfig> = {
     thinkingEffort: 'quick',
     permissionMode: 'default',
     researchLayerActive: false,
+    preferredModelTier: 'balanced',
     outputStyle: 'default',
     promptAdditions: [
       'You are in QUICK mode. Follow the stage pipeline: plan→draft→polish.',
@@ -130,6 +174,7 @@ export const MODE_CONFIGS: Record<SystemMode, ModeConfig> = {
     maxAgentConcurrency: 2,
     icon: '⚡',
     color: 'green',
+    accentHex: '#00bcd4',
     stages: [
       {
         id: 'plan',
@@ -160,6 +205,7 @@ export const MODE_CONFIGS: Record<SystemMode, ModeConfig> = {
     thinkingEffort: 'deep',
     permissionMode: 'acceptEdits',
     researchLayerActive: false,
+    preferredModelTier: 'capable',
     outputStyle: 'explanatory',
     promptAdditions: [
       'You are in DEEP mode. Follow the stage pipeline: assess→design→implement→verify→deliver.',
@@ -173,6 +219,7 @@ export const MODE_CONFIGS: Record<SystemMode, ModeConfig> = {
     maxAgentConcurrency: 4,
     icon: '🧠',
     color: 'cyan',
+    accentHex: '#a78bfa',
     stages: [
       {
         id: 'assess',
@@ -213,8 +260,9 @@ export const MODE_CONFIGS: Record<SystemMode, ModeConfig> = {
     description: '科学研究全流程。7 阶段：baseline → sweep → ablation → analysis → paper → review → archive。',
     thinkingBudget: 32768,
     thinkingEffort: 'research',
-    permissionMode: 'plan',
+    permissionMode: 'acceptEdits',
     researchLayerActive: true,
+    preferredModelTier: 'capable',
     outputStyle: 'explanatory',
     promptAdditions: [
       'You are in RESEARCH mode. Apply scientific rigor: record every experiment, link claims to evidence, justify parameter changes.',
@@ -225,6 +273,7 @@ export const MODE_CONFIGS: Record<SystemMode, ModeConfig> = {
     maxAgentConcurrency: 6,
     icon: '🔬',
     color: 'magenta',
+    accentHex: '#ffb74d',
     stages: [
       {
         id: 'baseline_reproduction',
@@ -361,4 +410,75 @@ export function getModeSummary(mode: SystemMode, currentStageId?: string): strin
   }
   summary += ` · ${config.thinkingBudget === 0 ? 'no thinking' : `${(config.thinkingBudget / 1024).toFixed(0)}K thinking`}`;
   return summary;
+}
+
+// ── Phase 8: Mode tool curation ─────────────────────────────────
+
+/** Get the set of tool names allowed for a given mode + optional stage.
+ *  Mode allowlist is the outer bound; stage constraints narrow it further. */
+export function getModeFilteredToolNames(mode: SystemMode, stageId?: string): Set<string> {
+  const modeTools = new Set(MODE_TOOL_ALLOWLISTS[mode]);
+  if (!stageId) return modeTools;
+
+  const constraints = getStageConstraints(mode, stageId);
+  if (!constraints) return modeTools;
+
+  // If the stage has an explicit allowedTools list, intersect with mode tools
+  if (constraints.allowedTools.length > 0) {
+    const stageTools = new Set(constraints.allowedTools);
+    return new Set([...modeTools].filter(t => stageTools.has(t)));
+  }
+
+  // If stage blocks writes, remove write tools
+  if (constraints.blockWrites) {
+    const writeTools = new Set(['Write', 'Edit', 'MultiEdit', 'Bash', 'NotebookEdit']);
+    return new Set([...modeTools].filter(t => !writeTools.has(t)));
+  }
+
+  return modeTools;
+}
+
+/** Check if a specific tool is allowed in the current mode+stage. */
+export function isToolAllowed(mode: SystemMode, stageId: string | undefined, toolName: string): boolean {
+  return getModeFilteredToolNames(mode, stageId).has(toolName);
+}
+
+// ── Phase 8: Mode model binding ──────────────────────────────────
+
+/** Get the preferred model tier for a given mode. */
+export function getModePreferredModelTier(mode: SystemMode): ModelTier {
+  return MODE_CONFIGS[mode].preferredModelTier;
+}
+
+// ── Phase 8: Stage sensor linkage ────────────────────────────────
+
+export interface StageSensorConfig {
+  /** Whether experiment recording is required in this stage. */
+  recordExperiments: boolean;
+  /** Whether chart/summary generation is required. */
+  requireCharts: boolean;
+  /** Whether hypothesis tracking is active. */
+  trackHypotheses: boolean;
+}
+
+/** Get sensor configuration for a mode+stage combination.
+ *  Research mode enables experiment recording in sweep/ablation stages
+ *  and chart requirements in analysis/review stages. */
+export function getStageSensorConfig(mode: SystemMode, stageId?: string): StageSensorConfig {
+  const config: StageSensorConfig = {
+    recordExperiments: false,
+    requireCharts: false,
+    trackHypotheses: false,
+  };
+
+  if (mode !== 'research' || !stageId) return config;
+
+  const constraints = getStageConstraints(mode, stageId);
+  if (!constraints) return config;
+
+  config.recordExperiments = constraints.requireExperimentRecord;
+  config.requireCharts = constraints.requireChartSummary;
+  config.trackHypotheses = mode === 'research';
+
+  return config;
 }

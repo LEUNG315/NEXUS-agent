@@ -1,4 +1,4 @@
-import type { ProviderConnection, ModelInfo, RoutingStrategy, ChatRequest } from '@nexus-ai/shared';
+import type { ProviderConnection, ModelInfo, RoutingStrategy, ChatRequest, ModelTier } from '@nexus-ai/shared';
 import { HarnessError, HarnessErrorCode } from '@nexus-ai/shared';
 
 export interface RoutingResult {
@@ -21,6 +21,7 @@ export interface IntentClassification {
 export class Router {
   private strategy: RoutingStrategy = 'smart';
   private _classifyFn?: (messages: Array<{ role: string; content: string }>) => Promise<IntentClassification | null>;
+  private preferredTier: ModelTier | null = null;
 
   setStrategy(strategy: RoutingStrategy): void {
     this.strategy = strategy;
@@ -28,6 +29,11 @@ export class Router {
 
   getStrategy(): RoutingStrategy {
     return this.strategy;
+  }
+
+  /** Set a mode-based model tier preference. Overrides intent-based tier selection. */
+  setModePreference(tier: ModelTier | null): void {
+    this.preferredTier = tier;
   }
 
   /** Inject a model-based classifier for semantic routing.
@@ -200,36 +206,46 @@ export class Router {
       capable: models.filter(m => m.tier === 'capable'),
     };
 
-    // Use intent classification when available, fall back to keyword complexity
+    // Mode preference overrides intent-based selection
+    const effectiveTier = this.preferredTier;
+
     let model: ModelInfo;
     let reason: string;
-    const label = intent?.intent;
-    if (label === 'experiment' || label === 'analysis') {
-      model = byTier.capable[0] ?? byTier.balanced[0] ?? byTier.fast[0] ?? models[0];
-      reason = `${label} intent → ${model.tier} tier (${model.name}, confidence=${(intent?.confidence ?? 0).toFixed(2)})`;
-    } else if (label === 'implementation' || label === 'debugging') {
-      model = byTier.balanced[0] ?? byTier.capable[0] ?? byTier.fast[0] ?? models[0];
-      reason = `${label} intent → ${model.tier} tier (${model.name})`;
-    } else if (label === 'exploration' || label === 'conversation') {
-      model = this.pickCheapest(models);
-      reason = `${label} intent → fast/cheap (${model.name})`;
+
+    if (effectiveTier) {
+      // Mode-driven: pick the best model at the preferred tier
+      model = byTier[effectiveTier][0]
+        ?? byTier.capable[0] ?? byTier.balanced[0] ?? byTier.fast[0] ?? models[0];
+      reason = `Mode preference → ${effectiveTier} tier (${model.name})`;
     } else {
-      // No intent classification available — fall back to keyword complexity
-      const complexity = request ? this.estimateComplexity(request.messages) : 'simple';
-      switch (complexity) {
-        case 'complex':
-          model = byTier.capable[0] ?? byTier.balanced[0] ?? byTier.fast[0] ?? models[0];
-          reason = `Complex task → ${model.tier} tier (${model.name})`;
-          break;
-        case 'moderate':
-          model = byTier.balanced[0] ?? byTier.capable[0] ?? byTier.fast[0] ?? models[0];
-          reason = `Moderate task → ${model.tier} tier (${model.name})`;
-          break;
-        case 'simple':
-        default:
-          model = this.pickCheapest(models);
-          reason = `Simple task → fast/cheap model (${model.name})`;
-          break;
+      // Intent-driven fallback (original logic)
+      const label = intent?.intent;
+      if (label === 'experiment' || label === 'analysis') {
+        model = byTier.capable[0] ?? byTier.balanced[0] ?? byTier.fast[0] ?? models[0];
+        reason = `${label} intent → ${model.tier} tier (${model.name}, confidence=${(intent?.confidence ?? 0).toFixed(2)})`;
+      } else if (label === 'implementation' || label === 'debugging') {
+        model = byTier.balanced[0] ?? byTier.capable[0] ?? byTier.fast[0] ?? models[0];
+        reason = `${label} intent → ${model.tier} tier (${model.name})`;
+      } else if (label === 'exploration' || label === 'conversation') {
+        model = this.pickCheapest(models);
+        reason = `${label} intent → fast/cheap (${model.name})`;
+      } else {
+        const complexity = request ? this.estimateComplexity(request.messages) : 'simple';
+        switch (complexity) {
+          case 'complex':
+            model = byTier.capable[0] ?? byTier.balanced[0] ?? byTier.fast[0] ?? models[0];
+            reason = `Complex task → ${model.tier} tier (${model.name})`;
+            break;
+          case 'moderate':
+            model = byTier.balanced[0] ?? byTier.capable[0] ?? byTier.fast[0] ?? models[0];
+            reason = `Moderate task → ${model.tier} tier (${model.name})`;
+            break;
+          case 'simple':
+          default:
+            model = this.pickCheapest(models);
+            reason = `Simple task → fast/cheap model (${model.name})`;
+            break;
+        }
       }
     }
 

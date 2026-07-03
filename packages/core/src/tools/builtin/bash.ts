@@ -146,7 +146,7 @@ async function runSandboxed(command: string, timeoutMs: number, runInBackground:
   }
 
   const wrappedCommand = sandbox.wrapCommand(command, {
-    allowWrite: [process.cwd()],
+    allowWrite: [process.env.NEXUS_WORKSPACE ?? process.cwd()],
     allowNet: false,
   });
 
@@ -166,6 +166,7 @@ function executeCommand(command: string, timeoutMs: number): Promise<ToolResult>
     let timedOut = false;
 
     const child = spawn('bash', ['-c', command], {
+      cwd: process.env.NEXUS_WORKSPACE ?? process.cwd(),
       env: sanitizeEnv(process.env as Record<string, string | undefined>),
       stdio: ['pipe', 'pipe', 'pipe'],
     });

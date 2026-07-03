@@ -55,7 +55,7 @@ export const webSearchTool: ToolManifest = {
       return {
         toolCallId: '',
         output: '',
-        error: 'Web search is not configured. Set up a search API key in settings. Supported: SerpAPI, Brave Search, Google Custom Search.',
+        error: 'Web search is NOT available (no API key configured). Do NOT retry web-search — it will fail again. Use web-fetch on 1-2 authoritative sources instead.',
       };
     }
 
@@ -83,16 +83,37 @@ export const webSearchTool: ToolManifest = {
       const timer = setTimeout(() => controller.abort(), DEFAULT_TIMEOUT_MS);
 
       let response: Response;
-      try {
+    const isBrave = config.endpoint.includes('brave.com');
+    const isGoogle = config.endpoint.includes('googleapis.com');
+
+    try {
+      if (isGoogle) {
+        // Google CSE uses GET with API key + cx in the URL
+        response = await fetch(url, { signal: controller.signal });
+      } else if (isBrave) {
+        // Brave uses GET with query param
+        const searchUrl = new URL(config.endpoint);
+        searchUrl.searchParams.set('q', query);
+        response = await fetch(searchUrl.toString(), {
+          headers: {
+            'Accept': 'application/json',
+            'Accept-Encoding': 'gzip',
+            'X-Subscription-Token': config.apiKey,
+          },
+          signal: controller.signal,
+        });
+      } else {
+        // Serper / generic — POST with JSON body
         response = await fetch(url, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            Authorization: `Bearer ${config.apiKey}`,
+            'X-API-Key': config.apiKey,
           },
           body: JSON.stringify({ q: query }),
           signal: controller.signal,
         });
+      }
       } finally {
         clearTimeout(timer);
       }
@@ -112,14 +133,23 @@ export const webSearchTool: ToolManifest = {
 
       if (data && typeof data === 'object') {
         const obj = data as Record<string, unknown>;
-        // SerpAPI / Google-style
-        if (Array.isArray(obj.organic_results)) {
+        // Brave: { web: { results: [...] } }
+        if (obj.web && typeof obj.web === 'object') {
+          const web = obj.web as Record<string, unknown>;
+          if (Array.isArray(web.results)) rawResults = web.results as unknown[];
+        }
+        // Serper: { organic: [...] }
+        if (rawResults.length === 0 && Array.isArray(obj.organic)) {
+          rawResults = obj.organic as unknown[];
+        }
+        // Alternate SerpAPI format: { organic_results: [...] }
+        if (rawResults.length === 0 && Array.isArray(obj.organic_results)) {
           rawResults = obj.organic_results as unknown[];
-        } else if (Array.isArray(obj.results)) {
+        } else if (rawResults.length === 0 && Array.isArray(obj.results)) {
           rawResults = obj.results as unknown[];
-        } else if (Array.isArray(obj.items)) {
+        } else if (rawResults.length === 0 && Array.isArray(obj.items)) {
           rawResults = obj.items as unknown[];
-        } else if (Array.isArray(obj.data)) {
+        } else if (rawResults.length === 0 && Array.isArray(obj.data)) {
           rawResults = obj.data as unknown[];
         }
       }

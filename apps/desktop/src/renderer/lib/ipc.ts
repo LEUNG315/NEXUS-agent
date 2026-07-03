@@ -1,4 +1,4 @@
-import type { ProviderConnection, ChatSession, UnifiedMessage, HarnessStreamEvent, ChatRequest, KnowledgeDocument, KnowledgeCitation, DashboardStatsResponse, SettingsState } from '@nexus-ai/shared';
+import type { ProviderConnection, ChatSession, UnifiedMessage, HarnessStreamEvent, ChatRequest, KnowledgeDocument, KnowledgeCitation, DashboardStatsResponse, EvolutionStatsResponse, MemoryTierStatsResponse, SettingsState } from '@nexus-ai/shared';
 
 type DesktopApi = {
   chat: {
@@ -36,6 +36,8 @@ type DesktopApi = {
   };
   dashboard: {
     stats: () => Promise<DashboardStatsResponse>;
+    evolution: () => Promise<EvolutionStatsResponse>;
+    memory: () => Promise<MemoryTierStatsResponse>;
   };
   settings: {
     get: () => Promise<SettingsState>;

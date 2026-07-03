@@ -10,6 +10,15 @@ vi.mock('node:fs/promises', () => ({
 // Mock fs sync used by write tool (existsSync)
 vi.mock('node:fs', () => ({
   existsSync: vi.fn(),
+  statSync: vi.fn(() => ({ mtimeMs: 1000 })),
+}));
+
+// Mock ReadCache — default to "file was already read"
+vi.mock('../../engine/ReadCache.js', () => ({
+  markFileRead: vi.fn(),
+  wasFileRead: vi.fn(() => true),
+  getReadMtime: vi.fn(() => 1000),
+  clearReadCache: vi.fn(),
 }));
 
 // Mock CheckpointManager

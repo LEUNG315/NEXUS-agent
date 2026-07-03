@@ -126,7 +126,7 @@ describe('grepTool', () => {
   it('returns an error when path is not found', async () => {
     vi.mocked(existsSync).mockReturnValue(false);
 
-    const result = await grepTool.handler({ pattern: 'test', path: '/nonexistent' });
+    const result = await grepTool.handler({ pattern: 'test', path: 'nonexistent-dir' });
 
     expect(result.output).toBe('');
     expect(result.error).toContain('Path not found');
@@ -237,7 +237,7 @@ describe('globTool', () => {
   it('returns an error when path is not found', async () => {
     vi.mocked(existsSync).mockReturnValue(false);
 
-    const result = await globTool.handler({ pattern: '*.ts', path: '/nonexistent' });
+    const result = await globTool.handler({ pattern: '*.ts', path: 'nonexistent-dir' });
 
     expect(result.output).toBe('');
     expect(result.error).toContain('Path not found');
@@ -293,7 +293,7 @@ describe('lsTool', () => {
       mockDirent('package.json', false),
     ] as unknown as ReturnType<typeof readdirSync>);
 
-    const result = await lsTool.handler({ path: '/project' });
+    const result = await lsTool.handler({ path: 'project' });
 
     expect(result.error).toBeUndefined();
     expect(result.output).toContain('index.ts');
@@ -308,7 +308,7 @@ describe('lsTool', () => {
       mockDirent('src', true),
     ] as unknown as ReturnType<typeof readdirSync>);
 
-    const result = await lsTool.handler({ path: '/project' });
+    const result = await lsTool.handler({ path: 'project' });
 
     expect(result.error).toBeUndefined();
     expect(result.output).toContain('<DIR>');
@@ -319,7 +319,7 @@ describe('lsTool', () => {
     vi.mocked(existsSync).mockReturnValue(true);
     vi.mocked(readdirSync).mockReturnValue([] as unknown as ReturnType<typeof readdirSync>);
 
-    const result = await lsTool.handler({ path: '/empty-dir' });
+    const result = await lsTool.handler({ path: 'empty-dir' });
 
     expect(result.error).toBeUndefined();
     expect(result.output).toBe('(empty directory)');
@@ -330,7 +330,7 @@ describe('lsTool', () => {
   it('returns an error when directory does not exist', async () => {
     vi.mocked(existsSync).mockReturnValue(false);
 
-    const result = await lsTool.handler({ path: '/nonexistent' });
+    const result = await lsTool.handler({ path: 'nonexistent-dir' });
 
     expect(result.output).toBe('');
     expect(result.error).toContain('Directory not found');
@@ -356,7 +356,7 @@ describe('lsTool', () => {
       mockDirent('large.ts', false),
     ] as unknown as ReturnType<typeof readdirSync>);
 
-    const result = await lsTool.handler({ path: '/project' });
+    const result = await lsTool.handler({ path: 'project' });
 
     expect(result.error).toBeUndefined();
     expect(result.output).toContain('2.0K');

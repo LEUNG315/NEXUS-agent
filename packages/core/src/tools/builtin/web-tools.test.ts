@@ -179,7 +179,7 @@ describe('webSearchTool', () => {
     const result = await webSearchTool.handler({ query: 'test query' });
 
     expect(result.output).toBe('');
-    expect(result.error).toContain('Web search is not configured');
+    expect(result.error).toContain('NOT available');
   });
 
   it('returns an error when API key is missing', async () => {

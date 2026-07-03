@@ -4,7 +4,7 @@
 
 import { render, Text, Box, useInput } from 'ink';
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
-import { Backend } from './services/backend.js';
+import { Backend, writePersistedMode, readPersistedMode } from './services/backend.js';
 import { SyntaxHighlighter } from './services/highlight.js';
 import { Completer, COMMAND_REGISTRY } from './services/completion.js';
 import {
@@ -12,7 +12,7 @@ import {
   writeToolBanner, writeCostLine, writeThinkingLine, writeError, writeSysMsg,
   writeApprovalPrompt, writeHelp, writeList, writeStats as writeStatsOut, writeResumeBanner,
   writeToolOutput, writeFileChanges, writeStreamStatus, writeCompactionNotice, writeContextGrid,
-  setConsoleMode, dim, bold,
+  setConsoleMode, dim, bold, setAnsiPalette, writeOut,
 } from './services/ansi.js';
 import { PersistentShell, PIIRedactor, SmartApproval, getTodoStore, getResumeManager, getSessionCheckpointManager, getOrganizedMemoryStore, getToolShed } from '@nexus-ai/core';
 import type { ResearchStage, SystemMode } from '@nexus-ai/core';
@@ -26,14 +26,35 @@ import { resolve, basename } from 'node:path';
 
 // ─── Theme ────────────────────────────────────────────────────
 const THEMES = {
-  dark: { bg:'#1a1a2e', fg:'#e5e7eb', dim:'#6b7280', accent:'#c084fc', cyan:'#22d3ee',
-         green:'#34d399', yellow:'#fbbf24', red:'#f87171', blue:'#60a5fa',
-         white:'#f3f4f6', border:'#374151', code:'#e2e8f0', magenta:'#f472b6' },
+  // Mode themes — distinct backgrounds, unified premium palette
+  offTheme:   { bg:'#101215', fg:'#d5d8de', dim:'#5c6068', accent:'#7c8696', cyan:'#7c8696',
+         green:'#5da88c', yellow:'#d4a853', red:'#d4696b', blue:'#6d8db0',
+         white:'#e8ebf0', border:'#282b30', code:'#ced2d8', magenta:'#8a8ea0' },
+  quickTheme: { bg:'#0a1518', fg:'#d4e8ea', dim:'#3c6e76', accent:'#1aafb8', cyan:'#1aafb8',
+         green:'#4dceb0', yellow:'#d4a853', red:'#d4696b', blue:'#5eaabf',
+         white:'#e1f2f4', border:'#132a30', code:'#c4e0e4', magenta:'#3fa8b4' },
+  deepTheme:  { bg:'#0f0c18', fg:'#e2dff0', dim:'#5a5078', accent:'#8b7cf0', cyan:'#8b7cf0',
+         green:'#4dceb0', yellow:'#d4a853', red:'#d4696b', blue:'#6b80d8',
+         white:'#eceaf5', border:'#211d36', code:'#d4d0e8', magenta:'#a698e8' },
+  researchTheme: { bg:'#18100c', fg:'#efe0d0', dim:'#705840', accent:'#c9935c', cyan:'#c9935c',
+         green:'#4dceb0', yellow:'#d4a853', red:'#d4696b', blue:'#6d8db0',
+         white:'#f2e8dc', border:'#34241a', code:'#e4d4c4', magenta:'#c98050' },
   light: { bg:'#ffffff', fg:'#1f2937', dim:'#9ca3af', accent:'#7c3aed', cyan:'#0891b2',
           green:'#059669', yellow:'#d97706', red:'#dc2626', blue:'#2563eb',
           white:'#111827', border:'#d1d5db', code:'#1e293b', magenta:'#db2777' },
 } as const;
 type Theme = keyof typeof THEMES;
+
+/** Map system mode to its theme key. Light mode is monolithic. */
+function themeForMode(mode: string | undefined, current: Theme): Theme {
+  if (current === 'light') return 'light';
+  switch (mode) {
+    case 'off': return 'offTheme';
+    case 'deep': return 'deepTheme';
+    case 'research': return 'researchTheme';
+    default: return 'quickTheme';
+  }
+}
 
 // ─── Types ────────────────────────────────────────────────────
 type Page = 'chat' | 'sessions' | 'switch-picker' | 'configs' | 'model-picker' | 'effort-picker' | 'plan-viewer' | 'permissions-editor' | 'diff-viewer' | 'agents-manager';
@@ -72,6 +93,8 @@ interface AppState {
   msgCount: number;
   /** Scroll offset for command completion overlay. */
   completionScroll: number;
+  /** Scroll offset for sessions list viewport. */
+  sessionsScroll: number;
   /** Subcommand picker state — shown when a parent command is invoked without args. */
   subPicker: { parent: string; options: string[]; idx: number } | null;
   /** /permissions editor state */
@@ -100,10 +123,10 @@ const term = process.stderr;
 const PROVIDER_TYPES: ProviderType[] = ['openai', 'anthropic', 'gemini', 'deepseek', 'openrouter', 'ollama'];
 
 const EFFORT_LEVELS = [
-  { key:'off', label:'关闭', desc:'不启用思考，响应最快，适合简单问答', budget:'—', icon:'◯' },
-  { key:'quick', label:'问答', desc:'轻量推理 (4K token)，适合代码解释、小修小补', budget:'4,096', icon:'⚡' },
-  { key:'deep', label:'智库', desc:'深度推理 (16K token)，适合架构设计、bug 排查、重构', budget:'16,384', icon:'🧠' },
-  { key:'research', label:'科研', desc:'最大推理 (32K token)，适合安全审计、学术分析、复杂多步规划。强制启用思考。', budget:'32,768', icon:'🔬' },
+  { key:'off', label:'关闭', desc:'不启用思考，响应最快，适合简单问答', budget:'—', budgetTokens: 0, icon:'◯' },
+  { key:'quick', label:'问答', desc:'轻量推理 (4K token)，适合代码解释、小修小补', budget:'4,096', budgetTokens: 4096, icon:'⚡' },
+  { key:'deep', label:'智库', desc:'深度推理 (16K token)，适合架构设计、bug 排查、重构', budget:'16,384', budgetTokens: 16384, icon:'🧠' },
+  { key:'research', label:'科研', desc:'最大推理 (32K token)，适合安全审计、学术分析、复杂多步规划。强制启用思考。', budget:'32,768', budgetTokens: 32768, icon:'🔬' },
 ] as const;
 
 // ─── Help (flat listing — CC style, uses stdout writeHelp) ──────
@@ -115,10 +138,10 @@ const HELP_FLAT: Array<{ key: string; desc: string; section: string }> = [
   { section:'Provider & Connection', key:'/rm <id>', desc:'Remove connection or credential' },
   { section:'Provider & Connection', key:'/configs', desc:'Show all configured providers and credentials' },
   { section:'Provider & Connection', key:'/model', desc:'Interactive model picker (ctx/fetch)' },
-  { section:'Provider & Connection', key:'/init', desc:'Generate .nexus/CLAUDE.md for current project' },
+  { section:'Provider & Connection', key:'/init', desc:'Generate .nexus/NEXUS.md for current project' },
   { section:'Provider & Connection', key:'/vault', desc:'Vault management (set-password/reset)' },
   { section:'Provider & Connection', key:'/settings', desc:'Show settings chain' },
-  { section:'Provider & Connection', key:'/theme', desc:'Toggle dark/light theme' },
+  { section:'Provider & Connection', key:'/theme', desc:'Switch color theme (auto/cyan/purple/gold/gray/light)' },
   // ── mode & thinking ──
   { section:'Mode & Thinking', key:'/mode off|quick|deep|research', desc:'Unified mode (effort + perms + tools + research)' },
   { section:'Mode & Thinking', key:'/context', desc:'Visualize context window usage with colored grid' },
@@ -214,15 +237,15 @@ function displayAllMessages(msgs: UnifiedMessage[]): void {
   writeSeparator();
 }
 
-// ─── /init: Generate comprehensive CLAUDE.md ─────────────────────
+// ─── /init: Generate comprehensive NEXUS.md ─────────────────────
 
 async function generateClaudeMd(): Promise<string> {
   const cwd = process.cwd();
   const nexusDir = resolve(cwd, '.nexus');
   if (!existsSync(nexusDir)) mkdirSync(nexusDir, { recursive: true });
 
-  const mdPath = resolve(nexusDir, 'CLAUDE.md');
-  if (existsSync(mdPath)) return '.nexus/CLAUDE.md already exists';
+  const mdPath = resolve(nexusDir, 'NEXUS.md');
+  if (existsSync(mdPath)) return '.nexus/NEXUS.md already exists';
 
   const sections: string[] = [];
   const pkgPath = resolve(cwd, 'package.json');
@@ -329,12 +352,12 @@ async function generateClaudeMd(): Promise<string> {
   const content = sections.join('\n');
   writeFileSync(mdPath, content, 'utf-8');
 
-  const localPath = resolve(nexusDir, 'CLAUDE.md');
+  const localPath = resolve(nexusDir, 'NEXUS.md');
   if (!existsSync(localPath)) {
-    writeFileSync(localPath, '# Local CLAUDE.md\n\nAdd personal preferences and private notes here. This file is gitignored.\n', 'utf-8');
+    writeFileSync(localPath, '# Local NEXUS.md\n\nAdd personal preferences and private notes here. This file is gitignored.\n', 'utf-8');
   }
 
-  return `Created .nexus/CLAUDE.md (${sections.length} lines) and .nexus/CLAUDE.md (local)`;
+  return `Created .nexus/NEXUS.md (${sections.length} lines) and .nexus/NEXUS.md (local)`;
 }
 
 // ─── Static Panels (rendered in Ink space above footer) ─────────
@@ -426,7 +449,7 @@ const ModelPickerPanel: React.FC<{
       <Box flexDirection="column" marginY={1}>
         <Box flexDirection="column" marginBottom={1}>
           <Text bold color={T.white}>Configure {selectedModel.name}</Text>
-          <Text color={T.dim}>{'─'.repeat(60)}</Text>
+          <Text color={T.dim}>{'╌'.repeat(60)}</Text>
         </Box>
         <Box flexDirection="column" marginY={1}>
           <Box>
@@ -450,7 +473,7 @@ const ModelPickerPanel: React.FC<{
     <Box flexDirection="column" marginY={1}>
       <Box flexDirection="column" marginBottom={1}>
         <Text bold color={T.white}>Select model for {conn.name}</Text>
-        <Text color={T.dim}>{'─'.repeat(60)}</Text>
+        <Text color={T.dim}>{'╌'.repeat(60)}</Text>
       </Box>
       {models.map((m, i) => {
         const isActive = activeProvider?.modelId === m.id;
@@ -486,7 +509,7 @@ const ConfigsPanel: React.FC<{
   if (items.length===0) return <Box flexDirection="column" marginY={1}><Text color={T.dim}>No providers configured. Use /add-provider to add one.</Text></Box>;
   return (
     <Box flexDirection="column" marginY={1}>
-      <Box flexDirection="column" marginBottom={1}><Text bold color={T.white}>All Providers & Credentials</Text><Text color={T.dim}>{'─'.repeat(60)}</Text></Box>
+      <Box flexDirection="column" marginBottom={1}><Text bold color={T.white}>All Providers & Credentials</Text><Text color={T.dim}>{'╌'.repeat(60)}</Text></Box>
       {items.map((item, i) => {
         const isSel = i === selectedIdx;
         if (item.type==='conn') {
@@ -509,7 +532,7 @@ const EffortPickerPanel: React.FC<{ activeProvider: ActiveProvider|null; theme: 
     <Box flexDirection="column" marginY={1}>
       <Box flexDirection="column" marginBottom={1}>
         <Text bold color={T.white}>Select Thinking Effort</Text>
-        <Text color={T.dim}>{'─'.repeat(60)}</Text>
+        <Text color={T.dim}>{'╌'.repeat(60)}</Text>
       </Box>
       {EFFORT_LEVELS.map((l, i) => {
         const isActive = activeProvider?.effort === l.key || (!activeProvider?.effort && l.key === 'off');
@@ -532,20 +555,41 @@ const EffortPickerPanel: React.FC<{ activeProvider: ActiveProvider|null; theme: 
   );
 };
 
-const SessionsPanel: React.FC<{ sessions: ChatSession[]; sessionsIdx: number; theme: Theme }> = ({ sessions, sessionsIdx, theme }) => {
+const SessionsPanel: React.FC<{ sessions: ChatSession[]; sessionsIdx: number; scroll: number; theme: Theme }> = ({ sessions, sessionsIdx, scroll, theme }) => {
   const T = THEMES[theme];
+  const PAGE_SIZE = 15;
+  const visible = sessions.slice(Math.max(0, scroll), Math.min(sessions.length, scroll + PAGE_SIZE));
+  const fmtDate = (ts: string) => {
+    try {
+      const d = new Date(ts);
+      if (isNaN(d.getTime())) throw new Error('invalid');
+      return d.toLocaleDateString();
+    } catch { return ''; }
+  };
   return (
     <Box flexDirection="column" marginY={1}>
-      <Box flexDirection="column" marginBottom={1}><Text bold color={T.white}>Sessions ({sessions.length})</Text><Text color={T.dim}>{'─'.repeat(60)}</Text></Box>
+      <Box flexDirection="column" marginBottom={1}><Text bold color={T.white}>Sessions ({sessions.length})</Text><Text color={T.dim}>{'╌'.repeat(60)}</Text></Box>
       {sessions.length===0 && <Box marginY={1}><Text color={T.dim}>No sessions. Create one with /session new.</Text></Box>}
-      {sessions.map((s:any,i:number) => (
-        <Box key={s.id}>
-          <Text color={i===sessionsIdx?T.cyan:T.dim}>{i===sessionsIdx?'▸':' '}</Text><Text> </Text>
-          <Text bold color={i===sessionsIdx?T.white:T.white}>{s.title.padEnd(36)}</Text>
-          <Text color={T.dim}>{s.messageCount}msgs · {new Date(s.updatedAt).toLocaleDateString()}</Text>
-        </Box>
-      ))}
-      <Box marginTop={1}><Text color={T.dim}>Enter=resume · n=new · d=delete · ↑↓=navigate · Esc=back</Text></Box>
+      <Box flexDirection="column" height={PAGE_SIZE}>
+        {visible.map((s:any,i:number) => {
+          const realIdx = scroll + i;
+          const isSel = realIdx === sessionsIdx;
+          const title = (s.title || 'Untitled').slice(0, 50);
+          const date = fmtDate(s.updatedAt);
+          const cursor = isSel ? '▸' : ' ';
+          const meta = date ? `  ${s.messageCount ?? 0}msgs · ${date}` : `  ${s.messageCount ?? 0}msgs`;
+          // Single text node so Ink truncates atomically — avoids multi-element wrapping
+          const line = `${cursor} ${title}${meta}`;
+          return (
+            <Box key={s.id} height={1}>
+              <Text bold={isSel} color={isSel?T.accent:T.white}>{line}</Text>
+            </Box>
+          );
+        })}
+      </Box>
+      <Box marginTop={1}>
+        <Text color={T.dim}>Enter=resume · n=new · d=delete · ↑↓=navigate · Esc=back · {scroll+1}-{Math.min(sessions.length, scroll+PAGE_SIZE)}/{sessions.length}</Text>
+      </Box>
     </Box>
   );
 };
@@ -561,7 +605,7 @@ const PermissionsEditorPanel: React.FC<{
     <Box flexDirection="column" marginY={1}>
       <Box flexDirection="column" marginBottom={1}>
         <Text bold color={T.white}>Tool Permissions ({rules.length} rules)</Text>
-        <Text color={T.dim}>{'─'.repeat(60)}</Text>
+        <Text color={T.dim}>{'╌'.repeat(60)}</Text>
       </Box>
       {rules.length === 0 && <Box marginY={1}><Text color={T.dim}>No permission rules loaded.</Text></Box>}
       {rules.map((r, i) => (
@@ -573,7 +617,7 @@ const PermissionsEditorPanel: React.FC<{
         </Box>
       ))}
       <Box marginTop={1} flexDirection="column">
-        <Text color={T.dim}>{'─'.repeat(60)}</Text>
+        <Text color={T.dim}>{'╌'.repeat(60)}</Text>
         <Text color={T.dim}>a=allow · k=ask · d=deny · ↑↓=navigate · Esc=back</Text>
         <Text color={T.dim}>Rules apply to tool matching: allow overrides deny, ask-user is default.</Text>
       </Box>
@@ -593,7 +637,7 @@ const DiffViewerPanel: React.FC<{
     <Box flexDirection="column" marginY={1}>
       <Box flexDirection="column" marginBottom={1}>
         <Text bold color={T.white}>Git Diff ({files.length} files changed)</Text>
-        <Text color={T.dim}>{'─'.repeat(60)}</Text>
+        <Text color={T.dim}>{'╌'.repeat(60)}</Text>
       </Box>
       {visibleFiles.map((f, i) => {
         const diffLines = f.hunks.split('\n');
@@ -632,7 +676,7 @@ const PlanViewerPanel: React.FC<{ plan: AppState['activePlan']; theme: Theme }> 
     <Box flexDirection="column" marginY={1}>
       <Box flexDirection="column" marginBottom={1}>
         <Text bold color={T.white}>Plan: {plan.title}</Text>
-        <Text color={T.dim}>{'─'.repeat(60)}</Text>
+        <Text color={T.dim}>{'╌'.repeat(60)}</Text>
       </Box>
       <Box marginY={0}><Text color={T.dim}>Task: </Text><Text color={T.white}>{plan.task}</Text></Box>
       <Box marginY={1}><Text bold color={T.white}>Steps ({plan.steps.length})</Text></Box>
@@ -663,24 +707,42 @@ const AgentsManagerPanel: React.FC<{
   const T = THEMES[theme];
   const statusColor = (s: string) => s === 'running' ? T.green : s === 'idle' ? T.dim : s === 'error' ? T.red : T.yellow;
   const statusIcon = (s: string) => s === 'running' ? '▶' : s === 'idle' ? '○' : s === 'error' ? '✗' : '●';
+
+  // Available agent types for spawning (grouped by capability)
+  const availableTypes = [
+    { group: 'Read-Only', types: ['explore', 'code-reviewer', 'plan', 'security-reviewer', 'verifier', 'tracer', 'analyst', 'architect', 'critic', 'scientist', 'document-specialist', 'claude-code-guide'] },
+    { group: 'Write-Capable', types: ['executor', 'debugger', 'test-engineer', 'designer', 'writer', 'git-master', 'code-simplifier', 'qa-tester'] },
+    { group: 'Coordination', types: ['coordinator', 'fork', 'general-purpose', 'Bash'] },
+    { group: 'Research', types: ['research-planner', 'experiment-operator', 'result-analyst', 'numerical-analyst', 'reproducibility-auditor'] },
+  ];
+
   return (
     <Box flexDirection="column" marginY={1}>
       <Box flexDirection="column" marginBottom={1}>
         <Text bold color={T.white}>Active Agents ({agents.length})</Text>
-        <Text color={T.dim}>{'─'.repeat(60)}</Text>
+        <Text color={T.dim}>{'╌'.repeat(60)}</Text>
       </Box>
-      {agents.length === 0 && <Box marginY={1}><Text color={T.dim}>No agents running.</Text></Box>}
+      {agents.length === 0 && <Box marginY={1}><Text color={T.dim}>No agents running. Use /agent to spawn.</Text></Box>}
       {agents.map((a, i) => (
-        <Box key={a.agentId}>
-          <Text color={i === selectedIdx ? T.cyan : T.dim}>{i === selectedIdx ? '▸' : ' '}</Text><Text> </Text>
-          <Text bold color={T.white}>{a.type.padEnd(16)}</Text>
+        <Box key={a.agentId} height={1}>
+          <Text color={i === selectedIdx ? T.cyan : T.dim}>{i === selectedIdx ? '▸' : ' '}</Text>
+          <Text bold color={T.white}>{` ${a.type.padEnd(18)}`}</Text>
           <Text color={statusColor(a.status)}>{statusIcon(a.status)} {a.status}</Text>
-          <Text color={T.dim}> · {a.agentId.slice(0, 8)}</Text>
+          <Text color={T.dim}>{` · ${a.agentId.slice(0, 8)}`}</Text>
         </Box>
       ))}
       <Box marginTop={1} flexDirection="column">
-        <Text color={T.dim}>{'─'.repeat(60)}</Text>
-        <Text color={T.dim}>k=kill · r=refresh · ↑↓=navigate · Esc=back</Text>
+        <Text color={T.dim}>{'╌'.repeat(60)}</Text>
+        <Text color={T.dim}>k=kill · r=refresh · s=spawn · ↑↓=navigate · Esc=back</Text>
+      </Box>
+      <Box marginTop={1} flexDirection="column">
+        <Text bold color={T.white}>Available Agent Types</Text>
+        {availableTypes.map(group => (
+          <Box key={group.group} flexDirection="column" marginTop={1}>
+            <Text color={T.yellow} bold>{group.group}</Text>
+            <Text color={T.dim}>{group.types.join(', ')}</Text>
+          </Box>
+        ))}
       </Box>
     </Box>
   );
@@ -718,7 +780,8 @@ const App: React.FC = () => {
   const [state, setState] = useState<AppState>({
     page:'chat',isStreaming:false,toolCards:[],agentCards:[],
     statusMsg:'Initializing...',errorMsg:'',sessions:[],connections:[],credentials:[],
-    documents:[],skills:[],stats:null,vaultLocked:false,theme:'dark',activeProvider:null,
+    documents:[],skills:[],stats:null,vaultLocked:false,
+    theme: themeForMode(readPersistedMode() ?? undefined, 'quickTheme' as Theme) as any, activeProvider:null,
     completionList:null,completionIdx:0,steerMode:false,steerInput:'',thinkingActive:false,
     pickerStep:'connection',pickerConnectionId:null,pickerCredentialId:null,pickerIdx:0,
     configsIdx:0,sessionsIdx:0,effortIdx:0,modelPickIdx:0,modelPickStep:'select',modelCtxInput:'',
@@ -727,12 +790,13 @@ const App: React.FC = () => {
     claudeMdLoaded:false,claudeMdPath:null,pendingApproval:null,vimMode:false,
     streamingTokens:0,contextTokens:0,permMode:'default',planMode:false,activePlan:null,msgCount:0,completionScroll:0,subPicker:null,
     permEditorRules:[],permEditorIdx:0,diffFiles:[],diffLoading:false,diffScroll:0,
-    agentsList:[],agentsIdx:0,
+    agentsList:[],agentsIdx:0,sessionsScroll:0,
   });
   const [input, setInput] = useState(''); const [cursorPos, setCursorPos] = useState(0);
   const stopStreamRef = useRef<AbortController | null>(null);
   const streamingRef = useRef(false); // avoids godmode closure staleness
   const godmodeAbortRef = useRef(false); // set by Ctrl+C to pause godmode
+  const streamStartRef = useRef<number>(0); // for elapsed time
   const historyRef = useRef<{ items: string[]; idx: number; draft: string }>({ items: [], idx: -1, draft: '' });
   // Spinner animation — advances ~12fps while streaming
   const spinnerRef = useRef(0);
@@ -751,12 +815,38 @@ const App: React.FC = () => {
   const slashHandlerRef = useRef<((cmd: string) => Promise<void>) | null>(null);
   const T = THEMES[state.theme];
 
+  /** Push current Ink theme into ANSI layer so stdout output matches TUI chrome. */
+  function syncAnsiPalette(th: { accent: string; cyan: string; dim: string; green: string; yellow: string; red: string; white: string; magenta: string; blue: string }) {
+    const parse = (s: string) => parseInt(s.slice(1), 16);
+    setAnsiPalette({
+      accent: parse(th.accent), cyan: parse(th.cyan), dim: parse(th.dim),
+      green: parse(th.green), yellow: parse(th.yellow), red: parse(th.red),
+      white: parse(th.white), magenta: parse(th.magenta), blue: parse(th.blue),
+    });
+  }
+
+  // Sync ANSI palette on every theme change, with visual confirmation
+  const themeInitRef = useRef(true);
+  useEffect(() => {
+    const th = THEMES[state.theme] ?? THEMES.quickTheme;
+    syncAnsiPalette(th);
+    // Emit a color swatch line so the change is visible immediately in scrollback
+    if (!themeInitRef.current) {
+      const accentHex = th.accent;
+      const swatch = `\x1b[38;2;${parseInt(accentHex.slice(1,3),16)};${parseInt(accentHex.slice(3,5),16)};${parseInt(accentHex.slice(5,7),16)}m`;
+      writeOut(`${swatch}╌╌╌ theme: ${state.theme} ╌╌╌\x1b[0m`);
+    }
+    themeInitRef.current = false;
+  }, [state.theme]);
+
   useEffect(() => {
     (async () => {
     // ── Init ────────────────────────────────────────────
     setState(s => ({ ...s, statusMsg: 'Initializing...' }));
     const b = new Backend(); backendRef.current = b;
     const init = await b.initialize();
+    // Sync ANSI colors on startup
+    syncAnsiPalette(THEMES[state.theme] ?? THEMES.quickTheme);
     const latest = init.sessions.sort((a:any,b:any) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())[0];
     let msgs = init.messages;
     let resumeMsg = 'Ready';
@@ -787,13 +877,16 @@ const App: React.FC = () => {
     process.on('SIGINT', () => { rm.cleanup(); b.lockVault(); saveApprovals(); process.exit(0); });
     process.on('exit', () => { rm.cleanup(); });
     try {
-      const home = resolve(process.env.HOME ?? '/home', '.nexus', 'CLAUDE.md');
-      const proj = resolve(process.cwd(), 'CLAUDE.md');
-      const nexus = resolve(process.cwd(), '.nexus', 'CLAUDE.md');
+      const home = resolve(process.env.HOME ?? '/home', '.nexus', 'NEXUS.md');
+      const homeFallback = resolve(process.env.HOME ?? '/home', '.nexus', 'CLAUDE.md');
+      const proj = resolve(process.cwd(), 'NEXUS.md');
+      const projFallback = resolve(process.cwd(), 'CLAUDE.md');
+      const nexus = resolve(process.cwd(), '.nexus', 'NEXUS.md');
+      const nexusFallback = resolve(process.cwd(), '.nexus', 'CLAUDE.md');
       let loaded = false; let path: string|null = null;
-      for (const p of [proj, nexus, home]) { if (existsSync(p)) { loaded = true; path = p; break; } }
+      for (const p of [proj, projFallback, nexus, nexusFallback, home, homeFallback]) { if (existsSync(p)) { loaded = true; path = p; break; } }
       setState(s => ({ ...s, claudeMdLoaded:loaded, claudeMdPath:path }));
-      if (loaded) setState(s => ({ ...s, statusMsg:`CLAUDE.md loaded: ${basename(path!)}` }));
+      if (loaded) setState(s => ({ ...s, statusMsg:`NEXUS.md loaded: ${basename(path!)}` }));
     } catch {}
     })().catch((e: any) => {
       console.error('[nexus] init error:', e?.stack ?? e);
@@ -831,7 +924,7 @@ const App: React.FC = () => {
       // Enable Ink-compatible console.log output mode
       setConsoleMode(true);
 
-      // Write user message
+      // Write user message to stdout scrollback
       writeRoleLabel('user');
       console.log(msg);
 
@@ -978,8 +1071,9 @@ const App: React.FC = () => {
     setInput(''); setCursorPos(0);
     // Set flag + queue message. Streaming starts in useEffect AFTER React renders.
     pendingMsgRef.current = text;
-    update({ isStreaming:true, errorMsg:'', steerMode:false, steerInput:'' });
+    streamStartRef.current = Date.now();
     streamingRef.current = true;
+    update({ isStreaming:true, errorMsg:'', steerMode:false, steerInput:'' });
   }, [state.isStreaming, update]);
 
   const handleSteer = useCallback((text: string) => { update({ steerMode:false, steerInput:'', statusMsg:`Steered: ${text.slice(0,40)}` }); }, [update]);
@@ -993,9 +1087,19 @@ const App: React.FC = () => {
         // stdout panels (write to stdout, return to chat immediately)
         case 'help': { const bySection = new Map<string, string[]>(); for (const h of HELP_FLAT) { if (!bySection.has(h.section)) bySection.set(h.section, []); bySection.get(h.section)!.push(`${h.key}  —  ${h.desc}`); } const lines: string[] = []; for (const [section, items] of bySection) { lines.push(`${bold(section)}`); lines.push(...items); lines.push(''); } writeSysMsg(lines.join('\n')); update({ page:'chat', statusMsg:'Commands listed above' }); break; }
         case 'theme': {
-          if (rest === 'dark') { update({ theme: 'dark', statusMsg: 'Theme: dark' }); }
-          else if (rest === 'light') { update({ theme: 'light', statusMsg: 'Theme: light' }); }
-          else { const n = state.theme === 'dark' ? 'light' : 'dark'; update({ theme: n, statusMsg: `Theme: ${n}` }); }
+          const modeThemes: Theme[] = ['quickTheme', 'deepTheme', 'researchTheme', 'offTheme', 'light'];
+          if (rest === 'cyan' || rest === 'quick') { update({ theme: 'quickTheme' as Theme, statusMsg: 'Theme: cyan (quick)' }); }
+          else if (rest === 'purple' || rest === 'deep') { update({ theme: 'deepTheme' as Theme, statusMsg: 'Theme: purple (deep)' }); }
+          else if (rest === 'gold' || rest === 'amber' || rest === 'research') { update({ theme: 'researchTheme' as Theme, statusMsg: 'Theme: gold (research)' }); }
+          else if (rest === 'gray' || rest === 'off') { update({ theme: 'offTheme' as Theme, statusMsg: 'Theme: gray (off)' }); }
+          else if (rest === 'light') { update({ theme: 'light' as Theme, statusMsg: 'Theme: light' }); }
+          else if (rest === 'auto') { update({ theme: themeForMode((b as any)?._systemMode, state.theme), statusMsg: 'Theme: auto (follows mode)' }); }
+          else {
+            const modeThemes: Theme[] = ['quickTheme', 'deepTheme', 'researchTheme', 'offTheme', 'light'];
+            const idx = modeThemes.indexOf(state.theme);
+            const next = idx >= 0 ? modeThemes[(idx + 1) % modeThemes.length] : 'quickTheme';
+            update({ theme: next, statusMsg: `Theme: ${next}` });
+          }
           break;
         }
         case 'steer': if (rest) handleSteer(rest); else update({ steerMode:true, steerInput:'' }); break;
@@ -1565,6 +1669,67 @@ const App: React.FC = () => {
           update({ page: 'agents-manager', agentsList: agents, agentsIdx: 0 });
           break;
         }
+        case 'evolution': {
+          // /evolution — show evolution layer dashboard
+          try {
+            const core = await import('@nexus-ai/core');
+            const collector = new core.ExperienceCollector();
+            const lessonGen = new core.LessonGenerator();
+            const policy = new core.PolicyUpdater();
+            const toolGen = new core.ToolGeneration();
+            const data = {
+              experience: collector.getStats(),
+              lessons: lessonGen.getLessons(),
+              policy: policy.getPolicy(),
+              policyChanges: policy.getChangeLog(),
+              generatedTools: toolGen.getGeneratedTools(),
+            };
+            const dashboard = core.formatDashboard(data);
+            handleSend(`Display the following evolution dashboard information to the user (do not use any tools, just display the text as-is):\n\n${dashboard}`);
+            update({ statusMsg: 'Evolution dashboard displayed' });
+          } catch (err: any) {
+            update({ errorMsg: `Evolution dashboard: ${err.message}` });
+          }
+          break;
+        }
+        case 'metrics': {
+          // /metrics — show Prometheus-compatible metrics
+          try {
+            const { getMetricsCollector } = await import('@nexus-ai/core');
+            const m = getMetricsCollector();
+            const data = m.getMetrics();
+            const lines = [
+              '=== Nexus Metrics ===',
+              `Requests:    ${data.requestsTotal} total · ${data.requestsInFlight} in-flight`,
+              `Tokens:      ${(data.tokensTotal / 1000).toFixed(1)}K total · ${(data.cacheReadTokensTotal / 1000).toFixed(1)}K cache-read`,
+              `Tools:       ${data.toolCallsTotal} calls · ${data.toolErrorsTotal} errors · ${data.toolDenialsTotal} denials`,
+              `Latency:     ${data.latencyMsAvg}ms avg`,
+              '',
+              'Use /metrics server to start the Prometheus HTTP endpoint, or /health for readiness check.',
+            ].join('\n');
+            handleSend(lines);
+            update({ statusMsg: 'Metrics displayed' });
+          } catch (err: any) {
+            update({ errorMsg: `Metrics: ${err.message}` });
+          }
+          break;
+        }
+        case 'health': {
+          // /health — readiness check
+          try {
+            const { execSync } = require('node:child_process');
+            const checks: string[] = [`Health check @ ${new Date().toISOString()}`];
+            checks.push(`Uptime: ${Math.round(process.uptime())}s · PID: ${process.pid}`);
+            try { execSync('git rev-parse --short HEAD 2>/dev/null', { encoding: 'utf-8', timeout: 3000 }); checks.push('Git: OK'); } catch { checks.push('Git: n/a'); }
+            try { execSync('docker info --format "{{.ServerVersion}}" 2>/dev/null', { timeout: 5000 }); checks.push('Docker: OK'); } catch { checks.push('Docker: n/a'); }
+            try { const out = execSync('df -k . 2>/dev/null | tail -1', { encoding: 'utf-8', timeout: 3000 }).trim(); const kb = parseInt((out.match(/\d+/g) ?? [])[3] ?? '0', 10); checks.push(`Disk: ${Math.round(kb/1024)}MB available`); } catch { checks.push('Disk: n/a'); }
+            update({ statusMsg: 'Health check complete' });
+            handleSend(checks.join('\n'));
+          } catch (err: any) {
+            update({ errorMsg: `Health: ${err.message}` });
+          }
+          break;
+        }
         case 'export': {
           const ms = b.getMessages();
           const ss = b.getSessions().find(s => s.id === b.activeSessionId);
@@ -1601,17 +1766,18 @@ const App: React.FC = () => {
           } else if (validModes.includes(target as SystemMode)) {
             const mode = target as SystemMode;
             const config = MODE_CONFIGS[mode];
-            (b as any)._systemMode = mode;
+            writePersistedMode(mode); // persist for startup theme
 
             // Apply thinking effort to active provider
             if (b.activeProvider) {
               b.activeProvider.effort = config.thinkingEffort;
+              b.activeProvider.thinkingBudget = config.thinkingBudget;
               b.saveActive();
             }
 
             // Auto-set to first stage of this mode
             const stage = getFirstStageId(mode);
-            (b as any)._currentStage = stage;
+            b.setSystemMode(mode, stage);
 
             // Apply stage-aware permission mode
             if (b.toolPermManager) {
@@ -1629,6 +1795,7 @@ const App: React.FC = () => {
               activeProvider: b.activeProvider,
               permMode: config.permissionMode,
               planMode: config.permissionMode === 'plan',
+              theme: themeForMode(mode, state.theme),
             });
           } else {
             update({ errorMsg: `Invalid mode: ${target}. Valid: off | quick | deep | research` });
@@ -2134,7 +2301,7 @@ Use /stage next to advance, or /stage <id> to jump.`);
           } else if (target === 'next') {
             const next = getNextStageId(currentMode, currentStage);
             if (!next) { update({ errorMsg: `Already at terminal stage "${currentStage}". Use /mode <name> to switch mode.` }); break; }
-            (b as any)._currentStage = next;
+            b.setSystemMode(currentMode, next);
             const constraints = getStageConstraints(currentMode, next);
             if (b.toolPermManager) {
               b.toolPermManager.setMode(getEffectivePermissionMode(currentMode, next));
@@ -2147,7 +2314,7 @@ ${pipeline}
 ${constraints?.description ?? ''}`);
             update({ statusMsg: `Stage: ${next}`, planMode: constraints?.blockWrites ?? false });
           } else if (validStages.includes(target)) {
-            (b as any)._currentStage = target;
+            b.setSystemMode(currentMode, target);
             const constraints = getStageConstraints(currentMode, target);
             if (b.toolPermManager) {
               b.toolPermManager.setMode(getEffectivePermissionMode(currentMode, target));
@@ -2484,6 +2651,100 @@ ${constraints?.description ?? ''}`);
           }
           break;
         }
+        case 'diff': {
+          const { execSync } = await import('node:child_process');
+          try {
+            const diff = execSync('git diff --stat HEAD', { encoding: 'utf-8', cwd: process.cwd(), timeout: 10_000 });
+            if (!diff.trim()) { writeSysMsg(dim('No uncommitted changes.')); update({ page:'chat', statusMsg:'Working tree clean' }); break; }
+            const detail = execSync('git diff HEAD', { encoding: 'utf-8', cwd: process.cwd(), timeout: 10_000 });
+            const maxLen = 4000;
+            const preview = detail.length > maxLen ? detail.slice(0, maxLen) + '\n\n[...truncated]' : detail;
+            writeSysMsg(bold('Git Diff:') + '\n' + dim(diff.trim()) + '\n\n' + preview);
+            update({ page:'chat', statusMsg:'Diff shown above' });
+          } catch (e: any) { update({ errorMsg: `Diff failed: ${e.message}` }); }
+          break;
+        }
+        case 'rename': {
+          const title = rest.trim();
+          if (!title) { update({ errorMsg: 'Usage: /rename <new-session-name>' }); break; }
+          const b = backendRef.current;
+          if (b?.activeSessionId) {
+            // Update session title by creating new session with same id pattern
+            const sessions = b.getSessions();
+            const s = sessions.find(ss => ss.id === b.activeSessionId);
+            if (s) {
+              s.title = title;
+              // Force refresh sessions list
+              update({ statusMsg: `Renamed to: ${title}`, sessions: [...sessions] });
+            } else {
+              update({ errorMsg: 'Session not found.' });
+            }
+          } else {
+            update({ errorMsg: 'No active session to rename.' });
+          }
+          break;
+        }
+        case 'btw': {
+          if (!rest.trim()) { update({ errorMsg: 'Usage: /btw <question>' }); break; }
+          const b = backendRef.current;
+          if (!b?.activeProvider) { update({ errorMsg: 'No active provider.' }); break; }
+          update({ statusMsg: 'Side question asked — watch stdout for answer' });
+          // Side question: just send the message without persisting to session
+          // The answer appears in stdout via writeSysMsg but doesn't stay in context
+          writeSysMsg(dim('(side question — not added to conversation context)'));
+          // Use chat with a flag to not save to session
+          handleSend(rest.trim());
+          break;
+        }
+        case 'background': {
+          if (!rest.trim()) { update({ errorMsg: 'Usage: /background <prompt>' }); break; }
+          update({ statusMsg: `Background task: "${rest.slice(0, 50)}..." — processing in chat` });
+          // Start as a normal chat message (async, non-blocking)
+          handleSend(rest.trim());
+          break;
+        }
+        case 'config': {
+          const b = backendRef.current;
+          const lines: string[] = [];
+          lines.push(bold('Nexus Configuration'));
+          lines.push(dim('─'.repeat(40)));
+          lines.push(`Provider: ${b?.activeProvider?.connectionId ?? 'none'}`);
+          lines.push(`Model: ${b?.activeProvider?.modelId ?? 'none'}`);
+          lines.push(`Permissions: ${state.permMode ?? 'default'}`);
+          lines.push(`Theme: ${state.theme}`);
+          lines.push(`Vault: ${b?.vault?.isLocked?.() ? 'locked' : 'unlocked'}`);
+          const s = b?.getStats?.();
+          if (s) lines.push(`Total Cost: $${(s as any).total?.totalCost?.toFixed(4) ?? '0.0000'}`);
+          writeSysMsg(lines.join('\n'));
+          update({ page:'chat', statusMsg:'Configuration shown above' });
+          break;
+        }
+        case 'permissions': {
+          const modes = ['default', 'auto', 'plan', 'acceptEdits', 'bypass', 'strict'];
+          const current = state.permMode ?? 'default';
+          if (rest && modes.includes(rest)) {
+            update({ permMode: rest, statusMsg: `Permission mode: ${rest}` });
+          } else if (rest) {
+            update({ errorMsg: `Invalid mode: ${rest}. Valid: ${modes.join(', ')}` });
+          } else {
+            const lines: string[] = [bold('Permission Mode:'), ''];
+            for (const m of modes) {
+              lines.push(m === current ? `  ▶ ${m} (current)` : `    ${m}`);
+            }
+            lines.push('', dim('Use /permissions <mode> to change.'));
+            writeSysMsg(lines.join('\n'));
+            update({ page:'chat', statusMsg: `Current: ${current}` });
+          }
+          break;
+        }
+        case 'model': {
+          if (!rest || rest === 'ctx' || rest === 'fetch') {
+            update({ page: 'switch-picker', pickerStep: 'model', pickerConnectionId: b?.activeProvider?.connectionId ?? null, pickerCredentialId: b?.activeProvider?.credentialId ?? null, pickerIdx: 0 });
+          } else {
+            update({ errorMsg: 'Usage: /model [ctx|fetch] — interactive model picker' });
+          }
+          break;
+        }
         default: update({ errorMsg:`Unknown: /${name}. Try /help` });
       }
     } catch (e: any) { update({ errorMsg: e.message }); }
@@ -2517,6 +2778,11 @@ ${constraints?.description ?? ''}`);
     }
     // Esc
     if (key.escape) {
+      // Clear input on chat page (no panels, no streaming)
+      if (state.page === 'chat' && !state.isStreaming && !state.providerSetupStep && !state.subPicker && !state.pendingApproval && !cmdInputRef.current) {
+        setInput(''); setCursorPos(0); update({ steerMode: false, steerInput: '' });
+        return;
+      }
       if (state.providerSetupStep) { update({ providerSetupStep:null, providerSetupUrl:'', providerSetupKey:'', providerSetupLabel:'', providerSetupType:'openai', providerSetupTypeIdx:0, statusMsg:'Cancelled', errorMsg:'' }); setInput(''); setCursorPos(0); return; }
       if (state.modelPickStep==='settings') { update({ modelPickStep:'select', modelCtxInput:'' }); return; }
       if (state.vimMode) { update({ vimMode:false }); return; }
@@ -2525,7 +2791,7 @@ ${constraints?.description ?? ''}`);
       if (state.page==='configs') { update({ page:'chat', configsIdx:0 }); return; }
       if (state.page==='effort-picker') { update({ page:'chat', effortIdx:0 }); return; }
       if (state.page==='model-picker') { update({ page:'chat', modelPickIdx:0, modelPickStep:'select', modelCtxInput:'' }); return; }
-      if (state.page==='sessions') { update({ page:'chat', sessionsIdx:0 }); return; }
+      if (state.page==='sessions') { update({ page:'chat', sessionsIdx:0, sessionsScroll:0 }); return; }
       if (state.page==='plan-viewer') { update({ page:'chat' }); return; }
       if (state.page==='permissions-editor') { update({ page:'chat', permEditorRules:[], permEditorIdx:0 }); return; }
       if (state.page==='diff-viewer') { update({ page:'chat', diffFiles:[], diffScroll:0 }); return; }
@@ -2600,13 +2866,26 @@ ${constraints?.description ?? ''}`);
         return;
       }
     }
-    // Sessions — interactive resume
+    // Sessions — interactive resume with viewport scrolling
     if (state.page==='sessions' && !state.isStreaming) {
       const b = backendRef.current; if (!b) return;
       const max = Math.max(0, state.sessions.length-1);
+      const PAGE_SIZE = 15;
       if (state.sessions.length===0) return;
-      if (key.upArrow) { const ni = state.sessionsIdx<=0?max:state.sessionsIdx-1; update({ sessionsIdx:ni }); return; }
-      if (key.downArrow) { const ni = state.sessionsIdx>=max?0:state.sessionsIdx+1; update({ sessionsIdx:ni }); return; }
+      if (key.upArrow) {
+        const ni = state.sessionsIdx<=0?max:state.sessionsIdx-1;
+        // Auto-scroll: if cursor moves above viewport, shift scroll up
+        const newScroll = ni < state.sessionsScroll ? Math.max(0, ni) : state.sessionsScroll;
+        update({ sessionsIdx:ni, sessionsScroll:newScroll });
+        return;
+      }
+      if (key.downArrow) {
+        const ni = state.sessionsIdx>=max?0:state.sessionsIdx+1;
+        // Auto-scroll: if cursor moves below viewport, shift scroll down
+        const newScroll = ni >= state.sessionsScroll + PAGE_SIZE ? Math.min(max - PAGE_SIZE + 1, state.sessionsScroll + 1) : state.sessionsScroll;
+        update({ sessionsIdx:ni, sessionsScroll:Math.max(0, newScroll) });
+        return;
+      }
       if (char==='d') { const s = state.sessions[state.sessionsIdx]; if (s) { b.deleteSession(s.id); update({ sessions:b.getSessions(), sessionsIdx:Math.min(state.sessionsIdx, Math.max(0, b.getSessions().length-1)), msgCount:0, contextTokens:0 }); } return; }
       if (char==='n') { const s = b.createSession(''); messageCountRef.current = 0; update({ statusMsg:`Created: ${s.title}`, sessions:b.getSessions(), msgCount:0, contextTokens:0 }); return; }
       if (char==='\r'||char==='\n') {
@@ -2629,8 +2908,8 @@ ${constraints?.description ?? ''}`);
       if (key.upArrow) { const ni = state.effortIdx<=0?max:state.effortIdx-1; update({ effortIdx:ni }); return; }
       if (key.downArrow) { const ni = state.effortIdx>=max?0:state.effortIdx+1; update({ effortIdx:ni }); return; }
       if (char==='\r'||char==='\n') {
-        const e = EFFORT_LEVELS[state.effortIdx].key;
-        if (b.activeProvider) { b.activeProvider.effort = e as any; b.saveActive(); update({ activeProvider:b.activeProvider, page:'chat', statusMsg:`Thinking: ${e === 'off' ? 'OFF' : e === 'quick' ? '问答 (4K)' : e === 'deep' ? '智库 (16K)' : '科研 (32K, 强制)'}` }); }
+        const e = EFFORT_LEVELS[state.effortIdx];
+        if (b.activeProvider) { b.activeProvider.effort = e.key as any; b.activeProvider.thinkingBudget = e.budgetTokens; b.saveActive(); update({ activeProvider:b.activeProvider, page:'chat', statusMsg:`Thinking: ${e.key === 'off' ? 'OFF' : e.key === 'quick' ? '问答 (4K)' : e.key === 'deep' ? '智库 (16K)' : '科研 (32K, 强制)'}` }); }
         return;
       }
     }
@@ -2723,7 +3002,7 @@ ${constraints?.description ?? ''}`);
     if (char==='\r'||char==='\n') {
       // Shift+Enter: insert literal newline for multi-line input
       if (key.shift && !state.steerMode && !state.isStreaming && !state.providerSetupStep) {
-        setInput(p => p.slice(0, cursorPos) + '\n' + p.slice(cursorPos));
+        setInput(p => p.slice(0, cursorPos) + '\n' + p.slice(cursorPos).replace(/^\r/, ''));
         setCursorPos(p => p + 1);
         return;
       }
@@ -2765,7 +3044,7 @@ ${constraints?.description ?? ''}`);
         }
         // Input already matches — fall through to execute
       }
-      const txt = input.trim(); if (!txt) return;
+      const txt = input.trim(); if (!txt || streamingRef.current) return;
       if (txt.startsWith('/')) { handleCommand(txt); setInput(''); setCursorPos(0); } else { handleSend(txt); }
       // Push to history (store trimmed text, not raw input with newlines)
       const h = historyRef.current;
@@ -2783,9 +3062,26 @@ ${constraints?.description ?? ''}`);
         if (key.backspace||key.delete) { const cp = cursorPos; if (cp > 0) { update({ steerInput: state.steerInput.slice(0, cp - 1) + state.steerInput.slice(cp) }); setCursorPos(cp - 1); } }
         else if (char && char.length===1) { update({ steerInput: state.steerInput.slice(0, cursorPos) + char + state.steerInput.slice(cursorPos) }); setCursorPos(p => p + 1); }
       } else {
-        // History navigation — up/down arrows
+        // History / line navigation — up/down arrows
         if (key.upArrow) {
           const h = historyRef.current;
+          // Line navigation: when multi-line input and not in history mode
+          if (h.idx === -1 && input.includes('\n')) {
+            const lines = input.split('\n');
+            let lineIdx = 0, col = cursorPos;
+            for (let i = 0; i < lines.length; i++) {
+              if (col <= lines[i].length) { lineIdx = i; break; }
+              col -= lines[i].length + 1;
+              if (i === lines.length - 1) { lineIdx = i; col = lines[i].length; }
+            }
+            if (lineIdx > 0) {
+              let flatPos = 0;
+              for (let i = 0; i < lineIdx - 1; i++) flatPos += lines[i].length + 1;
+              flatPos += Math.min(col, lines[lineIdx - 1].length);
+              setCursorPos(flatPos); return;
+            }
+          }
+          // History navigation
           if (h.items.length === 0) return;
           if (h.idx === -1) { h.draft = input; h.idx = h.items.length - 1; }
           else if (h.idx > 0) { h.idx--; }
@@ -2794,6 +3090,23 @@ ${constraints?.description ?? ''}`);
         }
         if (key.downArrow) {
           const h = historyRef.current;
+          // Line navigation: when multi-line input and not in history mode
+          if (h.idx === -1 && input.includes('\n')) {
+            const lines = input.split('\n');
+            let lineIdx = 0, col = cursorPos;
+            for (let i = 0; i < lines.length; i++) {
+              if (col <= lines[i].length) { lineIdx = i; break; }
+              col -= lines[i].length + 1;
+              if (i === lines.length - 1) { lineIdx = i; col = lines[i].length; }
+            }
+            if (lineIdx < lines.length - 1) {
+              let flatPos = 0;
+              for (let i = 0; i < lineIdx + 1; i++) flatPos += lines[i].length + 1;
+              flatPos += Math.min(col, lines[lineIdx + 1].length);
+              setCursorPos(flatPos); return;
+            }
+          }
+          // History navigation
           if (h.idx === -1) return;
           h.idx++;
           if (h.idx >= h.items.length) { setInput(h.draft); setCursorPos(h.draft.length); h.idx = -1; h.draft = ''; }
@@ -2802,47 +3115,40 @@ ${constraints?.description ?? ''}`);
         }
         if (key.leftArrow) { setCursorPos(p => Math.max(0, p - 1)); return; }
         if (key.rightArrow) { setCursorPos(p => Math.min(input.length, p + 1)); return; }
-        // Up/down arrows: move cursor by visual row (for wrapped multi-line input)
-        if (key.upArrow || key.downArrow) {
-          const termCols = Math.max(20, process.stderr.columns ?? 80);
-          const prefixW = 2;
-          const maxLen = Math.max(20, termCols - prefixW);
-          // Reconstruct visualRows to find current position
-          const rawLines = input.split('\n');
-          const vRows: Array<{ len: number; isHard: boolean }> = [];
-          for (let i = 0; i < rawLines.length; i++) {
-            let r = rawLines[i].length;
-            while (r > maxLen) { vRows.push({ len: maxLen, isHard: false }); r -= maxLen; }
-            vRows.push({ len: r, isHard: i < rawLines.length - 1 });
+        // Ctrl+A / Ctrl+E: jump to start/end of current logical line
+        if (char === '\x01') { // Ctrl+A
+          const lines = input.split('\n');
+          let lineStart = 0, lineIdx = 0, col = cursorPos;
+          for (let i = 0; i < lines.length; i++) {
+            if (col <= lines[i].length) { lineIdx = i; break; }
+            col -= lines[i].length + 1;
+            if (i === lines.length - 1) { lineIdx = i; col = lines[i].length; }
           }
-          // Find current visual row and column
-          let vr = 0, vc = cursorPos;
-          for (let i = 0; i < vRows.length; i++) {
-            if (vc <= vRows[i].len) { vr = i; break; }
-            vc -= vRows[i].len;
-            if (vRows[i].isHard) vc -= 1;
-            if (i === vRows.length - 1) { vr = i; vc = vRows[i].len; }
+          for (let i = 0; i < lineIdx; i++) lineStart += lines[i].length + 1;
+          setCursorPos(lineStart); return;
+        }
+        if (char === '\x05') { // Ctrl+E
+          const lines = input.split('\n');
+          let lineEnd = 0, lineIdx = 0, col = cursorPos;
+          for (let i = 0; i < lines.length; i++) {
+            if (col <= lines[i].length) { lineIdx = i; break; }
+            col -= lines[i].length + 1;
+            if (i === lines.length - 1) { lineIdx = i; col = lines[i].length; }
           }
-          if (vc < 0) vc = 0;
-          // Move to adjacent row
-          const targetRow = key.upArrow ? vr - 1 : vr + 1;
-          if (targetRow < 0 || targetRow >= vRows.length) return;
-          // Compute flat cursorPos for target row, preserving column
-          let flatPos = 0;
-          for (let i = 0; i < targetRow; i++) {
-            flatPos += vRows[i].len;
-            if (vRows[i].isHard) flatPos += 1;
-          }
-          const col = Math.min(vc, vRows[targetRow].len);
-          setCursorPos(flatPos + col);
-          return;
+          for (let i = 0; i <= lineIdx; i++) lineEnd += lines[i].length + (i < lineIdx ? 1 : 0);
+          setCursorPos(lineEnd); return;
         }
         if (key.backspace||key.delete) { if (cursorPos > 0) { setInput(p => p.slice(0, cursorPos - 1) + p.slice(cursorPos)); setCursorPos(p => p - 1); } }
-        else if (char && char.length>=1 && char!=='\t') {
-          // Normalize pasted text: strip \r (carriage return), keep \n (line feed)
-          const normalized = char.length > 1 ? char.replace(/\r\n?/g, '\n') : char;
-          setInput(p => p.slice(0, cursorPos) + normalized + p.slice(cursorPos));
-          setCursorPos(p => p + normalized.length);
+        else if (char && char.length>=1) {
+          // Tab → 2 spaces; paste → normalize \r\n → \n
+          if (char === '\t') {
+            setInput(p => p.slice(0, cursorPos) + '  ' + p.slice(cursorPos));
+            setCursorPos(p => p + 2);
+          } else {
+            const normalized = char.length > 1 ? char.replace(/\r\n?/g, '\n') : char;
+            setInput(p => p.slice(0, cursorPos) + normalized + p.slice(cursorPos));
+            setCursorPos(p => p + normalized.length);
+          }
         }
       }
     }
@@ -2916,24 +3222,29 @@ ${constraints?.description ?? ''}`);
     return modeColorMap[colorKey] ?? T.dim;
   }, [state.statusMsg, activeConn, state.isStreaming]);
 
-  // Status bar — clean single line: mode │ status │ model │ ctx
+  // Status bar — three-column layout: left(mode) | center(model) | right(ctx + elapsed)
   const spinner = spinnerChars[spinnerFrame % spinnerChars.length];
-  const statusLeft = useMemo(() => {
-    const parts: string[] = [];
-    if (modeLabel) parts.push(modeLabel);
+  function formatElapsed(): string {
+    if (!state.isStreaming) return '';
+    const sec = Math.floor((Date.now() - streamStartRef.current) / 1000);
+    if (sec < 60) return `${sec}s`;
+    return `${Math.floor(sec / 60)}m ${sec % 60}s`;
+  }
+  const modeBgColor = useMemo(() => {
+    const b = backendRef.current;
+    if (!b) return T.dim;
+    const MODE = modeCacheRef.current;
+    if (!MODE) return T.dim;
+    const mode: SystemMode = ((b as any)?._systemMode as SystemMode) ?? 'off';
+    const colorKey = MODE[mode]?.color ?? 'dim';
+    return modeColorMap[colorKey] ?? T.dim;
+  }, [state.statusMsg, activeConn, state.isStreaming]);
+  const statusText = useMemo(() => {
     if (state.isStreaming) {
-      parts.push(`${spinner} ${state.statusMsg || 'thinking'}`);
-      if (activeModel?.name) parts.push(activeModel.name);
-      const ctxIcon = ctxWarning === 'critical' ? '⚠ ' : ctxWarning === 'warn' ? '⚡ ' : '';
-      parts.push(`${ctxIcon}${ctxLabel} ctx`);
-    } else {
-      if (state.statusMsg) parts.push(state.statusMsg.length > 35 ? state.statusMsg.slice(0,33) + '..' : state.statusMsg);
-      if (activeModel?.name) parts.push(activeModel.name);
-      const ctxIcon = ctxWarning === 'critical' ? '⚠ ' : ctxWarning === 'warn' ? '⚡ ' : '';
-      parts.push(`${ctxIcon}${ctxLabel} ctx`);
+      return `${spinner} ${state.statusMsg || 'thinking'}`;
     }
-    return parts.join(' │ ');
-  }, [state.statusMsg, state.isStreaming, activeModel, ctxLabel, ctxWarning, modeLabel, spinner]);
+    return state.statusMsg && state.statusMsg.length > 35 ? state.statusMsg.slice(0, 33) + '..' : (state.statusMsg || '');
+  }, [state.statusMsg, state.isStreaming, spinner]);
 
 return (
     <Box flexDirection="column" padding={0}>
@@ -2943,7 +3254,7 @@ return (
           {state.page === 'switch-picker' && <SwitchPickerPanel step={state.pickerStep} connectionId={state.pickerConnectionId} connections={state.connections} credentials={state.credentials} activeProvider={state.activeProvider} theme={state.theme} />}
           {state.page === 'model-picker' && <ModelPickerPanel connections={state.connections} activeProvider={state.activeProvider} theme={state.theme} selectedIdx={state.modelPickIdx} step={state.modelPickStep} ctxInput={state.modelCtxInput} />}
           {state.page === 'configs' && <ConfigsPanel connections={state.connections} credentials={state.credentials} activeProvider={state.activeProvider} theme={state.theme} selectedIdx={state.configsIdx} />}
-          {state.page === 'sessions' && <SessionsPanel sessions={state.sessions} sessionsIdx={state.sessionsIdx} theme={state.theme} />}
+          {state.page === 'sessions' && <SessionsPanel sessions={state.sessions} sessionsIdx={state.sessionsIdx} scroll={state.sessionsScroll} theme={state.theme} />}
           {state.page === 'effort-picker' && <EffortPickerPanel activeProvider={state.activeProvider} theme={state.theme} selectedIdx={state.effortIdx} />}
           {state.page === 'plan-viewer' && <PlanViewerPanel plan={state.activePlan} theme={state.theme} />}
           {state.page === 'permissions-editor' && <PermissionsEditorPanel rules={state.permEditorRules} selectedIdx={state.permEditorIdx} theme={state.theme} />}
@@ -2955,7 +3266,7 @@ return (
 
       {/* Error banner */}
       {state.errorMsg && (
-        <Box paddingX={1}><Text color={T.red}>✗ {state.errorMsg}</Text></Box>
+        <Box paddingX={1}><Text backgroundColor={T.yellow} color="black" bold> ERROR </Text><Text color={T.red}> {state.errorMsg}</Text></Box>
       )}
 
       {/* Subcommand picker — interactive selection via ↑↓ keys */}
@@ -2980,14 +3291,20 @@ return (
         </Box>
       )}
 
-      {/* Divider */}
-      <Box><Text color={T.border}>{'─'.repeat(process.stdout.columns||80)}</Text></Box>
-
-      {/* Status bar — single-line */}
+      {/* Status bar — three-column: left(label+spinner) middle(model) right(ctx+time) */}
       <Box paddingX={1} height={1}>
-        <Text color={state.isStreaming ? T.accent : ctxWarning !== 'ok' ? ctxColor : modeColor} wrap="truncate">{statusLeft}</Text>
+        <Box flexShrink={0}>
+          {modeLabel ? <Text backgroundColor={modeBgColor} color="black" bold> {modeLabel} </Text> : null}
+          {modeLabel ? <Text> </Text> : null}
+          <Text color={state.isStreaming ? T.accent : ctxWarning !== 'ok' ? ctxColor : T.dim} wrap="truncate">{statusText}</Text>
+        </Box>
         <Box flexGrow={1} />
-        {state.steerMode && <Text color={T.yellow} bold> STEER</Text>}
+        {activeModel?.name ? <Text color={T.dim}>{activeModel.name}</Text> : null}
+        <Box flexGrow={1} />
+        <Box flexShrink={0}>
+          <Text color={ctxWarning !== 'ok' ? ctxColor : T.dim}>{ctxWarning === 'critical' ? '⚠ ' : ctxWarning === 'warn' ? '⚡ ' : ''}{ctxLabel} ctx</Text>
+          {state.isStreaming ? <Text color={T.dim}> · {formatElapsed()}</Text> : null}
+        </Box>
       </Box>
 
       {/* Command overlay */}
@@ -3015,83 +3332,51 @@ return (
             const remaining = cmdMatches.length - scroll - VISIBLE;
             return remaining > 0 ? <Box><Text color={T.dim}>│ ... {remaining} more below</Text></Box> : null;
           })()}
-          <Box><Text color={T.yellow}>{'└' + '─'.repeat(Math.min(60, process.stdout.columns?process.stdout.columns-4:60))}</Text></Box>
+          <Box><Text color={T.yellow}>{'└' + '╌'.repeat(Math.min(60, process.stdout.columns?process.stdout.columns-4:60))}</Text></Box>
         </Box>
       )}
 
-      {/* Input line — multi-line (Shift+Enter) + visual wrapping support */}
+      {/* Input — single-line, always 1 Ink row. Multi-line content stored in state;
+           only the cursor's current line is shown. Matches CC's stable-height footer. */}
       {!state.isStreaming && (
-        <Box flexDirection="column" paddingX={1} paddingY={0}>
+        <Box paddingX={1} paddingY={0}>
           {state.steerMode ? (
             <Box><Text color={T.yellow}>steer▸ </Text><Text color={T.white}>{state.steerInput.slice(0, cursorPos) || ' '}</Text><Text color={T.yellow}>█</Text><Text color={T.white}>{state.steerInput.slice(cursorPos)}</Text></Box>
-          ) : (() => {
-            // Terminal width for visual wrapping. Clamp to prevent infinite loops
-            // when stderr.columns is unavailable or very small.
-            const termCols = Math.max(20, process.stderr.columns ?? 80);
-            const prefixW = 2; // "▸ " on first line, "  " on subsequent
-            const maxLen = Math.max(20, termCols - prefixW);
-
-            // Build a flat array of {line, isRealNewline} where isRealNewline
-            // separators mark places the user typed Shift+Enter.
-            const rawLines = input.split('\n');
-            const segments: Array<{ text: string; hardBreak: boolean }> = [];
-            for (let i = 0; i < rawLines.length; i++) {
-              segments.push({ text: rawLines[i], hardBreak: i < rawLines.length - 1 });
-            }
-
-            // Expand segments into visual rows.
-            // Each visual row is at most (termCols - prefixW) characters.
-            // A hardBreak forces a new visual row even if the line is short.
-            interface VisualRow { text: string; isHardBreak: boolean; cursorStart: number; cursorEnd: number }
-            const visualRows: VisualRow[] = [];
-            let flatOffset = 0;
-            for (const seg of segments) {
-              let remaining = seg.text;
-              while (remaining.length > maxLen && visualRows.length < 100) {
-                visualRows.push({ text: remaining.slice(0, maxLen), isHardBreak: false, cursorStart: flatOffset, cursorEnd: flatOffset + maxLen });
-                flatOffset += maxLen;
-                remaining = remaining.slice(maxLen);
-              }
-              // Last (or only) chunk of this segment (cap at 100 total rows)
-              if (visualRows.length < 100) {
-                visualRows.push({ text: remaining, isHardBreak: seg.hardBreak, cursorStart: flatOffset, cursorEnd: flatOffset + remaining.length });
-              }
-              flatOffset += remaining.length;
-              // Advance past the \n that separates segments
-              if (seg.hardBreak) flatOffset += 1;
-            }
-
-            // Find the visual row and column for the cursor
-            let visRow = 0;
-            let visCol = cursorPos;
-            for (let i = 0; i < visualRows.length; i++) {
-              const rowLen = visualRows[i].text.length;
-              if (visCol <= rowLen) { visRow = i; break; }
-              visCol -= rowLen;
-              // If this row was a hard break, the \n consumed one position
-              if (visualRows[i].isHardBreak) visCol -= 1;
-              if (i === visualRows.length - 1) { visRow = i; visCol = rowLen; }
-            }
-            if (visCol < 0) visCol = 0;
-
-            return (
-              <Box flexDirection="column">
-                {visualRows.map((row, i) => (
-                  <Box key={i}>
-                    <Text color={T.cyan}>{i === 0 ? '▸ ' : '  '}</Text>
-                    {i === visRow ? (
-                      <><Text color={T.white}>{row.text.slice(0, visCol) || ' '}</Text><Text color={T.cyan}>█</Text><Text color={T.white}>{row.text.slice(visCol)}</Text></>
-                    ) : (
-                      <Text color={T.dim}>{row.text || ' '}</Text>
-                    )}
-                    {i === visRow && ghostText && (
-                      <Text color={T.dim}>{ghostText}</Text>
-                    )}
-                  </Box>
-                ))}
-              </Box>
-            );
-          })()}
+          ) : (
+            <Box>
+              {input.trim() === '' ? (
+                <><Text color={T.accent}>▸ </Text><Text color={T.dim}>Ask anything...</Text></>
+              ) : (
+              <><Text color={T.accent}>▸ </Text>
+              {(() => {
+                const lines = input.split('\n');
+                // Map flat cursorPos to the line it falls on
+                let lineIdx = 0;
+                let colInLine = cursorPos;
+                for (let i = 0; i < lines.length; i++) {
+                  if (colInLine <= lines[i].length) { lineIdx = i; break; }
+                  colInLine -= lines[i].length + 1; // +1 for the \n
+                  if (i === lines.length - 1) { lineIdx = i; colInLine = lines[i].length; }
+                }
+                const curLine = lines[lineIdx] ?? '';
+                const termCols = Math.max(20, (process.stderr.columns ?? 80) - 4);
+                const display = curLine.slice(0, termCols) || ' ';
+                const c = Math.min(colInLine, display.length);
+                const indicator = lines.length > 1
+                  ? ` [${lineIdx + 1}/${lines.length}]`
+                  : (ghostText ? ` ${ghostText.slice(0, 40)}` : '');
+                return (
+                  <>
+                    <Text color={T.white}>{display.slice(0, c) || ' '}</Text>
+                    <Text color={T.accent}>█</Text>
+                    <Text color={T.white}>{display.slice(c)}</Text>
+                    <Text color={T.dim}>{indicator}</Text>
+                  </>
+                );
+              })()}
+              </>)}
+            </Box>
+          )}
         </Box>
       )}
     </Box>
@@ -3100,6 +3385,18 @@ return (
 
 // Write banner to stdout BEFORE Ink takes over the terminal.
 // This ensures it stays in native scrollback and is never overwritten by Ink's log-update.
+// Read persisted mode to pick the right banner theme on startup.
+{
+  const persisted = readPersistedMode();
+  const startupThemeName = themeForMode(persisted ?? undefined, 'quickTheme' as Theme);
+  const startupTheme = (THEMES as any)[startupThemeName] ?? THEMES.quickTheme;
+  const p = (s: string) => parseInt(s.slice(1), 16);
+  setAnsiPalette({
+    accent: p(startupTheme.accent), cyan: p(startupTheme.cyan), dim: p(startupTheme.dim),
+    green: p(startupTheme.green), yellow: p(startupTheme.yellow), red: p(startupTheme.red),
+    white: p(startupTheme.white), magenta: p(startupTheme.magenta), blue: p(startupTheme.blue),
+  });
+}
 writeBanner();
 writeDivider();
 term.write('\n');

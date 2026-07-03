@@ -558,7 +558,7 @@ describe('HarnessEngine e2e smoke', () => {
 
       const errorEvent = events.find((e) => e.type === 'error');
       expect(errorEvent).toBeDefined();
-      expect(getError(errorEvent!).message).toContain('Maximum tool call rounds exceeded');
+      expect(getError(errorEvent!).message).toContain('tool call(s) failed again after retry');
     });
   });
 

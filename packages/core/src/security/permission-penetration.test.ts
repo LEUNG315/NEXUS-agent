@@ -57,13 +57,12 @@ describe('ToolPermissionManager — penetration tests', () => {
   });
 
   describe('acceptEdits mode precision', () => {
-    it('auto-accepts write/edit but not bash/rm', () => {
+    it('auto-accepts write/edit/bash in acceptEdits mode', () => {
       tpm.setMode('acceptEdits');
       expect(tpm.checkPermission('write')).toBe('allow');
       expect(tpm.checkPermission('edit')).toBe('allow');
       expect(tpm.checkPermission('multi-edit')).toBe('allow');
-      // Bash should still require approval in acceptEdits
-      expect(tpm.checkPermission('bash')).toBe('ask-user');
+      expect(tpm.checkPermission('bash')).toBe('allow');
     });
   });
 

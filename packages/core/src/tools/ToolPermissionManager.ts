@@ -54,8 +54,8 @@ export class ToolPermissionManager {
         // Plan mode: read-only tools only
         return READ_ONLY_TOOL_NAMES.has(toolName) ? 'allow' : 'deny';
       case 'acceptEdits':
-        // Auto-allow file operations, prompt for Bash/Agent
-        if (toolName === 'bash' || toolName === 'Bash' || toolName === 'agent') {
+        // Accept edits and bash commands — research/autopilot modes
+        if (toolName === 'agent') {
           return 'ask-user';
         }
         return 'allow';

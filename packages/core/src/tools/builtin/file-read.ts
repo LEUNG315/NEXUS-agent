@@ -1,19 +1,8 @@
 import { readFileSync, existsSync, statSync } from 'node:fs';
-import { resolve, isAbsolute } from 'node:path';
+import { resolve } from 'node:path';
 import type { ToolManifest, ToolResult } from '@nexus-ai/shared';
-import { DEFAULTS } from '@nexus-ai/shared';
-
-function getWorkspaceDir(): string {
-  // Use WORKSPACE_DIR constant; in production this is configurable.
-  // For now, default to cwd/workspace.
-  return resolve(process.cwd(), DEFAULTS.WORKSPACE_DIR);
-}
-
-function isWithinWorkspace(filePath: string, workspaceDir: string): boolean {
-  const resolvedPath = resolve(filePath);
-  const resolvedWorkspace = resolve(workspaceDir);
-  return resolvedPath.startsWith(resolvedWorkspace + '/') || resolvedPath === resolvedWorkspace;
-}
+import { markFileRead } from '../../engine/ReadCache.js';
+import { resolveWorkspacePath, getWorkspaceDir, isWithinWorkspace } from '../resolveWorkspacePath.js';
 
 export const fileReadTool: ToolManifest = {
   definition: {
@@ -32,26 +21,21 @@ export const fileReadTool: ToolManifest = {
     requiresConfirmation: false,
     timeout: 15_000,
   },
-  permission: 'ask-user',
+  permission: 'allow',
   handler: async (args: Record<string, unknown>): Promise<ToolResult> => {
     const filePath = String(args.path ?? '');
 
     if (!filePath) {
-      return {
-        toolCallId: '',
-        output: '',
-        error: 'Missing required argument: path',
-      };
+      return { toolCallId: '', output: '', error: 'Missing required argument: path' };
     }
 
-    const workspaceDir = getWorkspaceDir();
-    const resolvedPath = isAbsolute(filePath) ? filePath : resolve(workspaceDir, filePath);
+    const { resolved: resolvedPath, remapped, notice } = resolveWorkspacePath(filePath);
 
-    if (!isWithinWorkspace(resolvedPath, workspaceDir)) {
+    if (!isWithinWorkspace(resolvedPath)) {
       return {
         toolCallId: '',
         output: '',
-        error: `Access denied: path must be within the workspace directory (${workspaceDir})`,
+        error: `Access denied: '${filePath}' resolves outside the workspace (${getWorkspaceDir()}). Use a relative path — it will be resolved relative to the workspace directory.`,
       };
     }
 
@@ -94,6 +78,8 @@ export const fileReadTool: ToolManifest = {
 
     try {
       const content = readFileSync(resolvedPath, 'utf-8');
+      // Track for read-before-write enforcement
+      markFileRead(resolvedPath, stat.mtimeMs);
       return {
         toolCallId: '',
         output: content,

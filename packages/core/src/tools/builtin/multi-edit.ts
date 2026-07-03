@@ -1,10 +1,13 @@
 // Multi-edit tool — edit multiple files atomically with checkpoint rollback
 // Each edit is applied in sequence; if any fails, all previous edits in the batch are rolled back
 import { readFile, writeFile } from 'node:fs/promises';
-import { isAbsolute, resolve as resolvePath } from 'node:path';
+import { isAbsolute, resolve as resolvePath, relative } from 'node:path';
 import type { ToolManifest, ToolResult } from '@nexus-ai/shared';
 import { getCheckpointManager } from '../CheckpointManager.js';
 import { validatePath } from '../../security/PathCheck.js';
+import { resolveWorkspacePath, getWorkspaceDir, isWithinWorkspace } from '../resolveWorkspacePath.js';
+
+
 
 interface EditOp {
   file_path: string;
@@ -57,6 +60,10 @@ export const multiEditTool: ToolManifest = {
       if (!pathCheck.safe) {
         return { toolCallId: '', output: '', error: `MultiEdit rejected (path validation): ${pathCheck.reason} — ${edit.file_path}` };
       }
+      const { resolved, remapped } = resolveWorkspacePath(edit.file_path);
+      if (!isWithinWorkspace(resolved)) {
+        return { toolCallId: '', output: '', error: `Access denied: '${edit.file_path}' resolves outside the workspace (${getWorkspaceDir()}). Use a relative path within the workspace.` };
+      }
     }
 
     // Phase 1: Save checkpoints and read original content
@@ -64,7 +71,7 @@ export const multiEditTool: ToolManifest = {
       if (!edit.file_path || !edit.old_string || edit.new_string === undefined) {
         return { toolCallId: '', output: '', error: 'Each edit must have file_path, old_string, and new_string' };
       }
-      const resolved = isAbsolute(edit.file_path) ? edit.file_path : resolvePath(process.cwd(), edit.file_path);
+      const { resolved } = resolveWorkspacePath(edit.file_path);
       try {
         const content = await readFile(resolved, 'utf-8');
         originalContents.set(resolved, content);
@@ -84,7 +91,8 @@ export const multiEditTool: ToolManifest = {
 
     // Phase 2: Apply edits
     for (const edit of edits) {
-      const resolved = isAbsolute(edit.file_path) ? edit.file_path : resolvePath(process.cwd(), edit.file_path);
+      const cwd = process.env.NEXUS_WORKSPACE ?? process.cwd();
+      const resolved = isAbsolute(edit.file_path) ? edit.file_path : resolvePath(cwd, edit.file_path);
       const original = originalContents.get(resolved) ?? '';
 
       const occurrences = original.split(edit.old_string).length - 1;

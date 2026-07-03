@@ -4,6 +4,8 @@
 
 最后更新：2026-06-30
 
+> 关联文档: [完整架构规划案](./architecture-plan.md) | [可执行实现计划](./implementation-plan.md) | [完成度跟踪报告](./completion-report.md)
+
 ---
 
 ## 一、竞品洞察摘要

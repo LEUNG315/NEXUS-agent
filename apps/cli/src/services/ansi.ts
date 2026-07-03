@@ -24,7 +24,7 @@ export function setConsoleMode(on: boolean): void {
   _consoleMode = on;
 }
 
-function writeOut(s: string): void {
+export function writeOut(s: string): void {
   if (_consoleMode) {
     // console.log is intercepted by Ink's patchConsole, which properly
     // manages log-update line count so the footer stays anchored at the bottom.
@@ -35,7 +35,7 @@ function writeOut(s: string): void {
   }
 }
 
-// ── ANSI escape codes (matching THEMES.dark palette) ──────────────
+// ── ANSI escape codes (dynamic — synced from TUI theme) ─────
 
 const ANSI_RESET = '\x1b[0m';
 const ANSI_BOLD = '\x1b[1m';
@@ -45,31 +45,52 @@ function hex(n: number): string {
   return `\x1b[38;2;${(n >> 16) & 0xff};${(n >> 8) & 0xff};${n & 0xff}m`;
 }
 
-// #c084fc
-const C_ACCENT = hex(0xc084fc);
-// #22d3ee
-const C_CYAN = hex(0x22d3ee);
-// #34d399
-const C_GREEN = hex(0x34d399);
-// #fbbf24
-const C_YELLOW = hex(0xfbbf24);
-// #f87171
-const C_RED = hex(0xf87171);
-// #6b7280
-const C_DIM = hex(0x6b7280);
-// #f3f4f6
-const C_WHITE = hex(0xf3f4f6);
+// ── Theme-aware color state ───────────────────────────────────
+
+type AnsiPalette = {
+  accent: number; cyan: number; dim: number; green: number;
+  yellow: number; red: number; white: number; magenta: number; blue: number;
+};
+
+let _palette: AnsiPalette = {
+  accent: 0x00bcd4, cyan: 0x00bcd4, dim: 0x4a6e78, green: 0x4dceb0,
+  yellow: 0xffb74d, red: 0xff6e6e, white: 0xecf6f6, magenta: 0x4ab8c8, blue: 0x5ec8f0,
+};
+
+/** Update ANSI color palette at runtime (called when theme/mode changes). */
+export function setAnsiPalette(p: Partial<AnsiPalette>): void {
+  Object.assign(_palette, p);
+}
+
+// Dynamic getters
+function getAccent() { return _palette.accent; }
+function getCyan()   { return _palette.cyan; }
+function getDim()    { return _palette.dim; }
+function getGreen()  { return _palette.green; }
+function getYellow() { return _palette.yellow; }
+function getRed()    { return _palette.red; }
+function getWhite()  { return _palette.white; }
+function getMagenta(){ return _palette.magenta; }
+function getBlue()   { return _palette.blue; }
+
+const C_ACCENT = () => hex(_palette.accent);
+const C_CYAN   = () => hex(_palette.cyan);
+const C_DIM    = () => hex(_palette.dim);
+const C_GREEN  = () => hex(_palette.green);
+const C_YELLOW = () => hex(_palette.yellow);
+const C_RED    = () => hex(_palette.red);
+const C_WHITE  = () => hex(_palette.white);
 
 // ── Text wrapper helpers ──────────────────────────────────────────
 
 export function dim(text: string): string { return ANSI_DIM + text + ANSI_RESET; }
 export function bold(text: string): string { return ANSI_BOLD + text + ANSI_RESET; }
-export function cyan(text: string): string { return C_CYAN + text + ANSI_RESET; }
-export function green(text: string): string { return C_GREEN + text + ANSI_RESET; }
-export function red(text: string): string { return C_RED + text + ANSI_RESET; }
-export function yellow(text: string): string { return C_YELLOW + text + ANSI_RESET; }
-export function accent(text: string): string { return C_ACCENT + text + ANSI_RESET; }
-export function white(text: string): string { return C_WHITE + text + ANSI_RESET; }
+export function cyan(text: string): string { return C_CYAN() + text + ANSI_RESET; }
+export function green(text: string): string { return C_GREEN() + text + ANSI_RESET; }
+export function red(text: string): string { return C_RED() + text + ANSI_RESET; }
+export function yellow(text: string): string { return C_YELLOW() + text + ANSI_RESET; }
+export function accent(text: string): string { return C_ACCENT() + text + ANSI_RESET; }
+export function white(text: string): string { return C_WHITE() + text + ANSI_RESET; }
 export function reset(): string { return ANSI_RESET; }
 
 function colorText(text: string, ansi: string): string {
@@ -91,7 +112,7 @@ export function writeDivider(char?: string, width?: number): void {
 }
 
 export function writeSeparator(): void {
-  writeOut(dim('─'.repeat(Math.min(termWidth(), 80))) + '\n\n');
+  writeOut(dim('╌'.repeat(Math.min(termWidth(), 80))) + '\n\n');
 }
 
 export function writeRoleLabel(role: 'user' | 'assistant'): void {
@@ -197,10 +218,21 @@ export function writeStreamStatus(doneTokens?: number, cost?: number): void {
 
 // ── Banner ────────────────────────────────────────────────────────
 
-export function writeBanner(): void {
-  const grad = [
-    hex(0xc084fc), hex(0xb57aee), hex(0xa36fdd), hex(0x8e5bcb), hex(0x7c3aed), hex(0x6d28d9),
+/** Generate a 6-stop gradient from a base accent color (light→dark). */
+function makeGradient(base: number): string[] {
+  const r = (base >> 16) & 0xff, g = (base >> 8) & 0xff, b = base & 0xff;
+  return [
+    hex((Math.min(255, r + 40) << 16) | (Math.min(255, g + 40) << 8) | Math.min(255, b + 40)),
+    hex((Math.min(255, r + 20) << 16) | (Math.min(255, g + 20) << 8) | Math.min(255, b + 20)),
+    hex(base),
+    hex((Math.max(0, r - 20) << 16) | (Math.max(0, g - 20) << 8) | Math.max(0, b - 20)),
+    hex((Math.max(0, r - 45) << 16) | (Math.max(0, g - 45) << 8) | Math.max(0, b - 45)),
+    hex((Math.max(0, r - 70) << 16) | (Math.max(0, g - 70) << 8) | Math.max(0, b - 70)),
   ];
+}
+
+export function writeBanner(): void {
+  const grad = makeGradient(getAccent());
   const lines = [
     '███╗   ██╗███████╗██╗  ██╗██╗   ██╗███████╗',
     '████╗  ██║██╔════╝╚██╗██╔╝██║   ██║██╔════╝',
@@ -210,7 +242,7 @@ export function writeBanner(): void {
     '╚═╝  ╚═══╝╚══════╝╚═╝  ╚═╝ ╚═════╝ ╚══════╝',
   ];
   for (let i = 0; i < lines.length; i++) {
-    process.stderr.write(colorText(lines[i], grad[i] ?? C_ACCENT) + '\n');
+    process.stderr.write(colorText(lines[i], grad[i] ?? C_ACCENT()) + '\n');
   }
   process.stderr.write(dim('Nexus AI — Terminal-native software engineering agent') + '\n');
 }
@@ -658,7 +690,7 @@ export function writeContextGrid(b: ContextBreakdown): void {
     const trendIcon = d.trend === 'improving' ? green('▲') : d.trend === 'degrading' ? red('▼') : dim('─');
     writeOut(`  Cache hit rate: ${ratioColor(`${ratioPct}%`)} (avg ${avgPct}% over last 10) ${trendIcon}\n`);
     if (d.lowHitWarning) {
-      writeOut(`  ${red('⚠ Low cache hit rate detected.')} Prefix may have drifted. Check CLAUDE.md or tool changes.\n`);
+      writeOut(`  ${red('⚠ Low cache hit rate detected.')} Prefix may have drifted. Check NEXUS.md or tool changes.\n`);
     }
     if (!d.prefixStable) {
       writeOut(`  ${yellow('⚠ System prompt prefix changed — cache invalidated.')}\n`);

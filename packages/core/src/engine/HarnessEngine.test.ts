@@ -659,10 +659,13 @@ describe('HarnessEngine', () => {
         engine.processStream(request, connections, getApiKey),
       );
 
-      // We should eventually hit the max rounds error
+      // We should eventually hit either the max rounds error or the all-failed kill
       const errorEvents = events.filter(e => e.type === 'error');
       const maxRoundsError = errorEvents.find(
-        e => e.type === 'error' && e.error.message.includes('Maximum tool call rounds exceeded'),
+        e => e.type === 'error' && (
+          e.error.message.includes('Maximum tool call rounds exceeded') ||
+          e.error.message.includes('tool call(s) failed again after retry')
+        ),
       );
       expect(maxRoundsError).toBeDefined();
     });

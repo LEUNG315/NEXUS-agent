@@ -41,4 +41,5 @@ export interface ActiveProvider {
   credentialId: string;
   modelId: string;
   effort?: import('./chat.js').ThinkingEffort;
+  thinkingBudget?: number;
 }

@@ -33,6 +33,12 @@ export const Sidebar: React.FC = () => {
           Knowledge
         </button>
         <button
+          className={`sidebar-item ${activePage === 'stream' ? 'active' : ''}`}
+          onClick={() => setPage('stream')}
+        >
+          Stream
+        </button>
+        <button
           className={`sidebar-item ${activePage === 'settings' ? 'active' : ''}`}
           onClick={() => setPage('settings')}
         >

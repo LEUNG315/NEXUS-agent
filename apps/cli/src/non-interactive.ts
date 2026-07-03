@@ -12,7 +12,8 @@
 import { createInterface } from 'node:readline';
 import { parseArgs } from 'node:util';
 import { Backend } from './services/backend.js';
-import { getResumeManager } from '@nexus-ai/core';
+import { getResumeManager, MODE_CONFIGS, getFirstStageId, getEffectivePermissionMode, buildModePromptInjection } from '@nexus-ai/core';
+import type { SystemMode } from '@nexus-ai/core';
 import type { HarnessStreamEvent } from '@nexus-ai/shared';
 
 interface NonInteractiveInput {
@@ -115,12 +116,15 @@ async function processOne(backend: Backend, input: NonInteractiveInput, turnLimi
   let toolErrors = 0;
   let turns = 0;
   let totalCost = 0;
+  let lastContent = '';
+  const startTime = Date.now();
 
   for await (const event of backend.chat(input.message, { planMode: input.planMode })) {
     const evt = event as HarnessStreamEvent;
 
     switch (evt.type) {
       case 'text-delta':
+        lastContent = evt.content;
         emit({ type: 'text', timestamp: new Date().toISOString(), data: { content: evt.content } });
         break;
       case 'thinking-delta':
@@ -150,14 +154,14 @@ async function processOne(backend: Backend, input: NonInteractiveInput, turnLimi
           type: 'done',
           timestamp: new Date().toISOString(),
           data: {
-            result: evt.content?.slice(0, 2000),
+            result: lastContent.slice(0, 2000),
             toolCalls,
             toolErrors,
             turns,
             tokens: evt.usage?.totalTokens ?? 0,
             cacheReadTokens: evt.usage?.cacheReadTokens ?? 0,
             cost: totalCost,
-            durationMs: evt.durationMs ?? 0,
+            durationMs: Date.now() - startTime,
             sessionId: backend.activeSessionId,
           },
         });
@@ -182,11 +186,45 @@ async function processOne(backend: Backend, input: NonInteractiveInput, turnLimi
   }
 }
 
+// ── Mode initialization ──────────────────────────────────────
+
+function applyMode(backend: Backend): void {
+  const envMode = process.env.NEXUS_MODE as SystemMode | undefined;
+  if (!envMode || !MODE_CONFIGS[envMode]) return;
+  const config = MODE_CONFIGS[envMode];
+
+  // Non-interactive: skip read-only first stages so the model can
+  // write/edit/bash immediately. Interactive mode requires /stage next.
+  let stage = getFirstStageId(envMode);
+  if (envMode !== 'off') {
+    for (const s of config.stages) {
+      if (!s.constraints.blockWrites) { stage = s.id; break; }
+    }
+  }
+
+  (backend as any)._systemMode = envMode;
+  (backend as any)._currentStage = stage;
+  (backend as any)._modePrompt = buildModePromptInjection(envMode, stage);
+  if (backend.toolPermManager) {
+    backend.toolPermManager.setMode(getEffectivePermissionMode(envMode, stage));
+  }
+  // Non-interactive: auto-approve all tool confirmations so the pipeline
+  // never blocks waiting for user input that won't arrive.
+  backend.engine.setConfirmationHandler({ requestConfirmation: async () => true });
+  if (backend.activeProvider) {
+    backend.activeProvider.effort = config.thinkingEffort;
+    backend.activeProvider.thinkingBudget = config.thinkingBudget;
+    backend.saveActive();
+  }
+  debug(`Mode: ${envMode} | stage: ${stage} | perm: ${getEffectivePermissionMode(envMode, stage)}`);
+}
+
 // ── One-shot mode (nexus -p "message") ──────────────────────
 
 async function runOneShot(): Promise<void> {
   const backend = new Backend();
   await backend.initialize();
+  applyMode(backend);
 
   // Handle --continue / --resume
   if (continueSession) {
@@ -245,8 +283,9 @@ async function runJsonlPipe(): Promise<void> {
   }
 
   await backend.initialize();
+  applyMode(backend);
 
-  // Handle --continue / --resume
+  // Handle --continue / --resume (JSONL)
   if (continueSession) {
     const sessions = backend.getSessions?.() ?? [];
     if (sessions.length > 0) {

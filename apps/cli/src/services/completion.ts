@@ -40,7 +40,7 @@ export const COMMAND_REGISTRY: CommandDef[] = [
   { name: 'mode', description: 'Switch system mode (off|quick|deep|research) — binds effort+perms+tools+research', subcommands: [
     { name: 'off' }, { name: 'quick' }, { name: 'deep' }, { name: 'research' },
   ]},
-  { name: 'init', description: 'Initialize .nexus/CLAUDE.md in the current project' },
+  { name: 'init', description: 'Initialize .nexus/NEXUS.md in the current project' },
   { name: 'config', description: 'Show current configuration' },
   { name: 'plan', description: 'Enter plan mode for complex tasks' },
   { name: 'review', description: 'Activate code-review skill' },
@@ -52,7 +52,7 @@ export const COMMAND_REGISTRY: CommandDef[] = [
   { name: 'code-review', description: 'Code review (--fix for auto-fix)', subcommands: [
     { name: '--fix' },
   ]},
-  { name: 'background', description: 'Run a background task' },
+  { name: 'permissions', description: 'View or change tool permission mode' },
   { name: 'btw', description: 'Side question (by the way)' },
   { name: 'fork', description: 'Fork conversation to a new session' },
   { name: 'schedule', description: 'Schedule a recurring task (cron)' },
@@ -66,6 +66,8 @@ export const COMMAND_REGISTRY: CommandDef[] = [
   { name: 'status', description: 'Show system status' },
   { name: 'reset', description: 'Reset all state' },
   { name: 'agents', description: 'Interactive agent manager TUI' },
+  { name: 'evolution', description: 'Evolution dashboard (L3 experience, lessons, policy, tool generation)' },
+  { name: 'metrics', description: 'Show Prometheus metrics (counters, gauges, latency)' },
   { name: 'branch', description: 'Create or show git branch' },
   { name: 'workflows', description: 'List available workflows' },
   { name: 'batch', description: 'Batch instruction across all files' },

@@ -17,6 +17,9 @@ import type { RateLimiter } from '../policy/RateLimiter.js';
 import { getMetricsCollector } from '../policy/MetricsCollector.js';
 import { getAuditLogger } from '../security/AuditLogger.js';
 import { getCacheBreakDetector } from './CacheBreakDetector.js';
+import { ContextCompressor } from './ContextCompressor.js';
+import type { SystemMode } from './ModeSystem.js';
+import { getModePreferredModelTier, getStageSensorConfig } from './ModeSystem.js';
 
 // Read-only tools — single source of truth from shared/constants/tools.ts.
 // Imported via @nexus-ai/shared. Partition and speculative execution use this set.
@@ -92,6 +95,30 @@ export class HarnessEngine {
   private activeTraceId?: string;
   /** Max tool rounds per request. Configurable via constructor opts. */
   private maxToolRounds: number = MAX_TOOL_ROUNDS_DEFAULT;
+  /** Current system mode for tool filtering + model binding. */
+  private currentMode: SystemMode = 'off';
+  /** Current stage ID within the mode pipeline. */
+  private currentStageId?: string;
+  /** Loop detection: track consecutive identical tool calls. key = toolName::jsonArgs */
+  private roundCallHistory: Array<{ key: string; round: number }> = [];
+  /** Alternating pattern detection: track tool names used per round. */
+  private roundToolNames: string[][] = [];
+  /** Output budget that may be halved for context overflow retries. */
+  private outputBudget: number = DEFAULT_OUTPUT_BUDGET;
+  /** Message count snapshot at start of each round — for rollback abort. */
+  private messageSnapshotIndex: number = 0;
+  /** Per-round latency tracking. */
+  private roundLatencies: Array<{ round: number; llmMs: number; toolMs: number }> = [];
+  /** Context compressor for progressive message compression. */
+  private compressor: ContextCompressor;
+  /** Session token budget (estimated chars). */
+  private tokenBudget: number = 200_000;
+  /** Output velocity: track rounds with no file writes since last change. */
+  private roundsWithoutChange: number = 0;
+  /** No-op detection: fingerprint of last round's tool outputs. */
+  private lastRoundFingerprint: string = '';
+  /** Adaptive maxRounds: adjusted per-request based on intent complexity. */
+  private adaptiveMaxRounds: number = MAX_TOOL_ROUNDS_DEFAULT;
 
   constructor(
     private providerFactory: ProviderFactory,
@@ -108,10 +135,44 @@ export class HarnessEngine {
     this.rateLimiter = opts?.rateLimiter;
     this.abortSignal = opts?.abortSignal;
     if (opts?.maxToolRounds !== undefined) this.maxToolRounds = opts.maxToolRounds;
+    this.compressor = new ContextCompressor();
   }
 
   setPermissionMode(mode: import('../tools/ToolPermissionManager.js').PermissionMode): void {
     this.toolExecutor?.setPermissionMode(mode);
+  }
+
+  /** Allow runtime override of confirmation handler (e.g. non-interactive mode). */
+  setConfirmationHandler(handler: ConfirmationHandler): void {
+    this.confirmationHandler = handler;
+  }
+
+  /** Set the current system mode + optional stage for tool filtering and model binding. */
+  setSystemMode(mode: SystemMode, stageId?: string): void {
+    this.currentMode = mode;
+    this.currentStageId = stageId;
+    // Propagate mode preference to router for model selection
+    this.router.setModePreference(getModePreferredModelTier(mode));
+  }
+
+  /** Set session token budget (characters). Triggers compression at 80%. */
+  setTokenBudget(chars: number): void {
+    this.tokenBudget = chars;
+  }
+
+  /** Rollback: returns the message index to revert to for abort. */
+  getMessageSnapshotIndex(): number {
+    return this.messageSnapshotIndex;
+  }
+
+  /** Reset per-request state (call at start of each new request). */
+  resetRoundState(): void {
+    this.roundCallHistory = [];
+    this.roundToolNames = [];
+    this.roundLatencies = [];
+    this.messageSnapshotIndex = 0;
+    this.roundsWithoutChange = 0;
+    this.lastRoundFingerprint = '';
   }
 
   async *processStream(
@@ -125,6 +186,8 @@ export class HarnessEngine {
     } else {
       this.activeToolWhitelist = undefined;
     }
+    // Reset per-request state for clean start
+    this.resetRoundState();
     // Store MCP server scope for filtering MCP tools per agent
     if (runOpts?.mcpServers) {
       this.activeMcpServers = new Set(runOpts.mcpServers);
@@ -164,7 +227,7 @@ export class HarnessEngine {
     });
     void this.hookManager?.fireEvent('SessionStart', { sessionId: request.sessionId });
     try {
-      yield* this.processStreamInternal(request, connections, getApiKey, 0, null, traceId);
+      yield* this.processStreamInternal(request, connections, getApiKey, 0, false, null, traceId);
       audit.endSpan(rootSpanId, 'ok');
     } catch (err) {
       audit.endSpan(rootSpanId, 'error', { error: err instanceof Error ? err.message : String(err) });
@@ -208,6 +271,7 @@ export class HarnessEngine {
     connections: ProviderConnection[],
     getApiKey: (credentialId: string) => string,
     round: number,
+    previousAllFailed: boolean,
     fallbackModelId: string | null,
     traceId: string,
   ): AsyncGenerator<HarnessStreamEvent> {
@@ -222,13 +286,18 @@ export class HarnessEngine {
       return;
     }
 
+    // Record message snapshot for rollback abort
+    this.messageSnapshotIndex = request.messages.length;
+    const roundStartMs = Date.now();
+
     // 1. Assemble context (Insert-then-Compress: record user input, consume idle-compacted messages)
     let enrichedRequest: ChatRequest;
     try {
       this.contextAssembler.recordUserInput();
-      // Pass layered tool definitions for cache optimization
+      // Pass layered tool definitions for cache optimization, filtered by mode+stage
       const toolRegistry = this.toolExecutor?.getToolRegistry?.();
-      const layeredTools = toolRegistry?.getLayeredDefinitions?.();
+      const layeredTools = toolRegistry?.getFilteredLayeredDefinitions?.(this.currentMode, this.currentStageId)
+        ?? toolRegistry?.getLayeredDefinitions?.();
       enrichedRequest = await this.contextAssembler.assemble(request, {
         highFreqTools: layeredTools?.highFreq,
         lowFreqTools: layeredTools?.lowFreq,
@@ -343,7 +412,7 @@ export class HarnessEngine {
     }
 
     // ── Slot reservation: default 8K output cap ──────────
-    const outputBudget = enrichedRequest.maxTokens ?? DEFAULT_OUTPUT_BUDGET;
+    this.outputBudget = enrichedRequest.maxTokens ?? DEFAULT_OUTPUT_BUDGET;
 
     // 6. Create provider and stream with retry
     const provider = this.providerFactory.create(connectionConfig, () => apiKey);
@@ -361,7 +430,7 @@ export class HarnessEngine {
       }
 
       try {
-        const streamRequest: ChatRequest = { ...enrichedRequest, modelId: currentModelId, maxTokens: outputBudget, effort: enrichedRequest.effort };
+        const streamRequest: ChatRequest = { ...enrichedRequest, modelId: currentModelId, maxTokens: this.outputBudget, effort: enrichedRequest.effort };
 
         for await (const event of provider.completeStream(streamRequest)) {
           // Check abort during stream — allows mid-response cancellation
@@ -373,10 +442,31 @@ export class HarnessEngine {
           if (event.type === 'error') {
             // Check if recoverable → retry
             const err = event.error;
+            const errMsg = err instanceof Error ? err.message : String(err ?? '');
+            // ── Context overflow detection ──
+            const isContextOverflow = /prompt too long|context length|maximum context|context_length_exceeded|context window|reduce the length|token limit/i.test(errMsg);
+            if (isContextOverflow && retryAttempt === 0) {
+              retryAttempt++;
+              const halved = Math.max(Math.floor(this.outputBudget / 2), 1024);
+              this.outputBudget = halved;
+              await sleep(1000);
+              break;
+            }
+            // ── Retry-After header parsing ──
+            let retryAfterMs: number | null = null;
+            const raMatch = errMsg.match(/retry.after[:\s]+(\d+)/i);
+            if (raMatch) retryAfterMs = parseInt(raMatch[1], 10) * 1000;
+            const httpDateMatch = errMsg.match(/Retry-After:\s*\w{3},\s*\d{1,2}\s+\w{3}\s+\d{4}/i);
+            if (httpDateMatch) {
+              const parsed = Date.parse(httpDateMatch[0].replace(/Retry-After:\s*/i, ''));
+              if (!isNaN(parsed)) retryAfterMs = Math.max(0, parsed - Date.now());
+            }
             if (retryAttempt < this.retryConfig.maxRetries && isRecoverable(err)) {
               retryAttempt++;
-              const delay = Math.min(this.retryConfig.baseDelayMs * Math.pow(2, retryAttempt) + jitter(), this.retryConfig.maxDelayMs);
-              await sleep(delay);
+              const delay = retryAfterMs
+                ? retryAfterMs + jitter(1000)
+                : Math.min(this.retryConfig.baseDelayMs * Math.pow(2, retryAttempt) + jitter(), this.retryConfig.maxDelayMs);
+              await sleep(Math.min(delay, this.retryConfig.maxDelayMs));
               // Try fallback model
               const nextModel = this.fallbackMgr?.getNextFallback(connectionConfig.id, currentModelId, connections);
               if (nextModel) {
@@ -435,8 +525,8 @@ export class HarnessEngine {
             // ── Output budget enforcement ──
             // Track cumulative output. Force-stop stream when exceeding budget.
             // This prevents runaway token generation on providers without native max_tokens support.
-            if (assistantContent.length > outputBudget * 3) {
-              yield { type: 'error' as const, error: new HarnessError(HarnessErrorCode.UNKNOWN, `Output budget exceeded (${assistantContent.length} chars > ${outputBudget * 3} char limit)`, { statusCode: 500, recoverable: false }) };
+            if (assistantContent.length > this.outputBudget * 3) {
+              yield { type: 'error' as const, error: new HarnessError(HarnessErrorCode.UNKNOWN, `Output budget exceeded (${assistantContent.length} chars > ${this.outputBudget * 3} char limit)`, { statusCode: 500, recoverable: false }) };
               return;
             }
             continue;
@@ -445,8 +535,23 @@ export class HarnessEngine {
           if (event.type === 'done') {
             finalUsage = event.usage;
 
+            // ── Output token exhaustion detection ────────────
+            // When the model hits its output limit, warn in next round.
+            if ((event as any).finishReason === 'length' || (event as any).finishReason === 'max_tokens') {
+              const exhaustWarning: UnifiedMessage = {
+                id: crypto.randomUUID(), sessionId: enrichedRequest.sessionId,
+                role: 'user' as any,
+                content: '[WARNING: Previous response was truncated — output token limit reached. Continue from where you left off, prioritizing the most important remaining work.]',
+                createdAt: new Date().toISOString(),
+              };
+              enrichedRequest = {
+                ...enrichedRequest,
+                messages: [...enrichedRequest.messages, exhaustWarning],
+              };
+            }
+
             // Slot reservation: escalate output budget on length hit
-            if (event.usage?.outputTokens && event.usage.outputTokens >= outputBudget * 0.9) {
+            if (event.usage?.outputTokens && event.usage.outputTokens >= this.outputBudget * 0.9) {
               const escalatedRequest = { ...enrichedRequest, modelId: currentModelId, maxTokens: MAX_OUTPUT_BUDGET };
               // Continue with escalated budget in next round
               enrichedRequest = { ...enrichedRequest, maxTokens: MAX_OUTPUT_BUDGET };
@@ -476,6 +581,33 @@ export class HarnessEngine {
               // Merge duplicate outputs (same content) from the same round.
               const dedupedResults = deduplicateToolResults(toolResults);
 
+              // ── Loop detection tracking ──
+              const thisRoundNames: string[] = [];
+              for (const tc of toolCalls) {
+                const sig = tc.name + '::' + JSON.stringify(tc.arguments);
+                this.roundCallHistory.push({ key: sig, round });
+                thisRoundNames.push(tc.name);
+              }
+              if (this.roundCallHistory.length > 12) {
+                this.roundCallHistory = this.roundCallHistory.slice(-12);
+              }
+              this.roundToolNames.push(thisRoundNames);
+              if (this.roundToolNames.length > 6) {
+                this.roundToolNames = this.roundToolNames.slice(-6);
+              }
+
+              // ── Output velocity + no-op fingerprint ──
+              const writeTools = new Set(['write', 'edit', 'multi-edit', 'notebook-edit']);
+              const hasFileChange = toolResults.some(r => !r.error && writeTools.has(toolCalls.find(tc => tc.id === r.toolCallId)?.name ?? ''));
+              if (hasFileChange) {
+                this.roundsWithoutChange = 0;
+              } else {
+                this.roundsWithoutChange++;
+              }
+              const thisFingerprint = toolResults.map(r => r.output.slice(0, 200)).join('|');
+              const isNoOp = this.lastRoundFingerprint !== '' && this.lastRoundFingerprint === thisFingerprint;
+              this.lastRoundFingerprint = thisFingerprint;
+
               const assistantMsg: UnifiedMessage = {
                 id: crypto.randomUUID(), sessionId: enrichedRequest.sessionId,
                 role: 'assistant', content: assistantContent, toolCalls: toolCalls, createdAt: new Date().toISOString(),
@@ -485,10 +617,132 @@ export class HarnessEngine {
                 role: 'tool' as const, content: r.output || r.error || '', toolResult: r, createdAt: new Date().toISOString(),
               }));
 
+              // ── Injections: collected BEFORE assistant to avoid DeepSeek 400 tool role validation ──
+              const preAssistantMessages: UnifiedMessage[] = [];
+
+              // ── Loop detection (repeated calls + alternating pattern) ──
+              const recent = this.roundCallHistory.slice(-6);
+              const allSame = recent.length >= 3 && recent.every(r => r.key === recent[0].key);
+              const loopSig = allSame ? recent[0].key : null;
+
+              let altLoopSig: string | null = null;
+              if (this.roundToolNames.length >= 6) {
+                const names = this.roundToolNames.slice(-6).map(r => r.sort().join(','));
+                const abPattern = names.length === 6 &&
+                  names[0] === names[2] && names[2] === names[4] &&
+                  names[1] === names[3] && names[3] === names[5] &&
+                  names[0] !== names[1];
+                if (abPattern) {
+                  altLoopSig = `${this.roundToolNames[this.roundToolNames.length - 1].join('+')} ⟷ ${this.roundToolNames[this.roundToolNames.length - 2].join('+')}`;
+                }
+              }
+
+              if (loopSig) {
+                const [toolName] = loopSig.split('::');
+                preAssistantMessages.push({
+                  id: crypto.randomUUID(), sessionId: enrichedRequest.sessionId,
+                  role: 'user' as any,
+                  content: `[LOOP DETECTION] You have called '${toolName}' with the same arguments for ${recent.length} consecutive rounds. This suggests you are stuck in a loop. Try a DIFFERENT tool, a DIFFERENT approach, or report what is blocking progress.`,
+                  createdAt: new Date().toISOString(),
+                });
+              }
+              if (altLoopSig && !loopSig) {
+                preAssistantMessages.push({
+                  id: crypto.randomUUID(), sessionId: enrichedRequest.sessionId,
+                  role: 'user' as any,
+                  content: `[ALTERNATING LOOP DETECTION] You have been alternating between ${altLoopSig} for ${this.roundToolNames.length} rounds with no apparent progress. Break out of this pattern — try a different approach or report the blocker.`,
+                  createdAt: new Date().toISOString(),
+                });
+              }
+
+              // ── Anti-hallucination guard: all-failed or partial-failure reminders ──
+              let nextPreviousAllFailed = false;
+              if (errorCount > 0) {
+                const allFailed = errorCount === toolResults.length;
+                if (allFailed) {
+                  if (previousAllFailed) {
+                    yield {
+                      type: 'error',
+                      error: new HarnessError(
+                        HarnessErrorCode.ENGINE_MAX_RETRIES_EXCEEDED,
+                        `All ${toolResults.length} tool call(s) failed again after retry. Last error: ${toolResults[0]?.error ?? 'unknown'}`,
+                        { statusCode: 500, recoverable: false },
+                      ),
+                    };
+                    return;
+                  }
+                  nextPreviousAllFailed = true;
+                  preAssistantMessages.push({
+                    id: crypto.randomUUID(), sessionId: enrichedRequest.sessionId,
+                    role: 'user' as any,
+                    content: `<tool-reminder>ALL ${toolResults.length} tool call(s) failed. Read each error carefully. If a tool reports it is NOT available (e.g. web-search), do NOT retry it — it will fail again. Switch to a different tool (e.g. web-fetch on known URLs). If a path was rejected, use a relative path instead. Only use tools from the provided tool list — never invent tool names.</tool-reminder>`,
+                    createdAt: new Date().toISOString(),
+                  } as any as UnifiedMessage);
+                } else {
+                  preAssistantMessages.push({
+                    id: crypto.randomUUID(), sessionId: enrichedRequest.sessionId,
+                    role: 'user' as any,
+                    content: `<tool-reminder>${errorCount}/${toolResults.length} tool call(s) returned errors. Do NOT claim success if tools failed. Report what went wrong honestly. Never fabricate file contents — only show code you actually read or wrote successfully.</tool-reminder>`,
+                    createdAt: new Date().toISOString(),
+                  } as any as UnifiedMessage);
+                }
+              }
+
+              // ── No-op + velocity stall warnings ──
+              if (isNoOp && !loopSig && !altLoopSig) {
+                preAssistantMessages.push({
+                  id: crypto.randomUUID(), sessionId: enrichedRequest.sessionId,
+                  role: 'user' as any,
+                  content: '[NO-OP DETECTION] Tool outputs are identical to the previous round. You are making no progress. Change your approach or report what is preventing forward progress.',
+                  createdAt: new Date().toISOString(),
+                });
+                this.roundsWithoutChange = Math.max(this.roundsWithoutChange, 2);
+              }
+              if (this.roundsWithoutChange >= 3 && round > 2) {
+                preAssistantMessages.push({
+                  id: crypto.randomUUID(), sessionId: enrichedRequest.sessionId,
+                  role: 'user' as any,
+                  content: `[VELOCITY STALL] No file changes in ${this.roundsWithoutChange} consecutive rounds. If the task is complete, stop. If blocked, explain the blocker instead of trying the same thing repeatedly.`,
+                  createdAt: new Date().toISOString(),
+                });
+              }
+
               const continuationRequest: ChatRequest = {
                 ...enrichedRequest,
-                messages: [...enrichedRequest.messages, assistantMsg, ...toolMessages],
+                messages: [...enrichedRequest.messages, ...preAssistantMessages, assistantMsg, ...toolMessages],
               };
+
+              // ── Adaptive maxRounds: if stalled, reduce remaining rounds ──
+              const effectiveMaxRounds = (this.roundsWithoutChange >= 3 || isNoOp)
+                ? Math.min(this.maxToolRounds, round + 2)
+                : this.maxToolRounds;
+              if (round >= effectiveMaxRounds) {
+                yield { type: 'error', error: new HarnessError(HarnessErrorCode.UNKNOWN, `Maximum tool call rounds exceeded (adaptive: ${effectiveMaxRounds})`, { statusCode: 500, recoverable: false }) };
+                return;
+              }
+
+              // ── Context compression: check token budget ──
+              const totalChars = continuationRequest.messages.reduce((sum, m) => sum + ((m as any).content?.length ?? 0), 0);
+              if (totalChars > this.tokenBudget * 0.8) {
+                const { messages: compressed, stats } = this.compressor.compress(continuationRequest.messages as any);
+                (continuationRequest as any).messages = compressed as any;
+                for (const s of stats) {
+                  yield {
+                    type: 'context-compacted' as any,
+                    result: { level: `L${s.layer} compression`, preTokens: s.originalTokens, postTokens: s.compressedTokens, compactCount: Math.round((1 - s.ratio) * 100) },
+                  };
+                }
+              }
+
+              // ── Per-round latency tracking ──
+              const roundLlmMs = Date.now() - roundStartMs;
+              this.roundLatencies.push({ round, llmMs: roundLlmMs, toolMs: 0 });
+              if (this.roundLatencies.length > 20) this.roundLatencies = this.roundLatencies.slice(-20);
+              if (round > 0 && round % 3 === 0) {
+                const last3 = this.roundLatencies.slice(-3);
+                const avgLlm = last3.reduce((s, r) => s + r.llmMs, 0) / last3.length;
+                yield { type: 'context-compacted' as any, result: { level: `Round ${round} latency`, preTokens: Math.round(avgLlm), postTokens: Math.round(avgLlm / 1000), compactCount: last3.length } };
+              }
 
               // Check if >50% of tools returned errors → try fallback model next round
               let toolFallbackId: string | null = null;
@@ -522,7 +776,7 @@ export class HarnessEngine {
                   );
                 }
               }
-              yield* this.processStreamInternal(continuationRequest, connections, getApiKey, round + 1, toolFallbackId, traceId);
+              yield* this.processStreamInternal(continuationRequest, connections, getApiKey, round + 1, nextPreviousAllFailed, toolFallbackId, traceId);
               return;
             }
 
@@ -771,7 +1025,8 @@ export class HarnessEngine {
 
   async complete(request: ChatRequest, connections: ProviderConnection[], getApiKey: (credentialId: string) => string) {
     const toolRegistry = this.toolExecutor?.getToolRegistry?.();
-    const layeredTools = toolRegistry?.getLayeredDefinitions?.();
+    const layeredTools = toolRegistry?.getFilteredLayeredDefinitions?.(this.currentMode, this.currentStageId)
+      ?? toolRegistry?.getLayeredDefinitions?.();
     const enrichedRequest = await this.contextAssembler.assemble(request, {
       highFreqTools: layeredTools?.highFreq,
       lowFreqTools: layeredTools?.lowFreq,

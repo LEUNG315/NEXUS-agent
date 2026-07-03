@@ -1,6 +1,8 @@
 import type { ToolManifest, ToolDefinition, ToolPermission, ToolParameterSchema } from '@nexus-ai/shared';
 import type { PluginToolDef } from '@nexus-ai/shared';
 import { spawn } from 'node:child_process';
+import type { SystemMode } from '../engine/ModeSystem.js';
+import { getModeFilteredToolNames } from '../engine/ModeSystem.js';
 
 // High-frequency tools: full definitions placed in the cacheable system prompt prefix.
 // These are the tools used in virtually every conversation turn.
@@ -19,17 +21,28 @@ export interface LayeredToolDefs {
 
 export class ToolRegistry {
   private tools: Map<string, ToolManifest> = new Map();
+  private aliases: Map<string, string> = new Map();
 
   register(tool: ToolManifest): void {
     this.tools.set(tool.definition.name, tool);
   }
 
+  /** Register an alias so alternate names resolve to the same tool. */
+  addAlias(alias: string, canonicalName: string): void {
+    this.aliases.set(alias, canonicalName);
+  }
+
   unregister(name: string): void {
     this.tools.delete(name);
+    // Also remove any aliases pointing to this name
+    for (const [alias, target] of this.aliases) {
+      if (target === name) this.aliases.delete(alias);
+    }
   }
 
   get(name: string): ToolManifest | undefined {
-    return this.tools.get(name);
+    const resolved = this.aliases.get(name);
+    return resolved ? this.tools.get(resolved) : this.tools.get(name);
   }
 
   list(): ToolManifest[] {
@@ -60,6 +73,28 @@ export class ToolRegistry {
     }
 
     // Deterministic sort: non-deterministic ordering busts the cache from byte 0
+    highFreq.sort((a, b) => a.name.localeCompare(b.name));
+    lowFreq.sort((a, b) => a.name.localeCompare(b.name));
+
+    return { highFreq, lowFreq };
+  }
+
+  /** Get layered definitions filtered by mode + optional stage.
+   *  Mode allowlist is the outer bound; stage constraints narrow further. */
+  getFilteredLayeredDefinitions(mode: SystemMode, stageId?: string): LayeredToolDefs {
+    const allowed = getModeFilteredToolNames(mode, stageId);
+    const highFreq: ToolDefinition[] = [];
+    const lowFreq: ToolDefinition[] = [];
+
+    for (const [name, tool] of this.tools) {
+      if (!allowed.has(name)) continue;
+      if (HIGH_FREQ_TOOLS.has(name)) {
+        highFreq.push(tool.definition);
+      } else {
+        lowFreq.push(tool.definition);
+      }
+    }
+
     highFreq.sort((a, b) => a.name.localeCompare(b.name));
     lowFreq.sort((a, b) => a.name.localeCompare(b.name));
 

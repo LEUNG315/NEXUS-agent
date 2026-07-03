@@ -18,6 +18,8 @@ export { HarnessEngine } from './engine/HarnessEngine.js';
 export { Router } from './engine/Router.js';
 export type { IntentLabel, IntentClassification } from './engine/Router.js';
 export { ContextAssembler } from './engine/ContextAssembler.js';
+export { ContextCompressor } from './engine/ContextCompressor.js';
+export type { CompressionStats } from './engine/ContextCompressor.js';
 export { buildSystemPrompt, BASE_IDENTITY, OUTPUT_STYLES, AGENT_PROTOCOL } from './engine/SystemPrompt.js';
 export type { SystemPromptOptions, SystemPromptResult } from './engine/SystemPrompt.js';
 export { ResponseNormalizer } from './engine/ResponseNormalizer.js';
@@ -60,8 +62,14 @@ export { enterPlanModeTool, exitPlanModeTool } from './tools/builtin/plan.js';
 // Policy
 export { RateLimiter } from './policy/RateLimiter.js';
 export { FallbackManager } from './policy/FallbackManager.js';
+export { classifyError } from './policy/ProviderErrorClassifier.js';
+export type { ErrorCategory, ClassifiedError } from './policy/ProviderErrorClassifier.js';
 export { UsageTracker } from './policy/UsageTracker.js';
 export { MetricsCollector, getMetricsCollector } from './policy/MetricsCollector.js';
+export { PrometheusMetricsServer } from './policy/MetricsServer.js';
+export type { MetricsServerConfig } from './policy/MetricsServer.js';
+export { DriftDetector } from './policy/DriftDetector.js';
+export type { DriftConfig, DriftCheck } from './policy/DriftDetector.js';
 
 // Security
 export { PIIRedactor } from './security/PIIRedactor.js';
@@ -147,6 +155,38 @@ export { multiEditTool } from './tools/builtin/multi-edit.js';
 // Agent teams
 export { AgentTeam } from './agent/AgentTeam.js';
 export type { TeamConfig, Team } from './agent/AgentTeam.js';
+export { AgentDispatcher } from './agent/AgentDispatcher.js';
+export type { TaskNode, TaskResult, DispatchResult } from './agent/AgentDispatcher.js';
+export { ParallelAgentCluster } from './agent/ParallelAgentCluster.js';
+export type { Subtask, ClusterResult, ClusterRunResult } from './agent/ParallelAgentCluster.js';
+export { TheoryAgent } from './agent/TheoryAgent.js';
+export type { TheoryValidationRequest, TheoryValidationResult, TheoryIssue } from './agent/TheoryAgent.js';
+export { RetrospectiveAgent } from './agent/RetrospectiveAgent.js';
+export type { RetrospectiveInput, RetrospectiveLesson } from './agent/RetrospectiveAgent.js';
+export { ExpertPanel } from './agent/ExpertPanel.js';
+export type { ExpertRole, PanelMember, PanelVote, PanelResult } from './agent/ExpertPanel.js';
+
+// Evolution layer (Phase 11)
+export { ExperienceCollector } from './evolution/ExperienceCollector.js';
+export type { ExperienceEntry, ExperienceAction, ExperienceStats } from './evolution/ExperienceCollector.js';
+export { LessonGenerator } from './evolution/LessonGenerator.js';
+export type { Lesson, DistillationResult } from './evolution/LessonGenerator.js';
+export { PolicyUpdater } from './evolution/PolicyUpdater.js';
+export type { PolicyRule, ActivePolicy, PolicyChange } from './evolution/PolicyUpdater.js';
+export { ToolGeneration } from './evolution/ToolGeneration.js';
+export type { ToolCallPattern, GeneratedTool } from './evolution/ToolGeneration.js';
+export { formatDashboard, dashboardSummary } from './evolution/EvolutionDashboard.js';
+export type { DashboardData } from './evolution/EvolutionDashboard.js';
+
+// Closed-loop engines (Phase 12)
+export { CodeLoop } from './evolution/CodeLoop.js';
+export type { CodeLoopConfig, CodeLoopRun, CodeFixer } from './evolution/CodeLoop.js';
+export { ExperimentLoop } from './evolution/ExperimentLoop.js';
+export type { ExperimentLoopConfig, ExperimentLoopResult, NumericalConstraints, NumericalViolation } from './evolution/ExperimentLoop.js';
+export { KnowledgeLoop } from './evolution/KnowledgeLoop.js';
+export type { KnowledgeLoopInput, KnowledgeLoopResult } from './evolution/KnowledgeLoop.js';
+export { EvolutionLoop } from './evolution/EvolutionLoop.js';
+export type { EvolutionLoopConfig, EvolutionLoopResult } from './evolution/EvolutionLoop.js';
 
 // State store (Phase 11)
 export { StateStore, getStateStore } from './engine/StateStore.js';
@@ -165,8 +205,8 @@ export { HypothesisStore, getHypothesisStore } from './engine/HypothesisStore.js
 export type { Hypothesis, EvidenceEntry } from './engine/HypothesisStore.js';
 export { RESEARCH_STAGES, getStageConstraints as getResearchStageConstraints, isToolPermittedInStage, nextResearchStage, getStagePipelineProgress, canAutoAdvance, tryAutoAdvance } from './engine/ResearchStageMachine.js';
 export type { ResearchStage, StageConstraints as ResearchStageConstraints, StageProgress } from './engine/ResearchStageMachine.js';
-export { MODE_CONFIGS, modeToThinkingEffort, getModeConfig, getEffectivePermissionMode, buildModePromptInjection, getModeSummary, getStageConstraints, buildStagePipelineProgress, getNextStageId, getFirstStageId } from './engine/ModeSystem.js';
-export type { SystemMode, ModeConfig, StageConstraints } from './engine/ModeSystem.js';
+export { MODE_CONFIGS, modeToThinkingEffort, getModeConfig, getEffectivePermissionMode, buildModePromptInjection, getModeSummary, getStageConstraints, buildStagePipelineProgress, getNextStageId, getFirstStageId, getModeFilteredToolNames, isToolAllowed, getModePreferredModelTier, getStageSensorConfig, READ_ONLY_TOOLS, READ_WRITE_TOOLS, ALL_TOOLS, MODE_TOOL_ALLOWLISTS } from './engine/ModeSystem.js';
+export type { SystemMode, ModeConfig, StageConstraints, StageSensorConfig } from './engine/ModeSystem.js';
 
 // Cross-conversation memory system (Phase 19)
 export { OrganizedMemoryStore, getOrganizedMemoryStore, resetOrganizedMemoryStore } from './engine/OrganizedMemoryStore.js';

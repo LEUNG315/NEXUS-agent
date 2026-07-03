@@ -152,6 +152,30 @@ export class ContextAssembler {
     });
     let messages = [...request.messages];
 
+    // ── Image/binary content detection ──────────────────────────
+    // Scan for image content blocks and check sizes before assembly.
+    for (const msg of messages) {
+      if (typeof (msg as any).content === 'object' && Array.isArray((msg as any).content)) {
+        for (const block of (msg as any).content) {
+          if (block?.type === 'image' && block?.source?.data) {
+            const dataLen = block.source.data.length;
+            // Anthropic max image payload: ~5MB base64, warn above 3MB
+            if (dataLen > 3_000_000) {
+              systemReminders.push(`<system-reminder>Large image detected (${(dataLen / 1_000_000).toFixed(1)}MB base64). Consider downsampling before sending.</system-reminder>`);
+            }
+          }
+        }
+      }
+    }
+    // Strip binary content from non-image messages (safety: don't pass raw binary to LLM)
+    // DISABLED: binary detection may interfere with tool message ordering in multi-step streaming
+    // messages = messages.map(msg => {
+    //   if (typeof (msg as any).content === 'string' && /[\x00-\x08\x0B\x0C\x0E-\x1F]/.test((msg as any).content.slice(0, 1000))) {
+    //     return { ...msg, content: '[Binary content removed]' };
+    //   }
+    //   return msg;
+    // });
+
     // Consume idle-compacted messages if available (Insert-then-Compress)
     const idleCompacted = this.consumeIdleCompactedMessages();
     if (idleCompacted && idleCompacted.length > 0) {

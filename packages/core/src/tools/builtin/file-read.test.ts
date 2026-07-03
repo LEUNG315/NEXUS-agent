@@ -119,10 +119,11 @@ describe('fileReadTool', () => {
   });
 
   it('returns an error when path is outside the workspace', async () => {
-    // existsSync is called only if isWithinWorkspace passes, so the
-    // error should come from the access check first.
-    // We pass an absolute path clearly outside the workspace.
-    vi.mocked(existsSync).mockReturnValue(true);
+    // Make existsSync return false for all paths — the remapping
+    // algorithm tries progressively deeper relative subpaths and
+    // stops when none exist. This ensures /etc/passwd is not
+    // accidentally mapped to a fake workspace path.
+    vi.mocked(existsSync).mockReturnValue(false);
 
     const result = await fileReadTool.handler({ path: '/etc/passwd' });
 

@@ -16,6 +16,26 @@ export function setKnowledgeEngineGetter(getter: () => KnowledgeSearchEngine | n
   knowledgeEngineGetter = getter;
 }
 
+// Lazy-import KnowledgeBus so the core package doesn't depend on @nexus-ai/rag at build time
+let _busGetter: (() => any) | null = null;
+export function setKnowledgeBusGetter(getter: () => any): void {
+  _busGetter = getter;
+}
+
+function searchBus(query: string): Array<{ documentId: string; documentTitle: string; content: string; relevanceScore: number }> {
+  try {
+    const bus = _busGetter?.();
+    if (!bus) return [];
+    const results = bus.query({ contentContains: query, limit: 5 });
+    return results.map((r: any) => ({
+      documentId: r.id,
+      documentTitle: `${r.tier} ${r.type}: ${r.content.slice(0, 80)}`,
+      content: `${r.tier}/${r.type}: ${r.content}\nConditions: ${JSON.stringify(r.conditions)}\nTags: ${r.tags.join(', ')}\nOutcome: ${r.outcome}`,
+      relevanceScore: r.hitCount / (Date.now() - r.lastHitAt + 1),
+    }));
+  } catch { return []; }
+}
+
 export const knowledgeSearchTool: ToolManifest = {
   definition: {
     name: 'knowledge-search',
@@ -62,7 +82,16 @@ export const knowledgeSearchTool: ToolManifest = {
     try {
       const citations = await engine.search(query, 5);
 
-      if (citations.length === 0) {
+      // Augment with KnowledgeBus results
+      const busResults = searchBus(query);
+      const allResults = [...citations.map((c) => ({
+        documentId: c.documentId,
+        documentTitle: c.documentTitle,
+        content: c.content,
+        relevanceScore: c.relevanceScore,
+      })), ...busResults];
+
+      if (allResults.length === 0) {
         return {
           toolCallId: '',
           output: JSON.stringify({
@@ -75,15 +104,7 @@ export const knowledgeSearchTool: ToolManifest = {
 
       return {
         toolCallId: '',
-        output: JSON.stringify({
-          query,
-          results: citations.map((c) => ({
-            documentId: c.documentId,
-            documentTitle: c.documentTitle,
-            content: c.content,
-            relevanceScore: c.relevanceScore,
-          })),
-        }),
+        output: JSON.stringify({ query, results: allResults.slice(0, 8) }),
       };
     } catch (err) {
       return {

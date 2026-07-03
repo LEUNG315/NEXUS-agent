@@ -2,7 +2,14 @@
 set -e
 if command -v readlink >/dev/null 2>&1; then SCRIPT="$(readlink -f "$0")"; else SCRIPT="$0"; fi
 BASEDIR="$(cd "$(dirname "$SCRIPT")" && pwd)"
-cd "$BASEDIR/../../.."
+NEXUS_ROOT="$BASEDIR/../../.."
+
+# Preserve the user's working directory as NEXUS_WORKSPACE so tools
+# (file-read, glob, write, etc.) resolve paths relative to where the
+# user invoked nexus, not the nexus install directory.
+export NEXUS_WORKSPACE="${NEXUS_WORKSPACE:-$PWD}"
+
+cd "$NEXUS_ROOT"
 
 # Route to non-interactive mode when:
 #   - NEXUS_NON_INTERACTIVE=1 env var is set, OR
@@ -15,7 +22,7 @@ for arg in "$@"; do
 done
 
 if [ "$NEXUS_NON_INTERACTIVE" = "1" ] || [ "$NON_INTERACTIVE" = "1" ]; then
-  exec node "$BASEDIR/../dist/non-interactive.js" "$@"
+  exec node "$NEXUS_ROOT/apps/cli/dist/non-interactive.js" "$@"
 else
-  exec node "$BASEDIR/../dist/app.js" "$@"
+  exec node "$NEXUS_ROOT/apps/cli/dist/app.js" "$@"
 fi

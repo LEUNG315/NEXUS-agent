@@ -1,6 +1,7 @@
 // Backend service layer — wraps all Portable AI packages into a clean API for the TUI
 import { resolve } from 'node:path';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, appendFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import {
   getDatabase, SessionRepository, MessageRepository, ProviderRepository, CredentialRepository, UsageRepository,
   Vault, FileStore, PathResolver,
@@ -13,7 +14,7 @@ import {
   fileReadTool, webFetchTool, knowledgeSearchTool,
   browserNavigateTool, browserClickTool, browserScreenshotTool, browserTypeTool, browserSnapshotTool,
   bashTool, writeTool, editTool,
-  grepTool, globTool, webSearchTool,
+  grepTool, globTool, webSearchTool, setWebSearchConfigGetter,
   taskCreateTool, taskUpdateTool, taskGetTool, taskListTool, todoWriteTool, taskDeleteTool,
   askUserQuestionTool, agentTool,
   enterPlanModeTool, exitPlanModeTool,
@@ -65,6 +66,25 @@ const CONFIG_DIR = resolve(process.cwd(), '.nexus', 'config');
 const CONNECTIONS_PATH = resolve(CONFIG_DIR, 'connections.json');
 const ACTIVE_PATH = resolve(CONFIG_DIR, 'active.json');
 
+/** Read persisted system mode from active.json (for startup theme selection). */
+export function readPersistedMode(): string | null {
+  try {
+    const raw = readFileSync(ACTIVE_PATH, 'utf-8');
+    const obj = JSON.parse(raw);
+    return obj.systemMode ?? null;
+  } catch { return null; }
+}
+
+/** Write system mode to active.json so next startup uses the matching theme. */
+export function writePersistedMode(mode: string): void {
+  try {
+    let obj: Record<string, unknown> = {};
+    try { obj = JSON.parse(readFileSync(ACTIVE_PATH, 'utf-8')); } catch { /* OK */ }
+    obj.systemMode = mode;
+    writeFileSync(ACTIVE_PATH, JSON.stringify(obj, null, 2) + '\n', 'utf-8');
+  } catch { /* OK */ }
+}
+
 export interface BackendState {
   connections: ProviderConnection[];
   credentials: ApiKeyCredential[];
@@ -76,6 +96,22 @@ export interface BackendState {
   vaultExists: boolean;
   messages: UnifiedMessage[];
   claudeMdContent: string | null;
+}
+
+// ── Config loader (reads ~/.nexus/config.json on first call, caches result) ─
+let _configCache: Record<string, string> | null = null;
+
+function _loadConfig(key: string): string | undefined {
+  if (_configCache === null) {
+    try {
+      const configPath = resolve(homedir(), '.nexus', 'config.json');
+      if (existsSync(configPath)) {
+        _configCache = JSON.parse(readFileSync(configPath, 'utf-8'));
+      }
+    } catch { /* ignore parse errors */ }
+    if (!_configCache) _configCache = {};
+  }
+  return _configCache[key] || undefined;
 }
 
 export class Backend {
@@ -141,9 +177,13 @@ export class Backend {
       try {
         const result = getOrganizedMemoryStore().consolidate();
         if (result.merged > 0 || result.replaced > 0 || result.pruned > 0) {
-          getAuditLogger().logInfo('AUTODREAM', 'auto-consolidation',
-            `merged=${result.merged} replaced=${result.replaced} pruned=${result.pruned}`,
-            this.activeSessionId ?? undefined);
+          getAuditLogger().log({
+            ts: new Date().toISOString(),
+            event: 'session',
+            toolName: 'AUTODREAM',
+            toolResult: `auto-consolidation: merged=${result.merged} replaced=${result.replaced} pruned=${result.pruned}`,
+            sessionId: this.activeSessionId ?? undefined,
+          });
         }
       } catch { /* silent */ }
     }, this._autoDreamIdleMs);
@@ -199,6 +239,23 @@ export class Backend {
     toolRegistry.register(grepTool);
     toolRegistry.register(globTool);
     toolRegistry.register(webSearchTool);
+    // ── Web search API config from env vars or ~/.nexus/config.json ─
+    setWebSearchConfigGetter(() => {
+      const serperKey = process.env.SERPER_API_KEY ?? _loadConfig('serperApiKey');
+      if (serperKey) {
+        return { apiKey: serperKey, endpoint: 'https://google.serper.dev/search' };
+      }
+      const braveKey = process.env.BRAVE_API_KEY ?? _loadConfig('braveApiKey');
+      if (braveKey) {
+        return { apiKey: braveKey, endpoint: 'https://api.search.brave.com/res/v1/web/search' };
+      }
+      const googleKey = process.env.GOOGLE_API_KEY ?? _loadConfig('googleApiKey');
+      const googleCse = process.env.GOOGLE_CSE_ID ?? _loadConfig('googleCseId');
+      if (googleKey && googleCse) {
+        return { apiKey: googleKey, endpoint: `https://www.googleapis.com/customsearch/v1?key=${googleKey}&cx=${googleCse}` };
+      }
+      return null;
+    });
     // Task tools
     toolRegistry.register(taskCreateTool);
     toolRegistry.register(taskUpdateTool);
@@ -258,6 +315,17 @@ export class Backend {
     // Workflow tool (Phase 20 — wrap WorkflowEngine)
     toolRegistry.register(createWorkflowTool(() => this._workflowEngine!));
 
+    // ── Tool aliases ───────────────────────────────────
+    toolRegistry.addAlias('read-file', 'file-read');
+    toolRegistry.addAlias('read', 'file-read');
+    toolRegistry.addAlias('Read', 'file-read');
+    toolRegistry.addAlias('Edit', 'edit');
+    toolRegistry.addAlias('Write', 'write');
+    toolRegistry.addAlias('Grep', 'grep');
+    toolRegistry.addAlias('Glob', 'glob');
+    toolRegistry.addAlias('LS', 'ls');
+    toolRegistry.addAlias('Bash', 'bash');
+
     // Set registry for ToolSearch
     setToolSearchRegistry(toolRegistry);
     this._toolCount = toolRegistry.list().length;
@@ -292,6 +360,13 @@ export class Backend {
     this.knowledgeEngine = new KnowledgeEngine(documentImporter, chunker, embedder, vectorStore, retriever);
     this.memoryEngine = new MemoryEngine();
     this.skillEngine = new SkillEngine();
+
+    // ── KnowledgeBus: lazy-init unified knowledge bus (L1-L4) ─
+    try {
+      // @ts-expect-error — @nexus-ai/rag is optional, built separately
+      const rag = await import('@nexus-ai/rag');
+      rag.setKnowledgeBus(new rag.KnowledgeBus({ persistPath: resolve(DATA_DIR, 'knowledge-bus.json'), maxEntries: 50000 }));
+    } catch { /* @nexus-ai/rag package not yet built — skip */ }
 
     // ── Plugin system ────────────────────────────────────
     this.pluginManager = new PluginManager();
@@ -414,7 +489,7 @@ export class Backend {
       }
     }
 
-    // Load CLAUDE.md
+    // Load NEXUS.md (with CLAUDE.md fallback)
     this.loadClaudeMd();
 
     // Load profile (nicknames etc.)
@@ -447,7 +522,7 @@ export class Backend {
       const now = new Date().toISOString();
       const session: ChatSession = {
         id: crypto.randomUUID(),
-        title: message.slice(0, 50) + (message.length > 50 ? '...' : ''),
+        title: message.replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 50) + (message.length > 50 ? '...' : ''),
         providerId: this.activeProvider.connectionId,
         modelId: this.activeProvider.modelId,
         messageCount: 0,
@@ -490,6 +565,8 @@ export class Backend {
       modelId: this.activeProvider.modelId,
       credentialId: this.activeProvider.credentialId,
       planMode: opts?.planMode,
+      effort: this.activeProvider.effort,
+      thinkingBudget: this.activeProvider.thinkingBudget,
     };
 
     if (this.activeSkillId) {
@@ -497,7 +574,7 @@ export class Backend {
       if (rendered) request.skillPrompt = rendered.template;
     }
 
-    // L1: CLAUDE.md from merged priority sources
+    // L1: NEXUS.md from merged priority sources
     if (this.claudeMdContent) {
       request.systemPrompt = this.claudeMdContent;
     }
@@ -626,6 +703,13 @@ export class Backend {
   }
   private _toolCount = 0;
 
+  /** Propagate mode+stage to the engine for tool filtering and model binding. */
+  setSystemMode(mode: import('@nexus-ai/core').SystemMode, stageId?: string): void {
+    (this as any)._systemMode = mode;
+    (this as any)._currentStage = stageId;
+    this.engine.setSystemMode(mode, stageId);
+  }
+
   getSessions(): ChatSession[] {
     return this.sessionRepo.list();
   }
@@ -643,7 +727,7 @@ export class Backend {
     const now = new Date().toISOString();
     const s: ChatSession = {
       id: crypto.randomUUID(),
-      title: title || 'New Session',
+      title: (title || 'New Session').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 50),
       providerId: this.activeProvider?.connectionId ?? 'none',
       modelId: this.activeProvider?.modelId ?? 'unknown',
       messageCount: 0, createdAt: now, updatedAt: now,
@@ -676,7 +760,8 @@ export class Backend {
 
   renameSession(name: string): string {
     if (!this.activeSessionId) throw new Error('No active session.');
-    const s = this.sessionRepo.update(this.activeSessionId, { title: name });
+    const safe = name.replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 50);
+    const s = this.sessionRepo.update(this.activeSessionId, { title: safe });
     if (!s) throw new Error('Session not found.');
     return s.title;
   }
@@ -1140,7 +1225,7 @@ export class Backend {
     const fm: MemoryFrontmatter = {
       name,
       description,
-      metadata: { type: type as MemoryType, importance: 0.8, source: this.activeSessionId ?? undefined },
+      metadata: { node_type: 'memory' as const, type: type as MemoryType, importance: 0.8, source: this.activeSessionId ?? undefined },
     };
     const { record, conflict } = store.upsert(topicName, fm, body);
     if (conflict) return `Conflict: ${conflict.conflictType} — ${conflict.resolution}`;
@@ -1218,7 +1303,7 @@ export class Backend {
     return getKnowledgeDistiller().getStats();
   }
 
-  searchKnowledge(query: string, category?: string): Array<{ id: string; title: string; content: string; category: string; confidence: number }> {
+  searchDistilledKnowledge(query: string, category?: string): Array<{ id: string; title: string; content: string; category: string; confidence: number }> {
     return getKnowledgeDistiller().search(query, category as any).map(e => ({
       id: e.id, title: e.title, content: e.content.slice(0, 200),
       category: e.category, confidence: e.confidence,
@@ -1244,8 +1329,8 @@ export class Backend {
   syncGlobalImpressions(): string {
     const store = getOrganizedMemoryStore();
     const gm = getGlobalMemory();
-    const userPrefs = store.readMemory('user').map(r => r.body);
-    const projectMem = store.readMemory('project').map(r => r.body);
+    const userPrefs = store.listByType('user').map(r => r.body);
+    const projectMem = store.listByType('project').map(r => r.body);
     const added = gm.extractFromProject(process.cwd(), userPrefs, projectMem, []);
     return `Synced ${added} impressions to global memory.`;
   }
@@ -1536,6 +1621,7 @@ export class Backend {
             name: topicName,
             description: entry.content.slice(0, 80),
             metadata: {
+              node_type: 'memory' as const,
               type: fmType,
               category: entry.category as any,
               importance: entry.importance,
@@ -1557,7 +1643,13 @@ export class Backend {
       const distiller = getKnowledgeDistiller();
       const stored = distiller.distill(assistantContent, this.activeSessionId ?? undefined);
       if (stored > 0) {
-        getAuditLogger().logInfo('KNOWLEDGE_DISTILLED', 'knowledge-distiller', `${stored} new entries`, this.activeSessionId ?? undefined);
+        getAuditLogger().log({
+          ts: new Date().toISOString(),
+          event: 'session',
+          toolName: 'KNOWLEDGE_DISTILLED',
+          toolResult: `knowledge-distiller: ${stored} new entries`,
+          sessionId: this.activeSessionId ?? undefined,
+        });
       }
     } catch { /* best-effort */ }
   }
@@ -1621,27 +1713,27 @@ export class Backend {
   // ── Persistence ───────────────────────────────
 
   loadClaudeMd(): string | null {
-    // 4-level priority loading (CC model, from research):
-    //   L1: User-level    — ~/.nexus/CLAUDE.md        (global, all projects)
-    //   L2: Project-level — ./CLAUDE.md                (committed, shared)
-    //   L3: Local-level   — ./.nexus/CLAUDE.md          (gitignored, private)
-    //   L4: Auto-generated — ./.nexus/CLAUDE.auto.md    (from /init)
+    // 4-level priority loading:
+    //   L1: User-level    — ~/.nexus/NEXUS.md (or ~/.nexus/CLAUDE.md)
+    //   L2: Project-level — ./NEXUS.md (or ./CLAUDE.md)
+    //   L3: Local-level   — ./.nexus/NEXUS.md (or ./.nexus/CLAUDE.md)
+    //   L4: Auto-generated — ./.nexus/CLAUDE.auto.md (from /init)
     //
-    // All found files are merged in priority order (L1→L4).
-    // Higher-priority layers can override lower ones.
+    // NEXUS.md takes priority over CLAUDE.md at each level.
 
-    const sources: Array<{ path: string; label: string }> = [
-      { path: resolve(process.env.HOME ?? '/home', '.nexus', 'CLAUDE.md'), label: 'User-level (~/.nexus/CLAUDE.md)' },
-      { path: resolve(process.cwd(), 'CLAUDE.md'), label: 'Project (./CLAUDE.md)' },
-      { path: resolve(process.cwd(), '.nexus', 'CLAUDE.md'), label: 'Local (./.nexus/CLAUDE.md)' },
-      { path: resolve(process.cwd(), '.nexus', 'CLAUDE.auto.md'), label: 'Auto-generated' },
+    const sources: Array<{ path: string; fallback: string; label: string }> = [
+      { path: resolve(process.env.HOME ?? '/home', '.nexus', 'NEXUS.md'), fallback: resolve(process.env.HOME ?? '/home', '.nexus', 'CLAUDE.md'), label: 'User-level (~/.nexus/NEXUS.md)' },
+      { path: resolve(process.cwd(), 'NEXUS.md'), fallback: resolve(process.cwd(), 'CLAUDE.md'), label: 'Project (./NEXUS.md)' },
+      { path: resolve(process.cwd(), '.nexus', 'NEXUS.md'), fallback: resolve(process.cwd(), '.nexus', 'CLAUDE.md'), label: 'Local (./.nexus/NEXUS.md)' },
+      { path: resolve(process.cwd(), '.nexus', 'CLAUDE.auto.md'), fallback: '', label: 'Auto-generated' },
     ];
 
     const parts: string[] = [];
     for (const src of sources) {
       try {
-        if (existsSync(src.path)) {
-          const content = readFileSync(src.path, 'utf-8').trim();
+        const filePath = existsSync(src.path) ? src.path : (src.fallback && existsSync(src.fallback) ? src.fallback : null);
+        if (filePath) {
+          const content = readFileSync(filePath, 'utf-8').trim();
           if (content) {
             parts.push(`<!-- ${src.label} -->\n${content}`);
           }

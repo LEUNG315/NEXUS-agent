@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
-import { resolve, relative, join, isAbsolute } from 'node:path';
+import { resolve, relative, join } from 'node:path';
 import type { ToolManifest, ToolResult } from '@nexus-ai/shared';
+import { resolveWorkspacePath, getWorkspaceDir, isWithinWorkspace } from '../resolveWorkspacePath.js';
 
 const MAX_RESULTS = 500;
 const MAX_OUTPUT_BYTES = 1 * 1024 * 1024; // 1 MB
@@ -18,10 +19,6 @@ interface GrepMatch {
   line: number;
   column: number;
   content: string;
-}
-
-function getWorkspaceDir(): string {
-  return resolve(process.cwd());
 }
 
 function shouldSkipDir(name: string, skipDirs: Set<string>): boolean {
@@ -174,13 +171,21 @@ export const grepTool: ToolManifest = {
     const excludePattern = String(args.exclude ?? '');
 
     const workspaceDir = getWorkspaceDir();
-    const resolvedPath = isAbsolute(searchPath) ? searchPath : resolve(workspaceDir, searchPath);
+    const { resolved: resolvedPath, remapped, notice } = resolveWorkspacePath(searchPath);
+
+    if (!isWithinWorkspace(resolvedPath)) {
+      return {
+        toolCallId: '',
+        output: '',
+        error: `Access denied: '${searchPath}' resolves outside the workspace (${workspaceDir}). Use a relative path within the workspace.`,
+      };
+    }
 
     if (!existsSync(resolvedPath)) {
       return {
         toolCallId: '',
         output: '',
-        error: `Path not found: ${searchPath}`,
+        error: `Path not found: ${resolvedPath}`,
       };
     }
 
@@ -213,7 +218,7 @@ export const grepTool: ToolManifest = {
       return {
         toolCallId: '',
         output: '',
-        error: `Path is not a file or directory: ${searchPath}`,
+        error: `Path is not a file or directory: ${resolvedPath}`,
       };
     }
 

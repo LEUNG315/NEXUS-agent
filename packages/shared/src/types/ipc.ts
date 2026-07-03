@@ -41,6 +41,8 @@ export const IPC_CHANNELS = {
 
   // Dashboard
   DASHBOARD_STATS: 'dashboard:stats',
+  DASHBOARD_EVOLUTION: 'dashboard:evolution',
+  DASHBOARD_MEMORY: 'dashboard:memory',
 
   // Settings
   SETTINGS_UPDATE: 'settings:update',
@@ -96,4 +98,31 @@ export interface DashboardStatsResponse {
     messageCount: number;
   }>;
   dailyUsage: Array<{ date: string; tokens: number }>;
+}
+
+export interface EvolutionStatsResponse {
+  experienceCount: number;
+  lessonCount: number;
+  confirmedLessons: number;
+  activeRules: number;
+  generatedTools: number;
+  successRate: number;
+  topTags: Array<{ tag: string; count: number }>;
+  recentLessons: Array<{
+    condition: string;
+    recommendation: string;
+    confidence: number;
+    createdAt: string;
+  }>;
+}
+
+export interface MemoryTierStatsResponse {
+  tiers: Array<{
+    tier: 'L1' | 'L2' | 'L3' | 'L4';
+    label: string;
+    entryCount: number;
+    lastHitAt: string | null;
+    hitRate: number;
+    storageBytes: number;
+  }>;
 }

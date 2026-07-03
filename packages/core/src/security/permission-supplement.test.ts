@@ -21,9 +21,9 @@ describe('ToolPermissionManager — CC supplements', () => {
       expect(tpm.checkPermission('glob')).toBe('allow');
     });
 
-    it('still asks-user for bash (risky execution)', () => {
-      expect(tpm.checkPermission('bash')).toBe('ask-user');
-      expect(tpm.checkPermission('Bash')).toBe('ask-user');
+    it('allows bash in acceptEdits mode (auto-execution)', () => {
+      expect(tpm.checkPermission('bash')).toBe('allow');
+      expect(tpm.checkPermission('Bash')).toBe('allow');
     });
 
     it('still asks-user for agent spawn', () => {

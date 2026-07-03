@@ -1,8 +1,13 @@
 import { readFile, writeFile } from 'node:fs/promises';
-import { isAbsolute, resolve } from 'node:path';
+import { isAbsolute, resolve, relative } from 'node:path';
 import type { ToolManifest, ToolResult } from '@nexus-ai/shared';
 import { getCheckpointManager } from '../CheckpointManager.js';
 import { validatePath } from '../../security/PathCheck.js';
+import { resolveWorkspacePath, getWorkspaceDir, isWithinWorkspace } from '../resolveWorkspacePath.js';
+import { wasFileRead, getReadMtime } from '../../engine/ReadCache.js';
+import { statSync } from 'node:fs';
+
+
 
 function generateDiff(original: string, modified: string, filePath: string): string {
   const origLines = original.split('\n');
@@ -57,7 +62,7 @@ export const editTool: ToolManifest = {
   definition: {
     name: 'edit',
     description:
-      'Perform exact string replacements in a file. The old_string must be unique in the file — if it appears multiple times, the edit will fail. Use replace_all: true to replace all occurrences.',
+      'Perform exact string replacements in an EXISTING file. The file must already exist — use the write tool to create new files. The old_string must be unique in the file — if it appears multiple times, the edit will fail. Use replace_all: true to replace all occurrences.',
     parameters: {
       type: 'object',
       properties: {
@@ -104,10 +109,39 @@ export const editTool: ToolManifest = {
       };
     }
 
-    const resolvedPath = isAbsolute(filePath) ? filePath : resolve(process.cwd(), filePath);
+    const { resolved: resolvedPath, remapped } = resolveWorkspacePath(filePath);
+
+    if (!isWithinWorkspace(resolvedPath)) {
+      return {
+        toolCallId: '',
+        output: '',
+        error: `Access denied: '${filePath}' resolves outside the workspace (${getWorkspaceDir()}). Use a relative path — it will be resolved relative to the workspace directory.`,
+      };
+    }
 
     let originalContent: string;
     try {
+      // ── Read-before-write enforcement ──────────────────────────
+      // Edit modifies existing files — must have been read first.
+      if (!wasFileRead(resolvedPath)) {
+        return {
+          toolCallId: '',
+          output: '',
+          error: `Read-before-write: must read ${filePath} before editing. Use file-read to view the file first.`,
+        };
+      }
+      // Staleness check: refuse if file changed since last read
+      const cached = getReadMtime(resolvedPath);
+      if (cached !== undefined) {
+        const currentMtime = statSync(resolvedPath).mtimeMs;
+        if (currentMtime > cached) {
+          return {
+            toolCallId: '',
+            output: '',
+            error: `File was modified since last read: ${filePath}. Re-read the file before editing.`,
+          };
+        }
+      }
       originalContent = await readFile(resolvedPath, 'utf-8');
     } catch (err) {
       return {

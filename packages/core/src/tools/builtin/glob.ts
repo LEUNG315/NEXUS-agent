@@ -1,6 +1,7 @@
 import { readdirSync, statSync, existsSync } from 'node:fs';
-import { resolve, relative, join, isAbsolute } from 'node:path';
+import { resolve, relative, join } from 'node:path';
 import type { ToolManifest, ToolResult } from '@nexus-ai/shared';
+import { resolveWorkspacePath, getWorkspaceDir, isWithinWorkspace } from '../resolveWorkspacePath.js';
 
 const MAX_RESULTS = 1000;
 
@@ -10,10 +11,6 @@ const DEFAULT_SKIP_DIRS = new Set([
   'dist',
   '.vite',
 ]);
-
-function getWorkspaceDir(): string {
-  return resolve(process.cwd());
-}
 
 function shouldSkipDir(name: string): boolean {
   return DEFAULT_SKIP_DIRS.has(name) || name.startsWith('.git');
@@ -142,13 +139,21 @@ export const globTool: ToolManifest = {
 
     const searchPath = String(args.path ?? '.');
     const workspaceDir = getWorkspaceDir();
-    const resolvedPath = isAbsolute(searchPath) ? searchPath : resolve(workspaceDir, searchPath);
+    const { resolved: resolvedPath, remapped, notice } = resolveWorkspacePath(searchPath);
+
+    if (!isWithinWorkspace(resolvedPath)) {
+      return {
+        toolCallId: '',
+        output: '',
+        error: `Access denied: '${searchPath}' resolves outside the workspace (${workspaceDir}). Use a relative path within the workspace.`,
+      };
+    }
 
     if (!existsSync(resolvedPath)) {
       return {
         toolCallId: '',
         output: '',
-        error: `Path not found: ${searchPath}`,
+        error: `Path not found: ${resolvedPath}`,
       };
     }
 

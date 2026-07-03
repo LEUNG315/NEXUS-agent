@@ -5,19 +5,21 @@ export interface HighlightedLine {
   tokens: Array<{ text: string; color?: string; bold?: boolean }>;
 }
 
-// ── Scope → terminal hex color mapping ────────────────────────────────────────
+// ── Scope → accent-agnostic syntax coloring (subtle, readable on any bg) ──
+// Primary hues: cool teal for strings, warm amber for numbers, muted blue for functions.
+// Does NOT hardcode accent — remains neutral across mode themes.
 const SCOPE_TO_COLOR: Record<string, string> = {
-  keyword: '#c084fc',
-  string: '#34d399',
-  comment: '#6b7280',
-  number: '#fbbf24',
-  function: '#60a5fa',
-  title: '#22d3ee',
-  built_in: '#c084fc',
-  literal: '#f87171',
-  type: '#22d3ee',
-  params: '#e5e7eb',
-  meta: '#6b7280',
+  keyword: '#c0a0d0',
+  string: '#5dbea8',
+  comment: '#606870',
+  number: '#d4b870',
+  function: '#7da8c8',
+  title: '#c0a0d0',
+  built_in: '#b898c8',
+  literal: '#d08580',
+  type: '#a0c0d0',
+  params: '#d0d4d8',
+  meta: '#606870',
 };
 
 const BOLD_SCOPES = new Set(['keyword', 'title', 'built_in', 'type']);
@@ -33,10 +35,10 @@ function hexToAnsi(hex: string): string {
 const ANSI_RESET = '\x1b[0m';
 const ANSI_BOLD = '\x1b[1m';
 const ANSI_DIM = '\x1b[2m';
-const ANSI_GREEN = '\x1b[38;2;52;211;153m';
-const ANSI_RED = '\x1b[38;2;248;113;113m';
-const ANSI_CYAN = '\x1b[38;2;34;211;238m';
-const ANSI_DIM_GRAY = '\x1b[38;2;107;114;128m';
+const ANSI_GREEN = '\x1b[38;2;93;190;168m';
+const ANSI_RED = '\x1b[38;2;212;105;107m';
+const ANSI_CYAN = '\x1b[38;2;26;175;184m';
+const ANSI_DIM_GRAY = '\x1b[38;2;96;104;112m';
 
 // ── HTML entity decoding ──────────────────────────────────────────────────────
 const ENTITY_MAP: Record<string, string> = {

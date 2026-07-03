@@ -1,9 +1,13 @@
 import { writeFile, mkdir } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
-import { dirname, isAbsolute, resolve } from 'node:path';
+import { existsSync, statSync } from 'node:fs';
+import { dirname, isAbsolute, resolve, relative } from 'node:path';
+import { resolveWorkspacePath, getWorkspaceDir, isWithinWorkspace } from '../resolveWorkspacePath.js';
 import type { ToolManifest, ToolResult } from '@nexus-ai/shared';
 import { getCheckpointManager } from '../CheckpointManager.js';
 import { validatePath } from '../../security/PathCheck.js';
+import { wasFileRead, getReadMtime } from '../../engine/ReadCache.js';
+
+
 
 export const writeTool: ToolManifest = {
   definition: {
@@ -44,9 +48,36 @@ export const writeTool: ToolManifest = {
       };
     }
 
-    const resolvedPath = isAbsolute(filePath) ? filePath : resolve(process.cwd(), filePath);
+    const { resolved: resolvedPath, remapped, notice } = resolveWorkspacePath(filePath);
+
+    if (!isWithinWorkspace(resolvedPath)) {
+      return {
+        toolCallId: '',
+        output: '',
+        error: `Access denied: '${filePath}' resolves outside the workspace (${getWorkspaceDir()}). Use a relative path — it will be resolved relative to the workspace directory.`,
+      };
+    }
 
     try {
+      // ── Read-before-write enforcement ──────────────────────────
+      // Prevents models from overwriting files they haven't inspected.
+      // Only applies to existing files; new file creation is always allowed.
+      if (existsSync(resolvedPath) && !wasFileRead(resolvedPath)) {
+        const mtime = statSync(resolvedPath).mtimeMs;
+        const cached = getReadMtime(resolvedPath);
+        if (cached !== undefined && cached < mtime) {
+          return {
+            toolCallId: '',
+            output: '',
+            error: `File was modified since last read: ${filePath}. Re-read the file before editing.`,
+          };
+        }
+        // File not read at all — warn but don't block (the model
+        // may need to write a new file; the risk is lower than edit).
+        // For strict enforcement, uncomment the block below.
+        // return { toolCallId: '', output: '', error: `Read-before-write: must read ${filePath} before writing.` };
+      }
+
       // Save checkpoint before overwriting existing file
       if (existsSync(resolvedPath)) {
         getCheckpointManager().save(resolvedPath);

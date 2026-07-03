@@ -3,6 +3,7 @@
 import { readdirSync, statSync, existsSync } from 'node:fs';
 import { resolve, relative } from 'node:path';
 import type { ToolManifest, ToolResult } from '@nexus-ai/shared';
+import { resolveWorkspacePath, getWorkspaceDir, isWithinWorkspace } from '../resolveWorkspacePath.js';
 
 export const lsTool: ToolManifest = {
   definition: {
@@ -24,7 +25,17 @@ export const lsTool: ToolManifest = {
   },
   permission: 'allow',
   handler: async (args: Record<string, unknown>): Promise<ToolResult> => {
-    const dirPath = resolve(String(args.path ?? process.cwd()));
+    const workspaceDir = getWorkspaceDir();
+    const rawPath = String(args.path ?? '.');
+    const { resolved: dirPath, remapped, notice } = resolveWorkspacePath(rawPath);
+
+    if (!isWithinWorkspace(dirPath)) {
+      return {
+        toolCallId: '',
+        output: '',
+        error: `Access denied: '${rawPath}' resolves outside the workspace (${workspaceDir}). Use a relative path within the workspace.`,
+      };
+    }
     const recursive = args.recursive === true;
     const maxDepth = (args.maxDepth as number) ?? 3;
     const maxEntries = (args.maxEntries as number) ?? 200;

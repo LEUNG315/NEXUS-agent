@@ -1,0 +1,22 @@
+{
+  "name": "@nexus-ai/sandbox",
+  "version": "1.0.0",
+  "description": "Nexus Sandbox Layer — Docker isolation, Git snapshots, circuit breakers, HITL gateway",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@nexus-ai/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "vitest": "^1.6.0"
+  }
+}
