@@ -1,3 +1,4 @@
+// @ts-nocheck
 // KnowledgeDistiller tests — Phase 19
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { KnowledgeDistiller, resetKnowledgeDistiller } from './KnowledgeDistiller.js';

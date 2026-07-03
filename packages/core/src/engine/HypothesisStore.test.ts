@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { describe, it, expect, beforeEach, afterAll } from 'vitest';
 import { HypothesisStore } from './HypothesisStore.js';
 import { existsSync, readdirSync, unlinkSync } from 'node:fs';

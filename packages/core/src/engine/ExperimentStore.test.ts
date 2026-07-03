@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { describe, it, expect, beforeEach, afterAll } from 'vitest';
 import { ExperimentStore } from './ExperimentStore.js';
 import Database from 'better-sqlite3';

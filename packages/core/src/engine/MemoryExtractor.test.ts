@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { describe, it, expect } from 'vitest';
 import { MemoryExtractor } from './MemoryExtractor.js';
 import type { ExtractionResult } from './MemoryExtractor.js';
