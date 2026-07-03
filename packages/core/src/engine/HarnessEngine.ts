@@ -574,7 +574,7 @@ export class HarnessEngine {
               }
 
               for (const tr of toolResults) {
-                yield { type: 'tool-result', result: tr };
+                yield { type: 'tool-result', result: tr as any };
               }
 
               // ── Tool result dedup ──────────────────────────
@@ -656,9 +656,12 @@ export class HarnessEngine {
               }
 
               // ── Anti-hallucination guard: all-failed or partial-failure reminders ──
+              // Only count real errors (exclude confirmation-required and permission-denied)
+              const realErrors = toolResults.filter(r => r.error && !(r as any).needsConfirmation && (r as any).errorCode !== 'CONFIRMATION_REQUIRED' && (r as any).errorCode !== 'PERMISSION_DENIED');
+              const realErrorCount = realErrors.length;
               let nextPreviousAllFailed = false;
-              if (errorCount > 0) {
-                const allFailed = errorCount === toolResults.length;
+              if (realErrorCount > 0) {
+                const allFailed = realErrorCount === toolResults.length;
                 if (allFailed) {
                   if (previousAllFailed) {
                     yield {
@@ -682,7 +685,7 @@ export class HarnessEngine {
                   preAssistantMessages.push({
                     id: crypto.randomUUID(), sessionId: enrichedRequest.sessionId,
                     role: 'user' as any,
-                    content: `<tool-reminder>${errorCount}/${toolResults.length} tool call(s) returned errors. Do NOT claim success if tools failed. Report what went wrong honestly. Never fabricate file contents — only show code you actually read or wrote successfully.</tool-reminder>`,
+                    content: `<tool-reminder>${realErrorCount}/${toolResults.length} tool call(s) returned errors. Do NOT claim success if tools failed. Report what went wrong honestly. Never fabricate file contents — only show code you actually read or wrote successfully.</tool-reminder>`,
                     createdAt: new Date().toISOString(),
                   } as any as UnifiedMessage);
                 }
@@ -746,7 +749,7 @@ export class HarnessEngine {
 
               // Check if >50% of tools returned errors → try fallback model next round
               let toolFallbackId: string | null = null;
-              if (toolResults.length > 0 && errorCount > toolResults.length / 2) {
+              if (toolResults.length > 0 && realErrorCount > toolResults.length / 2) {
                 toolFallbackId = this.fallbackMgr?.getNextFallback(connectionConfig.id, currentModelId, connections) ?? null;
               }
 
@@ -845,7 +848,7 @@ export class HarnessEngine {
 
   // ── Partition: reads parallel, writes serial ────────────────
 
-  private async executeToolPartition(toolCalls: ToolCall[], specResults?: Map<string, Promise<{ toolCallId: string; output: string; error?: string; needsConfirmation?: boolean }>>): Promise<Array<{ toolCallId: string; output: string; error?: string }>> {
+  private async executeToolPartition(toolCalls: ToolCall[], specResults?: Map<string, Promise<{ toolCallId: string; output: string; error?: string; needsConfirmation?: boolean; errorCode?: string }>>): Promise<Array<{ toolCallId: string; output: string; error?: string; needsConfirmation?: boolean; errorCode?: string }>> {
     const audit = getAuditLogger();
     // ── Sibling abort: cancel remaining parallel reads when a write/critical tool fails ──
     const siblingAbort = new AbortController();

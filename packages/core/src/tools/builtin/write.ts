@@ -18,6 +18,7 @@ export const writeTool: ToolManifest = {
       type: 'object',
       properties: {
         path: { type: 'string', description: 'Absolute or relative path to the file' },
+        file_path: { type: 'string', description: 'Alias for path' },
         content: { type: 'string', description: 'The content to write to the file' },
       },
       required: ['path', 'content'],
@@ -27,7 +28,7 @@ export const writeTool: ToolManifest = {
   },
   permission: 'ask-user',
   handler: async (args: Record<string, unknown>): Promise<ToolResult> => {
-    const filePath = String(args.path ?? '');
+    const filePath = String(args.path ?? args.file_path ?? '');
     const content = String(args.content ?? '');
 
     if (!filePath) {

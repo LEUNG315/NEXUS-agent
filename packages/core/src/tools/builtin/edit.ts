@@ -67,6 +67,7 @@ export const editTool: ToolManifest = {
       type: 'object',
       properties: {
         path: { type: 'string', description: 'Path to the file to edit' },
+        file_path: { type: 'string', description: 'Alias for path' },
         old_string: { type: 'string', description: 'The text to find and replace' },
         new_string: { type: 'string', description: 'The replacement text' },
         replace_all: { type: 'boolean', description: 'Replace all occurrences (default: false)' },
@@ -78,7 +79,7 @@ export const editTool: ToolManifest = {
   },
   permission: 'ask-user',
   handler: async (args: Record<string, unknown>): Promise<ToolResult> => {
-    const filePath = String(args.path ?? '');
+    const filePath = String(args.path ?? args.file_path ?? '');
     const oldString = String(args.old_string ?? '');
     const newString = String(args.new_string ?? '');
     const replaceAll = Boolean(args.replace_all);

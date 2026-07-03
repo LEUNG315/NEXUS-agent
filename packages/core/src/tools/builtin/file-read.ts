@@ -15,6 +15,10 @@ export const fileReadTool: ToolManifest = {
           type: 'string',
           description: 'Relative or absolute path to the file within the workspace directory.',
         },
+        file_path: {
+          type: 'string',
+          description: 'Alias for path — use either path or file_path.',
+        },
       },
       required: ['path'],
     },
@@ -23,7 +27,7 @@ export const fileReadTool: ToolManifest = {
   },
   permission: 'allow',
   handler: async (args: Record<string, unknown>): Promise<ToolResult> => {
-    const filePath = String(args.path ?? '');
+    const filePath = String(args.path ?? args.file_path ?? '');
 
     if (!filePath) {
       return { toolCallId: '', output: '', error: 'Missing required argument: path' };
