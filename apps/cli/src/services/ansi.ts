@@ -151,8 +151,12 @@ export function writeCostLine(totalTokens: number, cost: number, breakdown?: { i
 }
 
 /** Live cost line — overwrites in place during streaming via \r.
- *  Uses process.stderr.write so Ink's log-update doesn't interfere. */
+ *  Throttled: only when consoleMode is active, and at most every 200ms. */
 export function writeLiveCostLine(inputTokens: number, outputChars: number, cost: number, elapsedMs: number): void {
+  if (!_consoleMode) return;
+  const now = Date.now();
+  if ((writeLiveCostLine as any)._last && now - (writeLiveCostLine as any)._last < 200) return;
+  (writeLiveCostLine as any)._last = now;
   const fmtK = (n: number) => n >= 1000 ? `${(n / 1000).toFixed(1)}K` : String(n);
   const outEst = outputChars > 200 ? Math.round(outputChars / 3.5) : outputChars; // rough char→token estimate
   const sec = Math.round(elapsedMs / 100) / 10;

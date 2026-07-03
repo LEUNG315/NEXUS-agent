@@ -467,11 +467,6 @@ export class Backend {
 
     // ── Register model pricing with UsageTracker ────────────────
     for (const conn of this.connections) {
-      // If models have no pricing, try OpenRouter lookup
-      const needsPricing = conn.models.every(m => m.pricing.inputPer1k === 0 && m.pricing.outputPer1k === 0);
-      if (needsPricing && conn.models.length > 0) {
-        this.fetchPricingFromOpenRouter(conn.models).catch(() => {});
-      }
       for (const model of conn.models) {
         this.usageTracker.registerModel(conn.id, model);
       }
@@ -936,9 +931,9 @@ export class Backend {
       if (models.length > 0) {
         config.models = models;
         fetchedModels = models.length;
-        // If API didn't return pricing, try OpenRouter as lookup
+        // If API didn't return pricing, fire background OpenRouter lookup
         if (models.every(m => m.pricing.inputPer1k === 0 && m.pricing.outputPer1k === 0)) {
-          await this.fetchPricingFromOpenRouter(models);
+          this.fetchPricingFromOpenRouter(models).catch(() => {});
         }
       }
     } catch {
