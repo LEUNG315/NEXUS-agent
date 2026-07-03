@@ -1813,7 +1813,7 @@ const App: React.FC = () => {
         case 'reset': { b.lockVault(); saveApprovals(); writeSeparator(); update({ isStreaming:false,toolCards:[],agentCards:[],errorMsg:'',activeProvider:null,vaultLocked:true,statusMsg:'Reset complete.',page:'chat', msgCount:0, contextTokens:0 }); break; }
         case 'memory': {
           const [msub, ...ma] = args;
-          if (!msub) { update({ subPicker: { parent: 'memory', options: ['list','add','search','remove','decay','review','purge','index','dream','auto-dream','export','import','stats','consolidate','profile'], idx: 0 } }); break; }
+          if (!msub) { update({ subPicker: { parent: 'memory', options: ['list','add','search','remove','decay','review','purge','index','dream','auto-dream','export','import','stats','consolidate','profile','dashboard'], idx: 0 } }); break; }
           if (msub === 'list' || msub === 'ls') {
             const mems = b.listOrganizedMemories(ma[0]);
             writeList('Organized Memories', mems.map(m => ({ id: m.name, line: m.description.slice(0, 80), sub: `${m.category} · ${m.hash} · ${m.fileName}` })));
@@ -1866,6 +1866,64 @@ const App: React.FC = () => {
             update({ statusMsg: b.importMemories(ma.join(' ')) });
           } else if (msub === 'stats') {
             update({ statusMsg: b.getMemoryStats() });
+          } else if (msub === 'dashboard' || msub === 'dash') {
+            const { readdirSync, statSync, readFileSync, existsSync } = await import('node:fs');
+            const { resolve, join } = await import('node:path');
+            const nexusDir = resolve(process.cwd(), '.nexus');
+            const homeNexus = resolve(process.env.HOME ?? '/home', '.nexus');
+            const tierInfo: Array<{ tier: string; label: string; entries: number; size: string; path: string }> = [];
+
+            // L1: Working Memory — session-memory dir
+            const l1Dir = join(nexusDir, 'session-memory');
+            const l1Files = existsSync(l1Dir) ? readdirSync(l1Dir).filter(f => f.endsWith('.json')) : [];
+            let l1Size = 0;
+            for (const f of l1Files) { try { l1Size += statSync(join(l1Dir, f)).size; } catch {} }
+            tierInfo.push({ tier: 'L1', label: 'Working', entries: l1Files.length, size: l1Size < 1024 ? `${l1Size}B` : l1Size < 1048576 ? `${(l1Size/1024).toFixed(1)}KB` : `${(l1Size/1048576).toFixed(1)}MB`, path: '.nexus/session-memory' });
+
+            // L2: Project Memory — .nexus/knowledge + .nexus/data
+            const l2Dir = join(nexusDir, 'knowledge');
+            const l2Files = existsSync(l2Dir) ? readdirSync(l2Dir).filter(f => f.endsWith('.json')) : [];
+            let l2Size = 0;
+            for (const f of l2Files) { try { l2Size += statSync(join(l2Dir, f)).size; } catch {} }
+            tierInfo.push({ tier: 'L2', label: 'Project', entries: l2Files.length, size: l2Size < 1024 ? `${l2Size}B` : l2Size < 1048576 ? `${(l2Size/1024).toFixed(1)}KB` : `${(l2Size/1048576).toFixed(1)}MB`, path: '.nexus/knowledge' });
+
+            // L3: Experience Memory — .nexus/experience
+            const l3Dir = join(nexusDir, 'experience');
+            const l3Files = existsSync(l3Dir) ? readdirSync(l3Dir).filter(f => f.endsWith('.json')) : [];
+            let l3Size = 0;
+            for (const f of l3Files) { try { l3Size += statSync(join(l3Dir, f)).size; } catch {} }
+            tierInfo.push({ tier: 'L3', label: 'Experience', entries: l3Files.length, size: l3Size < 1024 ? `${l3Size}B` : l3Size < 1048576 ? `${(l3Size/1024).toFixed(1)}KB` : `${(l3Size/1048576).toFixed(1)}MB`, path: '.nexus/experience' });
+
+            // L4: Scientific — ~/.nexus/knowledge
+            const l4Dir = join(homeNexus, 'knowledge');
+            const l4Files = existsSync(l4Dir) ? readdirSync(l4Dir).filter(f => f.endsWith('.json')) : [];
+            let l4Size = 0;
+            for (const f of l4Files) { try { l4Size += statSync(join(l4Dir, f)).size; } catch {} }
+            tierInfo.push({ tier: 'L4', label: 'Scientific', entries: l4Files.length, size: l4Size < 1024 ? `${l4Size}B` : l4Size < 1048576 ? `${(l4Size/1024).toFixed(1)}KB` : `${(l4Size/1048576).toFixed(1)}MB`, path: '~/.nexus/knowledge' });
+
+            // Organized memory store
+            const store = getOrganizedMemoryStore();
+            const topics = store.listTopics();
+
+            const lines = [
+              '╔══════════════════════════════════════════════════╗',
+              '║           MEMORY DASHBOARD — 4-Tier              ║',
+              '╠════╤═════════════╤═════════╤══════════╤══════════╣',
+              '║Tier│ Type        │ Entries │ Size     │ Path     ║',
+              '╠════╪═════════════╪═════════╪══════════╪══════════╣',
+            ];
+            for (const t of tierInfo) {
+              lines.push(`║ ${t.tier} │ ${t.label.padEnd(11)} │ ${String(t.entries).padStart(7)} │ ${t.size.padStart(8)} │ ${t.path.padEnd(24).slice(0,24)} ║`);
+            }
+            lines.push(
+              '╠════╧═════════════╧═════════╧══════════╧══════════╣',
+              `║ Organized Memory: ${String(topics.length).padStart(4)} topics in ${store.memoryPath.padEnd(24)} ║`,
+              `║ Total entries: ${String(tierInfo.reduce((s, t) => s + t.entries, 0)).padStart(4)} across all tiers                        ║`,
+              '╚══════════════════════════════════════════════════╝',
+            );
+            const dashboard = lines.join('\n');
+            handleSend(`Display the following memory dashboard to the user (do not use any tools, just display the text as-is):\n\n${dashboard}`);
+            update({ statusMsg: 'Memory dashboard displayed' });
           } else if (msub === 'profile' || msub === 'p') {
             b.getMemoryProfile().then(p => {
               writeList('User Profile', p ? [{ id: 'p', line: p.slice(0, 120), sub: 'profile' }] : []);
