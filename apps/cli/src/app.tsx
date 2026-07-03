@@ -1046,9 +1046,8 @@ const App: React.FC = () => {
               const dp = planToSetRef.current;
               planToSetRef.current = null;
               const apiTokens = event.usage?.inputTokens ?? event.usage?.totalTokens ?? 0;
-              const outputTokens = event.usage?.outputTokens ?? 0;
               setConsoleMode(false);
-              update({ isStreaming:false, sessions:b.getSessions(), msgCount:dc, contextTokens: apiTokens, statusMsg: event.usage ? `${outputTokens.toLocaleString()} tokens · $${event.cost.toFixed(4)}` : 'Done', ...(dp ? { activePlan:dp, planMode:true, permMode:'plan' } : {}) });
+              update({ isStreaming:false, sessions:b.getSessions(), msgCount:dc, contextTokens: apiTokens, statusMsg: 'Done', ...(dp ? { activePlan:dp, planMode:true, permMode:'plan' } : {}) });
               streamingRef.current = false;
               return;
           }
@@ -3268,7 +3267,7 @@ ${constraints?.description ?? ''}`);
     if (!config) return '';
     const stageObj = config.stages.find((s: any) => s.id === stage);
     const plan = stageObj?.constraints.blockWrites ?? true;
-    return `${config.icon} ${stageObj?.label ?? stage}${plan ? ' (只读)' : ''}`;
+    return `${config.icon} ${stageObj?.label ?? stage}`;
   }, [state.statusMsg, activeConn, state.isStreaming]);
   const modeColorMap: Record<string, any> = { dim: T.dim, white: T.white, cyan: T.cyan, yellow: T.yellow, green: T.green, magenta: T.magenta };
   const modeColor = useMemo(() => {

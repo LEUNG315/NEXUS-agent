@@ -143,7 +143,7 @@ export const MODE_CONFIGS: Record<SystemMode, ModeConfig> = {
       'You are in QA mode. You may read files and search the codebase, but you must NOT write or edit any files or run shell commands.',
     ],
     maxAgentConcurrency: 1,
-    icon: '◯',
+    icon: '○',
     color: 'dim',
     accentHex: '#7c8696',
     stages: [
