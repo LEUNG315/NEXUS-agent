@@ -3083,6 +3083,7 @@ ${constraints?.description ?? ''}`);
           update({ providerSetupStep:'type', providerSetupLabel:label, statusMsg:`Detected: ${state.providerSetupType}. Use ↑↓ to change type, Enter to confirm.`, errorMsg:'' });
         } else if (state.providerSetupStep==='type') {
           const b = backendRef.current; if (!b) return; setInput(''); setCursorPos(0);
+          update({ providerSetupStep:null, statusMsg:'Adding provider...' });
           b.quickAdd(state.providerSetupType, state.providerSetupKey, state.providerSetupLabel, state.providerSetupUrl).then((r: string) => { update({ providerSetupStep:null, providerSetupUrl:'', providerSetupKey:'', providerSetupLabel:'', providerSetupType:'openai', providerSetupTypeIdx:0, connections:b.connections, credentials:b.credentials, activeProvider:b.activeProvider, statusMsg:r }); }).catch((err: Error) => { update({ providerSetupStep:null, providerSetupUrl:'', providerSetupKey:'', providerSetupLabel:'', providerSetupType:'openai', providerSetupTypeIdx:0, errorMsg:err.message }); });
         }
         return;

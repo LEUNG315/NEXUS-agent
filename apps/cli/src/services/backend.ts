@@ -846,6 +846,10 @@ export class Backend {
   }
 
   async quickAdd(type: string, apiKey: string, label?: string, customUrl?: string): Promise<string> {
+    // ── Dedup: skip if same URL+label already configured ──
+    const existing = this.connections.find(c => c.baseUrl === customUrl && (!label || (c as any).label === label));
+    if (existing) return `Already exists: ${existing.name} (${existing.models.length} models)`;
+
     // Auto-unlock vault with empty password if locked
     if (this.vault.isLocked()) {
       try { await this.vault.unlock(''); } catch {}
