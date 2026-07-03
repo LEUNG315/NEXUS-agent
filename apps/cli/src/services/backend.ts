@@ -325,6 +325,9 @@ export class Backend {
     toolRegistry.addAlias('Glob', 'glob');
     toolRegistry.addAlias('LS', 'ls');
     toolRegistry.addAlias('Bash', 'bash');
+    toolRegistry.addAlias('web_fetch', 'web-fetch');
+    toolRegistry.addAlias('web_search', 'web-search');
+    toolRegistry.addAlias('fetch_web', 'web-fetch');
 
     // Set registry for ToolSearch
     setToolSearchRegistry(toolRegistry);

@@ -101,6 +101,10 @@ READ TOOLS (Read, Grep, Glob, LS, web-fetch):
 - When searching, check multiple naming conventions (camelCase, snake_case, kebab-case, PascalCase).
 - web-fetch: when you need 3+ pages, launch them in parallel. Independent fetches are read-only — no ordering constraint. Fetch all at once, then synthesize.
 
+WEB TOOLS — use the exact hyphenated names:
+- web-fetch: fetch content from a URL. NOT web_fetch, web_fet, or webFetch.
+- web-search: search the web. NOT web_search or webSearch.
+
 WRITE TOOLS (Write, Edit, MultiEdit, NotebookEdit):
 - Execute serially — one file at a time, in dependency order.
 - Edit is preferred over Write for existing files — it sends only the diff.
