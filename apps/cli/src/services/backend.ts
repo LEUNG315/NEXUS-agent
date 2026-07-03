@@ -453,6 +453,7 @@ export class Backend {
         const config = createDefaultProviderConnection(known.type);
         config.enabled = false;
         this.connections.push(config);
+        this.connections = [...this.connections];
         this.providerRepo.create(config);
       }
       this.saveConnections();
@@ -786,6 +787,7 @@ export class Backend {
     const config = createDefaultProviderConnection(type as ProviderConnection['type']);
     config.enabled = true;
     this.connections.push(config);
+    this.connections = [...this.connections];
     this.providerRepo.create(config);
     this.saveConnections();
     if (!this.activeProvider) {
@@ -872,6 +874,7 @@ export class Backend {
     }
 
     this.connections.push(config);
+    this.connections = [...this.connections];
     this.providerRepo.create(config);
     this.saveConnections();
 
@@ -938,6 +941,7 @@ export class Backend {
     if (idx === -1) throw new Error('Connection not found');
     this.providerRepo.delete(id);
     this.connections.splice(idx, 1);
+    this.connections = [...this.connections];
     // Remove related credentials
     const related = this.credentials.filter(cr => cr.connectionId === id);
     for (const cred of related) {
