@@ -289,6 +289,8 @@ export class HarnessEngine {
     // Record message snapshot for rollback abort
     this.messageSnapshotIndex = request.messages.length;
     const roundStartMs = Date.now();
+    // Round-local injections collected before assistant message
+    const postDoneMessages: UnifiedMessage[] = [];
 
     // 1. Assemble context (Insert-then-Compress: record user input, consume idle-compacted messages)
     let enrichedRequest: ChatRequest;
@@ -538,16 +540,12 @@ export class HarnessEngine {
             // ── Output token exhaustion detection ────────────
             // When the model hits its output limit, warn in next round.
             if ((event as any).finishReason === 'length' || (event as any).finishReason === 'max_tokens') {
-              const exhaustWarning: UnifiedMessage = {
+              postDoneMessages.push({
                 id: crypto.randomUUID(), sessionId: enrichedRequest.sessionId,
                 role: 'user' as any,
                 content: '[WARNING: Previous response was truncated — output token limit reached. Continue from where you left off, prioritizing the most important remaining work.]',
                 createdAt: new Date().toISOString(),
-              };
-              enrichedRequest = {
-                ...enrichedRequest,
-                messages: [...enrichedRequest.messages, exhaustWarning],
-              };
+              });
             }
 
             // Slot reservation: escalate output budget on length hit
@@ -712,7 +710,7 @@ export class HarnessEngine {
 
               const continuationRequest: ChatRequest = {
                 ...enrichedRequest,
-                messages: [...enrichedRequest.messages, ...preAssistantMessages, assistantMsg, ...toolMessages],
+                messages: [...enrichedRequest.messages, ...postDoneMessages, ...preAssistantMessages, assistantMsg, ...toolMessages],
               };
 
               // ── Adaptive maxRounds: if stalled, reduce remaining rounds ──
