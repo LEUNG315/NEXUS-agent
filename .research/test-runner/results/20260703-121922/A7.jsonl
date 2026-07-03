@@ -1,0 +1,43 @@
+{"type":"start","timestamp":"2026-07-03T04:27:11.511Z","data":{"message":"用 web-fetch 获取 https://example.com 的页面标题","sessionId":null}}
+{"type":"tool-call","timestamp":"2026-07-03T04:27:12.821Z","data":{"name":"web-fetch","args":{"url":"https://example.com"}}}
+{"type":"tool-result","timestamp":"2026-07-03T04:27:13.505Z","data":{"output":"This domain is for use in documentation examples without needing permission. Avoid use in operations.Learn more","truncated":false}}
+{"type":"text","timestamp":"2026-07-03T04:27:14.754Z","data":{"content":"The"}}
+{"type":"text","timestamp":"2026-07-03T04:27:14.779Z","data":{"content":" page"}}
+{"type":"text","timestamp":"2026-07-03T04:27:14.779Z","data":{"content":" title"}}
+{"type":"text","timestamp":"2026-07-03T04:27:14.779Z","data":{"content":" of"}}
+{"type":"text","timestamp":"2026-07-03T04:27:14.810Z","data":{"content":" `"}}
+{"type":"text","timestamp":"2026-07-03T04:27:14.810Z","data":{"content":"https"}}
+{"type":"text","timestamp":"2026-07-03T04:27:14.810Z","data":{"content":"://"}}
+{"type":"text","timestamp":"2026-07-03T04:27:14.810Z","data":{"content":"example"}}
+{"type":"text","timestamp":"2026-07-03T04:27:14.810Z","data":{"content":".com"}}
+{"type":"text","timestamp":"2026-07-03T04:27:14.810Z","data":{"content":"`"}}
+{"type":"text","timestamp":"2026-07-03T04:27:14.840Z","data":{"content":" is"}}
+{"type":"text","timestamp":"2026-07-03T04:27:14.840Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T04:27:14.840Z","data":{"content":"Example"}}
+{"type":"text","timestamp":"2026-07-03T04:27:14.878Z","data":{"content":" Domain"}}
+{"type":"text","timestamp":"2026-07-03T04:27:14.878Z","data":{"content":"**."}}
+{"type":"text","timestamp":"2026-07-03T04:27:14.878Z","data":{"content":" The"}}
+{"type":"text","timestamp":"2026-07-03T04:27:14.891Z","data":{"content":" page"}}
+{"type":"text","timestamp":"2026-07-03T04:27:14.891Z","data":{"content":" body"}}
+{"type":"text","timestamp":"2026-07-03T04:27:14.929Z","data":{"content":" text"}}
+{"type":"text","timestamp":"2026-07-03T04:27:14.964Z","data":{"content":" reads"}}
+{"type":"text","timestamp":"2026-07-03T04:27:14.964Z","data":{"content":":"}}
+{"type":"text","timestamp":"2026-07-03T04:27:14.997Z","data":{"content":" \""}}
+{"type":"text","timestamp":"2026-07-03T04:27:14.997Z","data":{"content":"This"}}
+{"type":"text","timestamp":"2026-07-03T04:27:14.997Z","data":{"content":" domain"}}
+{"type":"text","timestamp":"2026-07-03T04:27:14.997Z","data":{"content":" is"}}
+{"type":"text","timestamp":"2026-07-03T04:27:14.997Z","data":{"content":" for"}}
+{"type":"text","timestamp":"2026-07-03T04:27:15.018Z","data":{"content":" use"}}
+{"type":"text","timestamp":"2026-07-03T04:27:15.018Z","data":{"content":" in"}}
+{"type":"text","timestamp":"2026-07-03T04:27:15.018Z","data":{"content":" documentation"}}
+{"type":"text","timestamp":"2026-07-03T04:27:15.018Z","data":{"content":" examples"}}
+{"type":"text","timestamp":"2026-07-03T04:27:15.018Z","data":{"content":" without"}}
+{"type":"text","timestamp":"2026-07-03T04:27:15.018Z","data":{"content":" needing"}}
+{"type":"text","timestamp":"2026-07-03T04:27:15.041Z","data":{"content":" permission"}}
+{"type":"text","timestamp":"2026-07-03T04:27:15.041Z","data":{"content":"."}}
+{"type":"text","timestamp":"2026-07-03T04:27:15.041Z","data":{"content":" Avoid"}}
+{"type":"text","timestamp":"2026-07-03T04:27:15.041Z","data":{"content":" use"}}
+{"type":"text","timestamp":"2026-07-03T04:27:15.041Z","data":{"content":" in"}}
+{"type":"text","timestamp":"2026-07-03T04:27:15.041Z","data":{"content":" operations"}}
+{"type":"text","timestamp":"2026-07-03T04:27:15.072Z","data":{"content":".\""}}
+{"type":"done","timestamp":"2026-07-03T04:27:15.080Z","data":{"result":".\"","toolCalls":1,"toolErrors":0,"turns":1,"tokens":62373,"cacheReadTokens":0,"cost":0,"durationMs":3568,"sessionId":"4a0534f6-737b-421f-93bd-2aeeff28aa73"}}

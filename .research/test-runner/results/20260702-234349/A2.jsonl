@@ -1,0 +1,76 @@
+{"type":"start","timestamp":"2026-07-02T15:43:56.374Z","data":{"message":"列出 src/ 目录下所有 .ts 和 .tsx 文件","sessionId":null}}
+{"type":"tool-call","timestamp":"2026-07-02T15:43:58.324Z","data":{"name":"glob","args":{"pattern":"src/**/*.ts"}}}
+{"type":"tool-call","timestamp":"2026-07-02T15:43:58.326Z","data":{"name":"glob","args":{"pattern":"src/**/*.tsx"}}}
+{"type":"tool-result","timestamp":"2026-07-02T15:43:58.329Z","data":{"output":"{\"pattern\":\"src/**/*.ts\",\"results\":[\"src/app.ts\",\"src/db.ts\",\"src/utils/string.ts\"],\"total\":3,\"truncated\":false}","truncated":false}}
+{"type":"tool-result","timestamp":"2026-07-02T15:43:58.329Z","data":{"output":"{\"pattern\":\"src/**/*.tsx\",\"results\":[\"src/components/ItemList.tsx\"],\"total\":1,\"truncated\":false}","truncated":false}}
+{"type":"text","timestamp":"2026-07-02T15:43:59.833Z","data":{"content":"`"}}
+{"type":"text","timestamp":"2026-07-02T15:43:59.868Z","data":{"content":"src"}}
+{"type":"text","timestamp":"2026-07-02T15:43:59.868Z","data":{"content":"/"}}
+{"type":"text","timestamp":"2026-07-02T15:43:59.868Z","data":{"content":"`"}}
+{"type":"text","timestamp":"2026-07-02T15:43:59.868Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-02T15:43:59.868Z","data":{"content":"目录"}}
+{"type":"text","timestamp":"2026-07-02T15:43:59.868Z","data":{"content":"下"}}
+{"type":"text","timestamp":"2026-07-02T15:43:59.897Z","data":{"content":"共有"}}
+{"type":"text","timestamp":"2026-07-02T15:43:59.898Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-02T15:43:59.930Z","data":{"content":"4"}}
+{"type":"text","timestamp":"2026-07-02T15:43:59.931Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-02T15:43:59.966Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-02T15:43:59.966Z","data":{"content":"个"}}
+{"type":"text","timestamp":"2026-07-02T15:43:59.966Z","data":{"content":" Type"}}
+{"type":"text","timestamp":"2026-07-02T15:43:59.997Z","data":{"content":"Script"}}
+{"type":"text","timestamp":"2026-07-02T15:43:59.997Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.030Z","data":{"content":"文件"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.030Z","data":{"content":"：\n\n"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.030Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.030Z","data":{"content":"`."}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.064Z","data":{"content":"ts"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.064Z","data":{"content":"`"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.064Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.064Z","data":{"content":"文件"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.064Z","data":{"content":" ("}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.099Z","data":{"content":"3"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.099Z","data":{"content":")"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.131Z","data":{"content":"**\n"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.131Z","data":{"content":"-"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.131Z","data":{"content":" `"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.131Z","data":{"content":"src"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.132Z","data":{"content":"/app"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.132Z","data":{"content":".ts"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.185Z","data":{"content":"`\n"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.185Z","data":{"content":"-"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.185Z","data":{"content":" `"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.186Z","data":{"content":"src"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.186Z","data":{"content":"/d"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.186Z","data":{"content":"b"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.207Z","data":{"content":".ts"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.207Z","data":{"content":"`\n"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.207Z","data":{"content":"-"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.207Z","data":{"content":" `"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.207Z","data":{"content":"src"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.207Z","data":{"content":"/utils"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.235Z","data":{"content":"/"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.235Z","data":{"content":"string"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.235Z","data":{"content":".ts"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.235Z","data":{"content":"`\n\n"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.235Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.235Z","data":{"content":"`."}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.268Z","data":{"content":"ts"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.268Z","data":{"content":"x"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.268Z","data":{"content":"`"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.268Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.268Z","data":{"content":"文件"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.268Z","data":{"content":" ("}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.302Z","data":{"content":"1"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.302Z","data":{"content":")"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.302Z","data":{"content":"**\n"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.302Z","data":{"content":"-"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.302Z","data":{"content":" `"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.302Z","data":{"content":"src"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.335Z","data":{"content":"/components"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.336Z","data":{"content":"/"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.336Z","data":{"content":"Item"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.336Z","data":{"content":"List"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.336Z","data":{"content":".ts"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.336Z","data":{"content":"x"}}
+{"type":"text","timestamp":"2026-07-02T15:44:00.368Z","data":{"content":"`"}}
+{"type":"done","timestamp":"2026-07-02T15:44:00.371Z","data":{"result":"`","toolCalls":2,"toolErrors":0,"turns":2,"tokens":61898,"cacheReadTokens":0,"cost":0,"durationMs":3996,"sessionId":"f7f308f0-0cb4-453c-9efb-17806fc459cd"}}

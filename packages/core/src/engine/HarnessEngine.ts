@@ -424,6 +424,7 @@ export class HarnessEngine {
     let finalUsage = undefined;
     let retryAttempt = 0;
     let currentModelId = modelId;
+    let lastError: string = '';
 
     while (retryAttempt <= this.retryConfig.maxRetries) {
       if (this.abortSignal?.aborted) {
@@ -445,6 +446,7 @@ export class HarnessEngine {
             // Check if recoverable → retry
             const err = event.error;
             const errMsg = err instanceof Error ? err.message : String(err ?? '');
+            lastError = errMsg;
             // ── Context overflow detection ──
             const isContextOverflow = /prompt too long|context length|maximum context|context_length_exceeded|context window|reduce the length|token limit/i.test(errMsg);
             if (isContextOverflow && retryAttempt === 0) {
@@ -808,7 +810,10 @@ export class HarnessEngine {
           yield { type: 'done' as const, usage: finalUsage ?? { inputTokens: 0, outputTokens: 0, totalTokens: 0, cacheReadTokens: 0 }, cost: 0 };
           return;
         }
-        if (retryAttempt <= this.retryConfig.maxRetries) {
+        // Only retry from here if we didn't already retry inside the for-await error handler.
+        // Error handler increments retryAttempt before break; check if the stream ended
+        // naturally (no tools, no done, no error) = premature termination.
+        if (assistantContent === '' && toolCalls.length === 0 && retryAttempt < this.retryConfig.maxRetries) {
           retryAttempt++;
           const delay = Math.min(this.retryConfig.baseDelayMs * Math.pow(2, retryAttempt) + jitter(), this.retryConfig.maxDelayMs);
           await sleep(delay);
@@ -819,6 +824,7 @@ export class HarnessEngine {
         // All retries exhausted without reaching done
       } catch (err) {
         const errMsg = err instanceof Error ? err.message : (typeof err === 'object' && err !== null && 'message' in err ? String((err as any).message) : String(err));
+        lastError = errMsg;
         if (retryAttempt < this.retryConfig.maxRetries && isRecoverable(err)) {
           retryAttempt++;
           const delay = Math.min(this.retryConfig.baseDelayMs * Math.pow(2, retryAttempt) + jitter(), this.retryConfig.maxDelayMs);
@@ -840,7 +846,8 @@ export class HarnessEngine {
         yield { type: 'done' as const, usage: finalUsage ?? { inputTokens: 0, outputTokens: 0, totalTokens: 0, cacheReadTokens: 0 }, cost: 0 };
         return;
       }
-      yield { type: 'error', error: new HarnessError(HarnessErrorCode.PROVIDER_API_ERROR, `All ${this.retryConfig.maxRetries} retries exhausted`, { statusCode: 500, recoverable: false }) };
+      const errDetail = lastError ? ` Last error: ${lastError.slice(0, 200)}` : '';
+      yield { type: 'error', error: new HarnessError(HarnessErrorCode.PROVIDER_API_ERROR, `All ${this.retryConfig.maxRetries} retries exhausted.${errDetail}`, { statusCode: 500, recoverable: false }) };
     }
   }
 

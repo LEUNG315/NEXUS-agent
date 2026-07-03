@@ -1,0 +1,2 @@
+{"type":"start","timestamp":"2026-07-03T09:29:11.857Z","data":{"message":"解释 JWT（JSON Web Token）的工作原理和结构（header/payload/signature）。包含安全最佳实践（何时用/何时不用、刷新策略、存储位置）。给出代码示例。","sessionId":null}}
+{"type":"error","timestamp":"2026-07-03T09:29:42.551Z","data":{"error":"All 3 retries exhausted","code":"PROVIDER_API_ERROR","recoverable":false}}

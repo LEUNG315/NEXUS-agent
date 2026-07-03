@@ -1,0 +1,17 @@
+{"type":"start","timestamp":"2026-07-03T08:08:01.297Z","data":{"message":"比较 PostgreSQL 和 MySQL 在 2026 年的现状。至少包含：基本档案表、性能对比表、功能特性对比表、适用场景推荐表。","sessionId":null}}
+{"type":"tool-call","timestamp":"2026-07-03T08:08:03.465Z","data":{"name":"TodoWrite","args":{"todos":[{"subject":"Research PostgreSQL vs MySQL 2026 status","status":"in-progress"},{"subject":"Build comparison report with tables","status":"pending"}]}}}
+{"type":"tool-result","timestamp":"2026-07-03T08:08:03.469Z","data":{"output":"{\"todos\":[{\"id\":\"fcefae64-51ce-4249-8547-beb27d020141\",\"subject\":\"Research PostgreSQL vs MySQL 2026 status\",\"description\":\"\",\"status\":\"in-progress\",\"createdAt\":\"2026-07-03T08:08:03.468Z\",\"updatedAt\":\"2026-07-03T08:08:03.468Z\"},{\"id\":\"8b90a759-3eb0-43d0-ac58-84775806d264\",\"subject\":\"Build comparison report with tables\",\"description\":\"\",\"status\":\"pending\",\"createdAt\":\"2026-07-03T08:08:03.468Z\",\"updatedAt\":\"2026-07-03T08:08:03.468Z\"}],\"count\":2,\"byStatus\":{\"pending\":1,\"in_progress\":0,\"completed\":0}","truncated":true}}
+{"type":"tool-call","timestamp":"2026-07-03T08:08:06.237Z","data":{"name":"web_fetch","args":{"url":"https://en.wikipedia.org/wiki/PostgreSQL"}}}
+{"type":"tool-call","timestamp":"2026-07-03T08:08:06.237Z","data":{"name":"web_fetch","args":{"url":"https://en.wikipedia.org/wiki/MySQL"}}}
+{"type":"tool-call","timestamp":"2026-07-03T08:08:06.237Z","data":{"name":"web_fetch","args":{"url":"https://db-engines.com/en/system/MySQL%3BPostgreSQL"}}}
+{"type":"tool-result","timestamp":"2026-07-03T08:08:06.239Z","data":{"error":"Tool not found: web_fetch","errorCode":"NOT_FOUND"}}
+{"type":"tool-result","timestamp":"2026-07-03T08:08:06.239Z","data":{"error":"Tool not found: web_fetch","errorCode":"NOT_FOUND"}}
+{"type":"tool-result","timestamp":"2026-07-03T08:08:06.239Z","data":{"error":"Tool not found: web_fetch","errorCode":"NOT_FOUND"}}
+{"type":"tool-call","timestamp":"2026-07-03T08:08:08.832Z","data":{"name":"web_fetch","args":{"url":"https://db-engines.com/en/ranking/relational+dbms"}}}
+{"type":"tool-call","timestamp":"2026-07-03T08:08:08.833Z","data":{"name":"web_fetch","args":{"url":"https://www.postgresql.org/about/"}}}
+{"type":"tool-call","timestamp":"2026-07-03T08:08:08.833Z","data":{"name":"web_fetch","args":{"url":"https://www.mysql.com/about/"}}}
+{"type":"status","timestamp":"2026-07-03T08:08:08.834Z","data":{"msg":"Tool execution degraded: 3/3 tools failed this round.","errorCount":3,"totalCount":3}}
+{"type":"tool-result","timestamp":"2026-07-03T08:08:08.834Z","data":{"error":"Tool not found: web_fetch","errorCode":"NOT_FOUND"}}
+{"type":"tool-result","timestamp":"2026-07-03T08:08:08.834Z","data":{"error":"Tool not found: web_fetch","errorCode":"NOT_FOUND"}}
+{"type":"tool-result","timestamp":"2026-07-03T08:08:08.834Z","data":{"error":"Tool not found: web_fetch","errorCode":"NOT_FOUND"}}
+{"type":"error","timestamp":"2026-07-03T08:08:08.834Z","data":{"error":"All 3 tool call(s) failed again after retry. Last error: Tool not found: web_fetch","code":"ENGINE_MAX_RETRIES_EXCEEDED","recoverable":false}}

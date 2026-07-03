@@ -1,0 +1,436 @@
+{"type":"start","timestamp":"2026-07-02T16:48:57.422Z","data":{"message":"分析 src/utils/string.ts 中每个导出函数的时间/空间复杂度。步骤：(1) file-read 读源码 (2) 分析每个函数的复杂度 (3) 写测试文件 src/utils/string.test.ts (4) bash 运行测试验证功能正确 (5) 在测试文件中用注释标注复杂度","sessionId":null}}
+{"type":"tool-call","timestamp":"2026-07-02T16:49:32.487Z","data":{"name":"file-read","args":{"path":"src/utils/string.ts"}}}
+{"type":"tool-call","timestamp":"2026-07-02T16:49:32.489Z","data":{"name":"glob","args":{"pattern":"src/utils/string*.ts"}}}
+{"type":"tool-result","timestamp":"2026-07-02T16:49:32.492Z","data":{"output":"export function capitalize(str: string): string {\n  return str.charAt(0).toUpperCase() + str.slice(1);\n}\n\nexport function truncate(str: string, maxLen: number): string {\n  if (str.length <= maxLen) return str;\n  return str.slice(0, maxLen) + '...';\n}\n","truncated":false}}
+{"type":"tool-result","timestamp":"2026-07-02T16:49:32.492Z","data":{"output":"{\"pattern\":\"src/utils/string*.ts\",\"results\":[\"src/utils/string.ts\"],\"total\":1,\"truncated\":false}","truncated":false}}
+{"type":"tool-call","timestamp":"2026-07-02T16:49:36.675Z","data":{"name":"glob","args":{"pattern":"src/utils/string*.test.ts"}}}
+{"type":"tool-call","timestamp":"2026-07-02T16:49:36.676Z","data":{"name":"glob","args":{"pattern":"src/**/*.test.ts"}}}
+{"type":"tool-call","timestamp":"2026-07-02T16:49:36.676Z","data":{"name":"glob","args":{"pattern":"**/vitest*"}}}
+{"type":"tool-result","timestamp":"2026-07-02T16:49:36.677Z","data":{"output":"{\"pattern\":\"src/utils/string*.test.ts\",\"results\":[],\"total\":0,\"truncated\":false}","truncated":false}}
+{"type":"tool-result","timestamp":"2026-07-02T16:49:36.678Z","data":{"output":"{\"pattern\":\"src/**/*.test.ts\",\"results\":[],\"total\":0,\"truncated\":false}","truncated":false}}
+{"type":"tool-result","timestamp":"2026-07-02T16:49:36.678Z","data":{"output":"{\"pattern\":\"**/vitest*\",\"results\":[],\"total\":0,\"truncated\":false}","truncated":false}}
+{"type":"tool-call","timestamp":"2026-07-02T16:49:38.587Z","data":{"name":"file-read","args":{"path":"package.json"}}}
+{"type":"tool-result","timestamp":"2026-07-02T16:49:38.673Z","data":{"output":"{\n  \"name\": \"testbed\",\n  \"version\": \"1.0.0\",\n  \"dependencies\": {\n    \"express\": \"^4.18.0\",\n    \"react\": \"^18.0.0\"\n  },\n  \"devDependencies\": {\n    \"@types/express\": \"^4.17.0\",\n    \"@types/react\": \"^18.0.0\",\n    \"typescript\": \"^5.0.0\"\n  }\n}\n","truncated":false}}
+{"type":"tool-call","timestamp":"2026-07-02T16:49:40.724Z","data":{"name":"bash","args":{"command":"ls src/utils/ && cat tsconfig*.json 2>/dev/null || echo \"no tsconfig\""}}}
+{"type":"tool-result","timestamp":"2026-07-02T16:49:40.734Z","data":{"output":"{\"stdout\":\"guards.ts\\nstring.ts\\n{\\n  \\\"compilerOptions\\\": {\\n    \\\"target\\\": \\\"ES2020\\\",\\n    \\\"module\\\": \\\"ESNext\\\",\\n    \\\"moduleResolution\\\": \\\"bundler\\\",\\n    \\\"jsx\\\": \\\"react-jsx\\\",\\n    \\\"strict\\\": true,\\n    \\\"esModuleInterop\\\": true,\\n    \\\"skipLibCheck\\\": true,\\n    \\\"forceConsistentCasingInFileNames\\\": true,\\n    \\\"outDir\\\": \\\"./dist\\\",\\n    \\\"rootDir\\\": \\\"./src\\\"\\n  },\\n  \\\"include\\\": [\\\"src/**/*\\\"]\\n}\",\"stderr\":\"\",\"exitCode\":0}","truncated":false}}
+{"type":"tool-call","timestamp":"2026-07-02T16:49:42.712Z","data":{"name":"bash","args":{"command":"npm install --save-dev vitest 2>&1 | tail -5","description":"Install vitest test framework","timeout":60000}}}
+{"type":"tool-result","timestamp":"2026-07-02T16:49:51.368Z","data":{"output":"{\"stdout\":\"32 packages are looking for funding\\n  run `npm fund` for details\\n\\nfound 0 vulnerabilities\",\"stderr\":\"\",\"exitCode\":0}","truncated":false}}
+{"type":"text","timestamp":"2026-07-02T16:49:54.976Z","data":{"content":"Now"}}
+{"type":"text","timestamp":"2026-07-02T16:49:54.976Z","data":{"content":" I"}}
+{"type":"text","timestamp":"2026-07-02T16:49:54.977Z","data":{"content":"'ll"}}
+{"type":"text","timestamp":"2026-07-02T16:49:54.977Z","data":{"content":" write"}}
+{"type":"text","timestamp":"2026-07-02T16:49:54.977Z","data":{"content":" the"}}
+{"type":"text","timestamp":"2026-07-02T16:49:54.977Z","data":{"content":" test"}}
+{"type":"text","timestamp":"2026-07-02T16:49:54.977Z","data":{"content":" file"}}
+{"type":"text","timestamp":"2026-07-02T16:49:54.977Z","data":{"content":" with"}}
+{"type":"text","timestamp":"2026-07-02T16:49:54.977Z","data":{"content":" full"}}
+{"type":"text","timestamp":"2026-07-02T16:49:54.977Z","data":{"content":" complexity"}}
+{"type":"text","timestamp":"2026-07-02T16:49:54.977Z","data":{"content":" annotations"}}
+{"type":"text","timestamp":"2026-07-02T16:49:54.977Z","data":{"content":"."}}
+{"type":"tool-call","timestamp":"2026-07-02T16:50:02.504Z","data":{"name":"write","args":{"path":"src/utils/string.test.ts","content":"import { describe, it, expect } from 'vitest';\nimport { capitalize, truncate } from './string';\n\n// ============================================================\n// Complexity Analysis — src/utils/string.ts\n// ============================================================\n//\n// 1. capitalize(str)\n//    - Time:  O(n) — str.charAt(0) is O(1), str.slice(1) creates a new\n//            substring of length n-1 (O(n)), concatenation is O(n).\n//    - Space: O(n) — a new string of length n is allocated for the result.\n//\n// 2. truncate(str, maxLen)\n//    - Time:  O(min(n, maxLen)) — str.slice(0, maxLen) copies at most\n//            maxLen characters; the length check and concatenation are O(1).\n//    - Space: O(min(n, maxLen)) — the return string holds at most\n//            maxLen + 3 characters.\n//\n// Both functions are input-sensitive (linear in string length).\n// ============================================================\n\ndescribe('capitalize', () => {\n  it('capitalizes the first character of a lowercase string', () => {\n    expect(capitalize('hello')).toBe('Hello');\n  });\n\n  it('leaves an already-capitalized string unchanged', () => {\n    expect(capitalize('Hello')).toBe('Hello');\n  });\n\n  it('handles a single character', () => {\n    expect(capitalize('a')).toBe('A');\n  });\n\n  it('preserves the rest of the string after the first character', () => {\n    expect(capitalize('hELLO')).toBe('HELLO');\n  });\n\n  it('handles an empty string', () => {\n    expect(capitalize('')).toBe('');\n  });\n\n  it('handles strings with leading spaces', () => {\n    expect(capitalize(' hello')).toBe(' hello');\n  });\n\n  it('handles strings with numbers and symbols', () => {\n    expect(capitalize('1test')).toBe('1test');\n    expect(capitalize('!hello')).toBe('!hello');\n  });\n\n  it('handles unicode characters', () => {\n    expect(capitalize('über')).toBe('Über');\n    expect(capitalize('ñoño')).toBe('Ñoño');\n  });\n});\n\ndescribe('truncate', () => {\n  it('returns the string unchanged when shorter than maxLen', () => {\n    expect(truncate('hello', 10)).toBe('hello');\n  });\n\n  it('returns the string unchanged when equal to maxLen', () => {\n    expect(truncate('hello', 5)).toBe('hello');\n  });\n\n  it('truncates and appends \"...\" when longer than maxLen', () => {\n    expect(truncate('hello world', 5)).toBe('hello...');\n  });\n\n  it('handles empty string', () => {\n    expect(truncate('', 5)).toBe('');\n  });\n\n  it('handles maxLen of 0', () => {\n    expect(truncate('hello', 0)).toBe('...');\n  });\n\n  it('handles very short maxLen', () => {\n    expect(truncate('hello', 1)).toBe('h...');\n  });\n\n  it('handles maxLen of 3 (just the ellipsis)', () => {\n    expect(truncate('hello', 3)).toBe('hel...');\n  });\n\n  it('handles unicode strings', () => {\n    expect(truncate('café', 3)).toBe('caf...');\n  });\n\n  it('truncates long strings correctly', () => {\n    const long = 'a'.repeat(1000);\n    expect(truncate(long, 10)).toBe('a'.repeat(10) + '...');\n  });\n});\n"}}}
+{"type":"tool-result","timestamp":"2026-07-02T16:50:02.508Z","data":{"output":"{\"path\":\"/tmp/nexus-testbed/src/utils/string.test.ts\",\"size\":2969,\"message\":\"File written successfully (2969 bytes)\"}","truncated":false}}
+{"type":"tool-call","timestamp":"2026-07-02T16:50:09.148Z","data":{"name":"bash","args":{"command":"npx vitest run src/utils/string.test.ts 2>&1","description":"Run the string utility tests","timeout":30000}}}
+{"type":"tool-result","timestamp":"2026-07-02T16:50:09.808Z","data":{"output":"{\"stdout\":\"RUN  v4.1.9 /tmp/nexus-testbed\\n\\n\\n Test Files  1 passed (1)\\n      Tests  17 passed (17)\\n   Start at  00:50:09\\n   Duration  128ms (transform 19ms, setup 0ms, import 30ms, tests 4ms, environment 0ms)\",\"stderr\":\"\",\"exitCode\":0}","truncated":false}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.268Z","data":{"content":"All"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.268Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.268Z","data":{"content":"17"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.362Z","data":{"content":" tests"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.362Z","data":{"content":" pass"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.362Z","data":{"content":"."}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.362Z","data":{"content":" Here"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.362Z","data":{"content":"'s"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.362Z","data":{"content":" the"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.362Z","data":{"content":" full"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.362Z","data":{"content":" complexity"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.362Z","data":{"content":" breakdown"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.484Z","data":{"content":":\n\n"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.484Z","data":{"content":"---\n\n"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.484Z","data":{"content":"##"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.484Z","data":{"content":" Complexity"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.484Z","data":{"content":" Analysis"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.484Z","data":{"content":" —"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.484Z","data":{"content":" `"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.485Z","data":{"content":"src"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.485Z","data":{"content":"/utils"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.485Z","data":{"content":"/"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.607Z","data":{"content":"string"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.607Z","data":{"content":".ts"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.607Z","data":{"content":"`\n\n"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.607Z","data":{"content":"###"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.607Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.607Z","data":{"content":"1"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.608Z","data":{"content":"."}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.608Z","data":{"content":" `"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.608Z","data":{"content":"capital"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.608Z","data":{"content":"ize"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.608Z","data":{"content":"(str"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.608Z","data":{"content":")"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.608Z","data":{"content":"`\n\n"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.608Z","data":{"content":"```"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.608Z","data":{"content":"ts"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.608Z","data":{"content":"\n"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.609Z","data":{"content":"export"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.716Z","data":{"content":" function"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.716Z","data":{"content":" capitalize"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.716Z","data":{"content":"(str"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.716Z","data":{"content":":"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.716Z","data":{"content":" string"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.716Z","data":{"content":"):"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.721Z","data":{"content":" string"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.721Z","data":{"content":" {\n"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.721Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.721Z","data":{"content":" return"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.721Z","data":{"content":" str"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.722Z","data":{"content":".charAt"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.722Z","data":{"content":"("}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.722Z","data":{"content":"0"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.722Z","data":{"content":")."}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.722Z","data":{"content":"to"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.722Z","data":{"content":"UpperCase"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.722Z","data":{"content":"()"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.771Z","data":{"content":" +"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.771Z","data":{"content":" str"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.771Z","data":{"content":".slice"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.771Z","data":{"content":"("}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.771Z","data":{"content":"1"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.772Z","data":{"content":");\n"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.772Z","data":{"content":"}\n"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.772Z","data":{"content":"```\n\n"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.772Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.772Z","data":{"content":" Metric"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.772Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.772Z","data":{"content":" Class"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.772Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.772Z","data":{"content":" Reasoning"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.824Z","data":{"content":" |\n"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.824Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.824Z","data":{"content":"--------"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.824Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.824Z","data":{"content":"-------"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.824Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.875Z","data":{"content":"-----------"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.875Z","data":{"content":"|\n"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.875Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.875Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.876Z","data":{"content":"Time"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.876Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.967Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.967Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.967Z","data":{"content":"O"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.967Z","data":{"content":"(n"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.967Z","data":{"content":")**"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.967Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.967Z","data":{"content":" `"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.967Z","data":{"content":"char"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.967Z","data":{"content":"At"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.968Z","data":{"content":"("}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.968Z","data":{"content":"0"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.968Z","data":{"content":")`"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.968Z","data":{"content":" is"}}
+{"type":"text","timestamp":"2026-07-02T16:50:13.968Z","data":{"content":" O"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.116Z","data":{"content":"("}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.116Z","data":{"content":"1"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.116Z","data":{"content":"),"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.116Z","data":{"content":" `"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.116Z","data":{"content":"str"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.117Z","data":{"content":".slice"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.117Z","data":{"content":"("}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.117Z","data":{"content":"1"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.117Z","data":{"content":")`"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.117Z","data":{"content":" copies"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.117Z","data":{"content":" the"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.117Z","data":{"content":" remaining"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.117Z","data":{"content":" n"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.117Z","data":{"content":"−"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.117Z","data":{"content":"1"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.117Z","data":{"content":" characters"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.117Z","data":{"content":" ("}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.122Z","data":{"content":"O"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.122Z","data":{"content":"(n"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.123Z","data":{"content":")),"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.123Z","data":{"content":" and"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.123Z","data":{"content":" string"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.181Z","data":{"content":" concaten"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.181Z","data":{"content":"ation"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.181Z","data":{"content":" alloc"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.181Z","data":{"content":"ates"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.181Z","data":{"content":" a"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.181Z","data":{"content":" new"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.214Z","data":{"content":" string"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.214Z","data":{"content":" of"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.214Z","data":{"content":" length"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.273Z","data":{"content":" n"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.273Z","data":{"content":" ("}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.273Z","data":{"content":"O"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.273Z","data":{"content":"(n"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.273Z","data":{"content":"))."}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.328Z","data":{"content":" |\n"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.328Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.328Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.328Z","data":{"content":"Space"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.328Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.328Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.402Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.402Z","data":{"content":"O"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.402Z","data":{"content":"(n"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.402Z","data":{"content":")**"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.402Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.402Z","data":{"content":" A"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.479Z","data":{"content":" new"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.479Z","data":{"content":" string"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.480Z","data":{"content":" of"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.480Z","data":{"content":" length"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.480Z","data":{"content":" n"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.480Z","data":{"content":" is"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.480Z","data":{"content":" allocated"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.481Z","data":{"content":" for"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.481Z","data":{"content":" the"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.481Z","data":{"content":" result"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.481Z","data":{"content":";"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.587Z","data":{"content":" no"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.588Z","data":{"content":" in"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.588Z","data":{"content":"-place"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.588Z","data":{"content":" mutation"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.588Z","data":{"content":"."}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.588Z","data":{"content":" |\n\n"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.588Z","data":{"content":"###"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.588Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.588Z","data":{"content":"2"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.588Z","data":{"content":"."}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.618Z","data":{"content":" `"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.618Z","data":{"content":"tr"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.618Z","data":{"content":"unc"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.618Z","data":{"content":"ate"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.619Z","data":{"content":"(str"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.619Z","data":{"content":","}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.624Z","data":{"content":" max"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.624Z","data":{"content":"Len"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.624Z","data":{"content":")"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.624Z","data":{"content":"`\n\n"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.625Z","data":{"content":"```"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.718Z","data":{"content":"ts"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.718Z","data":{"content":"\n"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.718Z","data":{"content":"export"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.718Z","data":{"content":" function"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.718Z","data":{"content":" trunc"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.718Z","data":{"content":"ate"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.718Z","data":{"content":"(str"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.719Z","data":{"content":":"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.719Z","data":{"content":" string"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.719Z","data":{"content":","}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.719Z","data":{"content":" max"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.719Z","data":{"content":"Len"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.774Z","data":{"content":":"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.774Z","data":{"content":" number"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.774Z","data":{"content":"):"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.774Z","data":{"content":" string"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.774Z","data":{"content":" {\n"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.774Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.860Z","data":{"content":" if"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.860Z","data":{"content":" ("}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.860Z","data":{"content":"str"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.860Z","data":{"content":".length"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.860Z","data":{"content":" <="}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.860Z","data":{"content":" max"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.860Z","data":{"content":"Len"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.860Z","data":{"content":")"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.860Z","data":{"content":" return"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.860Z","data":{"content":" str"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.860Z","data":{"content":";\n"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.860Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.864Z","data":{"content":" return"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.864Z","data":{"content":" str"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.865Z","data":{"content":".slice"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.865Z","data":{"content":"("}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.865Z","data":{"content":"0"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.865Z","data":{"content":","}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.913Z","data":{"content":" max"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.913Z","data":{"content":"Len"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.913Z","data":{"content":")"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.913Z","data":{"content":" +"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.913Z","data":{"content":" '"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.913Z","data":{"content":"..."}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.913Z","data":{"content":"';\n"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.913Z","data":{"content":"}\n"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.913Z","data":{"content":"```\n\n"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.913Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.913Z","data":{"content":" Metric"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.913Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.935Z","data":{"content":" Class"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.936Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.936Z","data":{"content":" Reasoning"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.936Z","data":{"content":" |\n"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.936Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.936Z","data":{"content":"--------"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.968Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.968Z","data":{"content":"-------"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.968Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.968Z","data":{"content":"-----------"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.968Z","data":{"content":"|\n"}}
+{"type":"text","timestamp":"2026-07-02T16:50:14.968Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.000Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.001Z","data":{"content":"Time"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.001Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.001Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.001Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.001Z","data":{"content":"O"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.001Z","data":{"content":"(min"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.001Z","data":{"content":"(n"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.001Z","data":{"content":","}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.084Z","data":{"content":" max"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.084Z","data":{"content":"Len"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.084Z","data":{"content":"))**"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.084Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.084Z","data":{"content":" Best"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.085Z","data":{"content":" case"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.085Z","data":{"content":" ("}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.085Z","data":{"content":"n"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.116Z","data":{"content":" ≤"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.116Z","data":{"content":" max"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.116Z","data":{"content":"Len"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.116Z","data":{"content":"):"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.247Z","data":{"content":" O"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.247Z","data":{"content":"("}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.247Z","data":{"content":"1"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.247Z","data":{"content":")"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.247Z","data":{"content":" —"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.247Z","data":{"content":" just"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.247Z","data":{"content":" `."}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.247Z","data":{"content":"length"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.247Z","data":{"content":"`"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.247Z","data":{"content":" check"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.248Z","data":{"content":" +"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.248Z","data":{"content":" return"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.360Z","data":{"content":"."}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.360Z","data":{"content":" Worst"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.360Z","data":{"content":" case"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.361Z","data":{"content":":"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.517Z","data":{"content":" `"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.517Z","data":{"content":"slice"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.521Z","data":{"content":"("}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.521Z","data":{"content":"0"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.521Z","data":{"content":","}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.521Z","data":{"content":" max"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.521Z","data":{"content":"Len"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.521Z","data":{"content":")`"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.521Z","data":{"content":" copies"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.521Z","data":{"content":" max"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.521Z","data":{"content":"Len"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.522Z","data":{"content":" characters"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.522Z","data":{"content":" ("}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.522Z","data":{"content":"O"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.522Z","data":{"content":"(max"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.539Z","data":{"content":"Len"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.539Z","data":{"content":")),"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.540Z","data":{"content":" concaten"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.540Z","data":{"content":"ation"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.540Z","data":{"content":" with"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.565Z","data":{"content":" `"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.598Z","data":{"content":"'"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.598Z","data":{"content":"..."}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.598Z","data":{"content":"'"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.598Z","data":{"content":"`"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.598Z","data":{"content":" adds"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.662Z","data":{"content":" O"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.666Z","data":{"content":"("}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.666Z","data":{"content":"1"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.766Z","data":{"content":")."}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.766Z","data":{"content":" |\n"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.766Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.766Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.766Z","data":{"content":"Space"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.766Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.766Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.766Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.766Z","data":{"content":"O"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.766Z","data":{"content":"(min"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.766Z","data":{"content":"(n"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.766Z","data":{"content":","}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.766Z","data":{"content":" max"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.766Z","data":{"content":"Len"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.825Z","data":{"content":"))**"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.826Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.826Z","data":{"content":" Best"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.826Z","data":{"content":" case"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.826Z","data":{"content":":"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.826Z","data":{"content":" O"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.826Z","data":{"content":"("}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.857Z","data":{"content":"1"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.857Z","data":{"content":")"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.857Z","data":{"content":" ("}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.929Z","data":{"content":"returns"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.929Z","data":{"content":" original"}}
+{"type":"text","timestamp":"2026-07-02T16:50:15.929Z","data":{"content":" reference"}}
+{"type":"text","timestamp":"2026-07-02T16:50:16.347Z","data":{"content":")."}}
+{"type":"text","timestamp":"2026-07-02T16:50:16.348Z","data":{"content":" Worst"}}
+{"type":"text","timestamp":"2026-07-02T16:50:16.348Z","data":{"content":" case"}}
+{"type":"text","timestamp":"2026-07-02T16:50:16.348Z","data":{"content":":"}}
+{"type":"text","timestamp":"2026-07-02T16:50:16.348Z","data":{"content":" alloc"}}
+{"type":"text","timestamp":"2026-07-02T16:50:16.494Z","data":{"content":"ates"}}
+{"type":"text","timestamp":"2026-07-02T16:50:16.494Z","data":{"content":" a"}}
+{"type":"text","timestamp":"2026-07-02T16:50:16.494Z","data":{"content":" new"}}
+{"type":"text","timestamp":"2026-07-02T16:50:16.564Z","data":{"content":" string"}}
+{"type":"text","timestamp":"2026-07-02T16:50:16.564Z","data":{"content":" of"}}
+{"type":"text","timestamp":"2026-07-02T16:50:16.564Z","data":{"content":" max"}}
+{"type":"text","timestamp":"2026-07-02T16:50:16.564Z","data":{"content":"Len"}}
+{"type":"text","timestamp":"2026-07-02T16:50:16.564Z","data":{"content":" +"}}
+{"type":"text","timestamp":"2026-07-02T16:50:16.564Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-02T16:50:16.564Z","data":{"content":"3"}}
+{"type":"text","timestamp":"2026-07-02T16:50:16.565Z","data":{"content":" characters"}}
+{"type":"text","timestamp":"2026-07-02T16:50:16.565Z","data":{"content":"."}}
+{"type":"text","timestamp":"2026-07-02T16:50:16.565Z","data":{"content":" |\n\n"}}
+{"type":"text","timestamp":"2026-07-02T16:50:16.565Z","data":{"content":"###"}}
+{"type":"text","timestamp":"2026-07-02T16:50:16.709Z","data":{"content":" Key"}}
+{"type":"text","timestamp":"2026-07-02T16:50:16.709Z","data":{"content":" Insight"}}
+{"type":"text","timestamp":"2026-07-02T16:50:16.709Z","data":{"content":"\n\n"}}
+{"type":"text","timestamp":"2026-07-02T16:50:16.709Z","data":{"content":"Both"}}
+{"type":"text","timestamp":"2026-07-02T16:50:16.709Z","data":{"content":" functions"}}
+{"type":"text","timestamp":"2026-07-02T16:50:16.709Z","data":{"content":" are"}}
+{"type":"text","timestamp":"2026-07-02T16:50:16.709Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-02T16:50:16.709Z","data":{"content":"linear"}}
+{"type":"text","timestamp":"2026-07-02T16:50:16.709Z","data":{"content":" in"}}
+{"type":"text","timestamp":"2026-07-02T16:50:16.709Z","data":{"content":" the"}}
+{"type":"text","timestamp":"2026-07-02T16:50:16.709Z","data":{"content":" input"}}
+{"type":"text","timestamp":"2026-07-02T16:50:16.709Z","data":{"content":" length"}}
+{"type":"text","timestamp":"2026-07-02T16:50:16.772Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-02T16:50:16.772Z","data":{"content":" —"}}
+{"type":"text","timestamp":"2026-07-02T16:50:16.772Z","data":{"content":" standard"}}
+{"type":"text","timestamp":"2026-07-02T16:50:16.776Z","data":{"content":" for"}}
+{"type":"text","timestamp":"2026-07-02T16:50:16.776Z","data":{"content":" string"}}
+{"type":"text","timestamp":"2026-07-02T16:50:16.776Z","data":{"content":" utility"}}
+{"type":"text","timestamp":"2026-07-02T16:50:17.103Z","data":{"content":" functions"}}
+{"type":"text","timestamp":"2026-07-02T16:50:17.103Z","data":{"content":" in"}}
+{"type":"text","timestamp":"2026-07-02T16:50:17.103Z","data":{"content":" JavaScript"}}
+{"type":"text","timestamp":"2026-07-02T16:50:17.103Z","data":{"content":","}}
+{"type":"text","timestamp":"2026-07-02T16:50:17.103Z","data":{"content":" where"}}
+{"type":"text","timestamp":"2026-07-02T16:50:17.104Z","data":{"content":" strings"}}
+{"type":"text","timestamp":"2026-07-02T16:50:17.104Z","data":{"content":" are"}}
+{"type":"text","timestamp":"2026-07-02T16:50:17.104Z","data":{"content":" immutable"}}
+{"type":"text","timestamp":"2026-07-02T16:50:17.104Z","data":{"content":" and"}}
+{"type":"text","timestamp":"2026-07-02T16:50:17.104Z","data":{"content":" every"}}
+{"type":"text","timestamp":"2026-07-02T16:50:17.104Z","data":{"content":" transformation"}}
+{"type":"text","timestamp":"2026-07-02T16:50:17.104Z","data":{"content":" produces"}}
+{"type":"text","timestamp":"2026-07-02T16:50:17.104Z","data":{"content":" a"}}
+{"type":"text","timestamp":"2026-07-02T16:50:17.104Z","data":{"content":" new"}}
+{"type":"text","timestamp":"2026-07-02T16:50:17.104Z","data":{"content":" copy"}}
+{"type":"text","timestamp":"2026-07-02T16:50:17.252Z","data":{"content":"."}}
+{"type":"text","timestamp":"2026-07-02T16:50:17.252Z","data":{"content":" `"}}
+{"type":"text","timestamp":"2026-07-02T16:50:17.253Z","data":{"content":"tr"}}
+{"type":"text","timestamp":"2026-07-02T16:50:17.253Z","data":{"content":"unc"}}
+{"type":"text","timestamp":"2026-07-02T16:50:17.253Z","data":{"content":"ate"}}
+{"type":"text","timestamp":"2026-07-02T16:50:17.253Z","data":{"content":"`"}}
+{"type":"text","timestamp":"2026-07-02T16:50:17.256Z","data":{"content":" has"}}
+{"type":"text","timestamp":"2026-07-02T16:50:17.256Z","data":{"content":" a"}}
+{"type":"text","timestamp":"2026-07-02T16:50:17.256Z","data":{"content":" constant"}}
+{"type":"text","timestamp":"2026-07-02T16:50:17.256Z","data":{"content":" fast"}}
+{"type":"text","timestamp":"2026-07-02T16:50:17.257Z","data":{"content":"-path"}}
+{"type":"text","timestamp":"2026-07-02T16:50:17.257Z","data":{"content":" when"}}
+{"type":"text","timestamp":"2026-07-02T16:50:17.257Z","data":{"content":" the"}}
+{"type":"text","timestamp":"2026-07-02T16:50:17.257Z","data":{"content":" input"}}
+{"type":"text","timestamp":"2026-07-02T16:50:17.258Z","data":{"content":" already"}}
+{"type":"text","timestamp":"2026-07-02T16:50:17.258Z","data":{"content":" fits"}}
+{"type":"text","timestamp":"2026-07-02T16:50:17.258Z","data":{"content":" within"}}
+{"type":"text","timestamp":"2026-07-02T16:50:17.258Z","data":{"content":" the"}}
+{"type":"text","timestamp":"2026-07-02T16:50:17.258Z","data":{"content":" limit"}}
+{"type":"text","timestamp":"2026-07-02T16:50:17.258Z","data":{"content":"."}}
+{"type":"done","timestamp":"2026-07-02T16:50:17.263Z","data":{"result":".","toolCalls":10,"toolErrors":0,"turns":10,"tokens":34215,"cacheReadTokens":0,"cost":0,"durationMs":79841,"sessionId":"a42bc8b7-b9aa-42be-8ffb-30de3fad1cfa"}}

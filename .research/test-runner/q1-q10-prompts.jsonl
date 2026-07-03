@@ -1,0 +1,10 @@
+{"id":"Q1","message":"给我一份今日加密货币市场简报","mode":"off","maxTurns":5}
+{"id":"Q2","message":"比较 Bun 和 Node.js 的优缺点，用表格","mode":"off","maxTurns":3}
+{"id":"Q3","message":"semver 的 ^1.2.3 和 ~1.2.3 有什么区别","mode":"off","maxTurns":1}
+{"id":"Q4","message":"如何在 Ubuntu 上从源码编译安装 Python 3.12","mode":"off","maxTurns":1}
+{"id":"Q5","message":"Zustand 和 Redux Toolkit 哪个更适合2026年的新React项目","mode":"off","maxTurns":3}
+{"id":"Q6","message":"Uncaught TypeError: Cannot read properties of undefined (reading 'map') 是什么意思","mode":"off","maxTurns":1}
+{"id":"Q7","message":"在 src/utils/string.ts 里添加一个 slugify 函数，把字符串转成 URL 友好的 slug（小写、空格变连字符、去特殊字符）","mode":"deep","maxTurns":5}
+{"id":"Q8","message":"src/components/ItemList.tsx 有个 bug：items 为空数组时页面白屏。修一下。","mode":"deep","maxTurns":5}
+{"id":"Q9","message":"src/db.ts 里 getAdmins 和 getModerators 有重复逻辑，抽成一个共享函数，不要改变行为。","mode":"deep","maxTurns":5}
+{"id":"Q10","message":"创建 routes/health.ts，返回 { status: 'ok', uptime: process.uptime() }，然后在 src/app.ts 里挂载到 /api/health。","mode":"deep","maxTurns":10}

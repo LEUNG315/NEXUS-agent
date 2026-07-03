@@ -1,0 +1,2 @@
+{"type":"start","timestamp":"2026-07-03T09:17:02.205Z","data":{"message":"给 src/components/ItemList.tsx 添加一个搜索输入框。用户在输入框中输入文字后，列表只显示名称包含搜索文字的项目（不区分大小写）。搜索为空时显示全部。","sessionId":null}}
+{"type":"error","timestamp":"2026-07-03T09:17:33.410Z","data":{"error":"All 3 retries exhausted","code":"PROVIDER_API_ERROR","recoverable":false}}

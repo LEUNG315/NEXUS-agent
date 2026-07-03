@@ -1,0 +1,46 @@
+{"type":"start","timestamp":"2026-07-02T15:44:29.021Z","data":{"message":"用 web-fetch 获取 https://example.com 的页面标题","sessionId":null}}
+{"type":"tool-call","timestamp":"2026-07-02T15:44:30.480Z","data":{"name":"web-fetch","args":{"url":"https://example.com"}}}
+{"type":"tool-result","timestamp":"2026-07-02T15:44:31.385Z","data":{"output":"This domain is for use in documentation examples without needing permission. Avoid use in operations.Learn more","truncated":false}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.597Z","data":{"content":"`"}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.663Z","data":{"content":"https"}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.663Z","data":{"content":"://"}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.663Z","data":{"content":"example"}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.664Z","data":{"content":".com"}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.664Z","data":{"content":"`"}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.664Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.664Z","data":{"content":"返回"}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.684Z","data":{"content":"的"}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.684Z","data":{"content":"页面"}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.715Z","data":{"content":"标题"}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.716Z","data":{"content":"是"}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.758Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.758Z","data":{"content":"\""}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.758Z","data":{"content":"Example"}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.758Z","data":{"content":" Domain"}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.760Z","data":{"content":"\""}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.770Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.770Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.801Z","data":{"content":"内容是"}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.801Z","data":{"content":"标准的"}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.830Z","data":{"content":"占"}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.830Z","data":{"content":"位"}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.858Z","data":{"content":"说明"}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.858Z","data":{"content":"：\""}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.898Z","data":{"content":"This"}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.898Z","data":{"content":" domain"}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.898Z","data":{"content":" is"}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.898Z","data":{"content":" for"}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.917Z","data":{"content":" use"}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.917Z","data":{"content":" in"}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.917Z","data":{"content":" documentation"}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.917Z","data":{"content":" examples"}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.917Z","data":{"content":" without"}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.917Z","data":{"content":" needing"}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.950Z","data":{"content":" permission"}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.950Z","data":{"content":"."}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.950Z","data":{"content":" Avoid"}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.950Z","data":{"content":" use"}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.979Z","data":{"content":" in"}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.979Z","data":{"content":" operations"}}
+{"type":"text","timestamp":"2026-07-02T15:44:32.979Z","data":{"content":".\""}}
+{"type":"done","timestamp":"2026-07-02T15:44:32.982Z","data":{"result":".\"","toolCalls":1,"toolErrors":0,"turns":1,"tokens":61775,"cacheReadTokens":0,"cost":0,"durationMs":3961,"sessionId":"aff3b1c5-ab7c-4ac7-8ce8-04ad4abf6c6f"}}

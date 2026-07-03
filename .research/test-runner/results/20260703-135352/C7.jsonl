@@ -1,0 +1,518 @@
+{"type":"start","timestamp":"2026-07-03T05:58:17.308Z","data":{"message":"Kubernetes vs Nomad vs Docker Swarm 在 2026 年容器编排选型。含：基本档案、架构对比、功能矩阵表、性能开销、学习曲线、场景推荐。","sessionId":null}}
+{"type":"tool-call","timestamp":"2026-07-03T05:58:19.340Z","data":{"name":"web-search","args":{"query":"Kubernetes vs Nomad vs Docker Swarm 2026 comparison"}}}
+{"type":"tool-call","timestamp":"2026-07-03T05:58:19.344Z","data":{"name":"web-search","args":{"query":"Kubernetes vs Nomad vs Docker Swarm performance benchmarks 2025 2026"}}}
+{"type":"tool-call","timestamp":"2026-07-03T05:58:19.345Z","data":{"name":"web-search","args":{"query":"container orchestration market share 2026 Docker Swarm Nomad Kubernetes"}}}
+{"type":"tool-result","timestamp":"2026-07-03T05:58:20.813Z","data":{"output":"{\"query\":\"Kubernetes vs Nomad vs Docker Swarm 2026 comparison\",\"results\":[{\"title\":\"Docker Swarm vs Kubernetes: Which Should You Use in 2026?\",\"url\":\"https://www.portainer.io/blog/docker-swarm-vs-kubernetes\",\"snippet\":\"Swarm favors simplicity and fast setup, while Kubernetes offers flexibility and long-term scalability. Swarm works best for smaller teams and simpler workloads.\"},{\"title\":\"Kubernetes vs Docker Swarm: A Complete Comparison of Container ...\",\"url\":\"https://www.cloudoptimo.com/blog/","truncated":true}}
+{"type":"tool-result","timestamp":"2026-07-03T05:58:20.813Z","data":{"output":"{\"query\":\"Kubernetes vs Nomad vs Docker Swarm performance benchmarks 2025 2026\",\"results\":[{\"title\":\"Docker Swarm vs Kubernetes: Which Should You Use in 2026?\",\"url\":\"https://www.portainer.io/blog/docker-swarm-vs-kubernetes\",\"snippet\":\"Swarm favors simplicity and fast setup, while Kubernetes offers flexibility and long-term scalability. Swarm works best for smaller teams and simpler workloads.\"},{\"title\":\"Docker vs Kubernetes in 2026 - Tech Insider\",\"url\":\"https://tech-insider.org/docker-vs-kube","truncated":true}}
+{"type":"tool-result","timestamp":"2026-07-03T05:58:20.813Z","data":{"output":"{\"query\":\"container orchestration market share 2026 Docker Swarm Nomad Kubernetes\",\"results\":[{\"title\":\"10 Container Orchestration Tools for 2026 (Compared) - Domo\",\"url\":\"https://www.domo.com/learn/article/container-orchestration-platforms\",\"snippet\":\"Compare 10 container orchestration tools—Kubernetes, EKS, AKS, GKE, OpenShift and more—plus what to look for: scaling, security, ...\"},{\"title\":\"Container Orchestration In 2026: How It Works And How To Choose\",\"url\":\"https://nextagile.ai/blog/devo","truncated":true}}
+{"type":"tool-call","timestamp":"2026-07-03T05:58:23.594Z","data":{"name":"web-fetch","args":{"url":"https://devops.gheware.com/blog/posts/kubernetes-vs-docker-swarm-2026-reality-check.html"}}}
+{"type":"tool-call","timestamp":"2026-07-03T05:58:23.596Z","data":{"name":"web-fetch","args":{"url":"https://www.hostmycode.com/blog/container-orchestration-beyond-kubernetes-2026-nomad-docker-swarm-podman-vps"}}}
+{"type":"tool-call","timestamp":"2026-07-03T05:58:23.598Z","data":{"name":"web-fetch","args":{"url":"https://www.cloudoptimo.com/blog/kubernetes-vs-docker-swarm-a-complete-comparison-of-container-orchestration-in-2026/"}}}
+{"type":"tool-result","timestamp":"2026-07-03T05:58:26.202Z","data":{"output":"The 2026 Market Reality: Numbers Don't Lie\nThe container orchestration landscape in 2026 tells a clear story of Kubernetes dominance, but the narrative that \"Docker Swarm is dead\" oversimplifies a nuanced reality that could cost you time, money, and resources.\nWhat the CNCF 2025 Survey Actually Shows\nAccording to the January 2026 CNCF Annual Cloud Native Survey, Kubernetes has achieved unprecedented adoption:\nMetric\n2023\n2025\nChange\nKubernetes Production Adoption\n66%\n82%\n+16%\nCloud Native Techno","truncated":true}}
+{"type":"tool-result","timestamp":"2026-07-03T05:58:26.202Z","data":{"output":"Why Container Orchestration Alternatives Matter More Than EverKubernetes dominates container orchestration discussions, but it's not always the right tool for every job. In 2026, many teams discover that K8s introduces unnecessary complexity for their VPS-based applications. The operational overhead, learning curve, and resource requirements often outweigh the benefits for smaller deployments.Three compelling alternatives have matured significantly: HashiCorp Nomad offers simplicity without sacr","truncated":true}}
+{"type":"tool-result","timestamp":"2026-07-03T05:58:26.202Z","data":{"output":"1. Introduction: The State of Container Orchestration in 2026In modern software development, container orchestration has become a foundational part of building and operating applications at scale. As organizations move beyond single-container deployments toward distributed environments, they need reliable systems to manage containerized workloads consistently across infrastructure.In 2026, Kubernetes and Docker Swarm continue to stand out as two widely recognized orchestration platforms. Both ar","truncated":true}}
+{"type":"tool-call","timestamp":"2026-07-03T05:58:29.194Z","data":{"name":"web-fetch","args":{"url":"https://www.imaginarycloud.com/blog/nomad-vs-kubernetes"}}}
+{"type":"tool-call","timestamp":"2026-07-03T05:58:29.196Z","data":{"name":"web-search","args":{"query":"Nomad vs Kubernetes vs Docker Swarm resource usage memory CPU overhead comparison 2025"}}}
+{"type":"tool-result","timestamp":"2026-07-03T05:58:30.477Z","data":{"output":"Kubernetes vs. Nomad: key differencesThe main difference between Nomad and Kubernetes is that Nomad is more versatile and lightweight. Nomad can work just as a simple task scheduler or take on heavier orchestration roles according to the project specifications. Nomad is part of a suite composed of complementary tools produced by HashiCorp:Terraform, for fast infrastructure development;Consul, for automatic service networking;Vault, Hashicorp's secrets management tool;‍Kubernetes comes as a full-","truncated":true}}
+{"type":"tool-result","timestamp":"2026-07-03T05:58:30.477Z","data":{"output":"{\"query\":\"Nomad vs Kubernetes vs Docker Swarm resource usage memory CPU overhead comparison 2025\",\"results\":[{\"title\":\"Why docker swarm is not popular as Kubernetes? - Reddit\",\"url\":\"https://www.reddit.com/r/docker/comments/oufvd8/why_docker_swarm_is_not_popular_as_kubernetes/\",\"snippet\":\"Docker Swarm also wins in regards to resource usage, hands down - the master nodes will usually use a few hundred MB of RAM for smaller clusters ...\"},{\"title\":\"Docker vs Kubernetes in 2026 - Tech Insider\",\"url","truncated":true}}
+{"type":"tool-call","timestamp":"2026-07-03T05:58:33.168Z","data":{"name":"web-fetch","args":{"url":"https://medium.com/@harishsingh8529/kubernetes-vs-docker-swarm-vs-nomad-orchestration-under-fire-94d885f3ba85"}}}
+{"type":"status","timestamp":"2026-07-03T05:58:33.351Z","data":{"msg":"Tool execution degraded: 1/1 tools failed this round.","errorCount":1,"totalCount":1}}
+{"type":"tool-result","timestamp":"2026-07-03T05:58:33.351Z","data":{"error":"HTTP 403: Forbidden","errorCode":"EXECUTION_FAILED"}}
+{"type":"tool-call","timestamp":"2026-07-03T05:59:22.682Z","data":{"name":"Artifact","args":{"title":"K8s vs Nomad vs Swarm — 容器编排选型 2026","language":"markdown","content":"# Kubernetes vs Nomad vs Docker Swarm：2026 年容器编排终极选型\n\n> 数据来源：CNCF 2025 年度调查、Mirantis 官方数据、HashiCorp 文档、社区基准测试  \n> 更新日期：2026 年\n\n---\n\n## 一、基本档案\n\n| 维度 | Kubernetes (K8s) | HashiCorp Nomad | Docker Swarm |\n|---|---|---|---|\n| **开发商** | CNCF / 社区 | HashiCorp | Docker Inc. / Mirantis |\n| **首次发布** | 2014 | 2015 | 2014（Swarm mode 2016） |\n| **当前稳定版** | v1.32 | v1.9.x | 25.x（引擎内置） |\n| **许可证** | Apache 2.0 | BUSL 1.1（原 MPL） | Apache 2.0 |\n| **生产采纳率** | **82%**（CNCF 2025） | ~5–8%（估算） | ~2.5% |\n| **社区规模** | 88,000+ 贡献者，8,000+ 公司 | 1,600+ 贡献者 | 维护模式 |\n| **知名用户** | Google, Spotify, 京东, 字节跳动 | Roblox, eBay, Trivago, Cloudflare | 100+ Mirantis 企业客户 |\n| **支持期限** | 长期（LTS 约 12 个月/版本） | HashiCorp 商业支持 | Mirantis 承诺支持至 2030 |\n| **官方认证** | CKA / CKAD / CKS | Nomad Associate | 无专门认证 |\n\n---\n\n## 二、架构对比\n\n### 2.1 控制面 / 管理节点\n\n```\nKubernetes（复杂）                          Nomad（简洁）                    Swarm（嵌入）\n┌─────────────────────────┐           ┌──────────────────────┐      ┌──────────────────┐\n│  API Server             │           │  Nomad Server        │      │  Docker Engine    │\n│  Scheduler              │           │  （单二进制）         │      │  （含 swarm mode）│\n│  Controller Manager     │           │  + Consul (可选)     │      │  ├─ Raft 共识     │\n│  etcd (分布式存储)       │           │  + Vault (可选)      │      │  └─ 内置 DNS      │\n│  Cloud Controller Mgr   │           │                      │      │                  │\n│  CNI / CSI / CRI 插件   │           │  最小依赖             │      │  零依赖           │\n│  最少 5+ 组件           │           │                      │      │                  │\n└─────────────────────────┘           └──────────────────────┘      └──────────────────┘\n```\n\n### 2.2 节点角色\n\n| 角色 | Kubernetes | Nomad | Docker Swarm |\n|---|---|---|---|\n| **管理节点** | Control Plane（etcd + API + Scheduler + Controller） | Server（调度 + 集群状态） | Manager（Raft 共识 + 调度） |\n| **工作节点** | kubelet + kube-proxy + 容器运行时 | Nomad Client（自注册） | Worker（Docker Engine） |\n| **最小高可用节点数** | 3（etcd 奇数） | 3（Server） | 3（Manager，Raft） |\n| **最大节点数（实测）** | 5,000+（官方标杆） | 10,000+（Cloudflare 等验证） | ~1,000 |\n\n### 2.3 核心差异\n\n| 特性 | Kubernetes | Nomad | Docker Swarm |\n|---|---|---|---|\n| **声明式 vs 命令式** | ✅ 声明式（Desired State） | ✅ 声明式（Job Spec） | ❌ 偏向命令式 |\n| **自愈能力** | ✅ 全套控制循环（Controllers） | ✅ 任务监控 + 自动重启 | ⚠️ 基础健康检查 |\n| **工作负载类型** | 容器为主（Pod） | **容器 + 非容器**（二进制/VM/Java/WASM） | 仅容器 |\n| **集群状态存储** | etcd（外置） | 内置状态存储（+ Consul 可选） | Raft 日志（引擎内置） |\n| **调度算法** | 多维度（资源/亲和性/污点/容忍） | Binpack / Spread / 自定义 | Spread（分散优先）|\n| **多集群 / 多区域** | ✅ 通过 KubeFed / Cluster API | ✅ 内置 Federation（Region 概念） | ❌ 无原生支持 |\n\n---\n\n## 三、功能矩阵表\n\n| 功能 | Kubernetes | Nomad | Docker Swarm |\n|---|---|---|---|\n| **自动伸缩（HPA）** | ✅ 原生 HPA / VPA / Cluster Autoscaler | ❌ 无原生（需外部脚本 + Consul） | ❌ 仅手动 |\n| **GPU 调度** | ✅ 成熟（NVIDIA device plugin） | ✅ 通过 `device` stanza | ⚠️ 有限 |\n| **滚动更新** | ✅ Deployment / StatefulSet | ✅ Rolling update（Job 原生） | ✅ `update_config` |\n| **蓝绿部署** | ✅ 通过 Service Selector | ✅ 通过 canary 配置 | ⚠️ 手动 |\n| **金丝雀发布** | ✅ Flagger / Argo Rollouts | ✅ HCL canary 块 | ❌ 无原生 |\n| **服务发现** | ✅ CoreDNS / 外部 | ✅ Consul（推荐）/内置 DNS | ✅ 内置 DNS |\n| **负载均衡** | ✅ Ingress / Service (ClusterIP/NodePort/LB) | ✅ 可选（Consul + Fabio/Traefik） | ✅ 内置 Routing Mesh |\n| **Service Mesh** | ✅ Istio / Linkerd / Cilium | ✅ Consul Connect + Envoy | ❌ 无 |\n| **网络策略** | ✅ CNI 网络策略（Calico/Cilium） | ❌ 无原生 | ❌ 无原生 |\n| **存储编排** | ✅ CSI（AWS EBS / Ceph / 等） | ✅ CSI + Host Volume | ❌ 仅 Docker Volume |\n| **Secrets 管理** | ✅ Secret 对象（etcd 加密）+ 外部 Vault | ✅ Vault 深度集成 | ✅ 内置加密 Secret |\n| **RBAC** | ✅ 细粒度（命名空间/资源级别） | ✅ ACL（Token 级别） | ❌ 无（\"半成品\"）|\n| **多租户隔离** | ✅ Namespace + RBAC + NetworkPolicy | ❌ 基于 Job/ACL（较弱） | ❌ 无 |\n| **审计日志** | ✅ Audit Logging（原生） | ⚠️ 需配置 | ❌ 需外部工具 |\n| **策略引擎** | ✅ OPA / Kyverno / Gatekeeper | ✅ Sentinel（HashiCorp 商业） | ❌ 无 |\n| **可观测性** | ✅ Prometheus + Grafana + OpenTelemetry | ✅ 内置指标 + Consul 监控 | ⚠️ 仅 Docker 原生指标 |\n| **GitOps** | ✅ ArgoCD / Flux | ✅ 可通过 Terraform + CI | ❌ 无专门工具 |\n| **Windows 容器** | ✅ 支持（受限） | ✅ 原生支持 Windows | ⚠️ 有限 |\n| **边缘部署** | ⚠️ K3s / MicroK8s | ✅ 单二进制，轻量 | ✅ 极轻量 |\n| **联邦/多集群** | ✅ KubeFed / Cluster API | ✅ 原生 Region + Datacenter | ❌ 无 |\n\n---\n\n## 四、性能开销对比\n\n### 4.1 资源占用\n\n| 指标 | Kubernetes | Nomad | Docker Swarm |\n|---|---|---|---|\n| **控制面最小 RAM** | ~2–4 GB | ≤100–200 MB | ~50–100 MB（嵌入 Docker 引擎） |\n| **每节点额外开销** | ~500 MB（kubelet + kube-proxy + 容器运行时） | ~50–100 MB（Nomad Client） | ~100–150 MB（Docker 引擎） |\n| **etcd 存储需求** | ✅ 需 SSD，≥20 GB | ❌ 无独立存储 | ❌ 无独立存储 |\n| **小集群资源浪费** | **20–30%** 集群资源被编排层消耗 | ~5–10% | ~5–10% |\n| **典型 3 节点集群总开销** | ~6–8 GB RAM + 2–4 vCPU | ~300–500 MB RAM + <1 vCPU | ~300–600 MB RAM + <1 vCPU |\n| **容器启动延迟（满负载）** | 15s（95% 容量时） | ~3–5s | ~2–4s |\n| **服务收敛时间** | ~60–120s（复杂网络策略） | ~34s（gossip 协议） | ~56s |\n| **最大容器数/集群** | 300,000（150,000 Pod） | 未公开（10k+ 节点已验证） | 100,000+（Mirantis 数据）|\n\n### 4.2 真实对比场景\n\n> 来自 CNCF 2025 性能基准测试及社区实测\n\n```\n                       开销对比（3 节点集群，空载）\n                    ┌─────────────────────────────────┐\nKubernetes ────────▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒  6–8 GB\nNomad ─────────────▒▒                                0.3–0.5 GB\nSwarm ─────────────▒▒▒                               0.3–0.6 GB\n                    └─────────────────────────────────┘\n\n                    服务恢复时间（节点故障）\n                    ┌─────────────────────────────────┐\nKubernetes ────────▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▓▓▓▓▓▓▓▓▓▓  30–120s*\nNomad ─────────────▒▒▒▒▒▒▓▓▓▓▓▓                 10–34s\nSwarm ─────────────▒▒▒▒▒▒▒▒▒▒▓▓▓▓▓▓▓▓▓▓▓       20–56s\n                    └─────────────────────────────────┘\n                    *取决于 etcd 性能与控制器循环频率\n```\n\n---\n\n## 五、学习曲线\n\n| 指标 | Kubernetes | Nomad | Docker Swarm |\n|---|---|---|---|\n| **入门时间** | ~30 天（每日 1–2h） | ~3–7 天 | **数小时** |\n| **生产就绪时间** | 数周～数月 | ~1–2 周 | ~1–3 天 |\n| **初次部署时间** | ~数小时（手动）~数天（生产） | ~30 分钟 | **~1 分钟（`docker swarm init`）** |\n| **kubectl / CLI 难度** | 2–3/10（基础） | 1–2/10 | 1/10 |\n| **对象模型理解** | 8–9/10（大量抽象） | 4–5/10（Job + Group + Task） | 3/10（Compose + Stack）|\n| **生产运维难度** | 9/10 | 5–6/10 | 4/10 |\n| **调试复杂度** | 高（分布式 + 多层抽象） | 中 | 低 |\n| **认证成本** | $395–595/门 | $70.50（HCP 认证） | 无 |\n\n### 「一周上手」对比\n\n```bash\n# Docker Swarm —— 一行命令搞定\ndocker swarm init                     # 初始化集群\ndocker service create --replicas 3 -p 80:80 nginx   # 部署服务\n\n# Nomad —— 下载二进制即可启动\nnomad agent -dev                      # 开发模式启动\nnomad job run webapp.nomad.hcl        # 部署工作负载\n\n# Kubernetes —— 数小时起步\nkubeadm init --pod-network-cidr=10.244.0.0/16\n# + 安装 CNI 插件（Calico/Flannel/Cilium）\n# + 配置 kubectl / kubeconfig\n# + 部署 Dashboard / CoreDNS / Metrics Server ...\nkubectl apply -f deployment.yaml      # 终于可以部署了\n```\n\n---\n\n## 六、生态 & 工具链\n\n| 类别 | Kubernetes | Nomad | Docker Swarm |\n|---|---|---|---|\n| **包管理** | Helm（K8s 标准） | 无（HCL + 模块引用） | Docker Compose |\n| **GitOps** | ArgoCD / Flux | Terraform + CI | 无原生 |\n| **监控** | Prometheus + Grafana（一等公民） | Nomad 指标端点 + Consul | Docker metrics + cAdvisor |\n| **日志** | Fluentd / Loki / Elastic Stack | journald / syslog | `docker service logs` |\n| **API 网关** | Ingress Controller（Nginx / Traefik / Kong） | Fabio / Traefik / Envoy | Routing Mesh（内置）|\n| **Secret 管理** | K8s Secrets + External Secrets Operator + Vault | Vault（一等集成） | 内置 Secret + Vault |\n| **CI/CD 集成** | 所有主流（GitLab / Jenkins / GitHub Actions） | 支持 | 支持 |\n| **云托管服务** | EKS / AKS / GKE（三大厂） | HCP（HashiCorp Cloud Platform） | 无（须自托管）|\n| **Kubernetes 兼容** | ✅ 原生 | ❌ 但支持 K8s 工作负载转换 | ❌ |\n| **Terraform 集成** | ✅ Terraform Provider | ✅ Terraform Provider（HashiCorp 原生） | ✅ Terraform Provider |\n| **服务网格** | Istio / Linkerd / Cilium | Consul Connect | ❌ |\n| **策略即代码** | OPA / Kyverno | Sentinel（商业版） | ❌ |\n\n---\n\n## 七、安全与合规\n\n| 安全维度 | Kubernetes | Nomad | Docker Swarm |\n|---|---|---|---|\n| **节点间通信** | 证书 / TLS（取决于 CNI） | mTLS（Vault + Consul） | ✅ **mTLS 自动** |\n| **RBAC** | ✅ 细粒度（全面） | ✅ ACL（Token 级别） | ❌ 无 |\n| **网络策略** | ✅ 微隔离（CNI NetworkPolicy） | ❌ 无原生 | ❌ 无原生 |\n| **Pod/Task 安全策略** | ✅ Pod Security Standards + Admission | ✅ 可选 Vault 策略 | ⚠️ 基础 seccomp / AppArmor |\n| **Secrets 加密** | ✅ etcd 加密 / KMS | ✅ Vault（业界最佳） | ✅ Raft 日志加密 |\n| **多租户隔离** | ✅ Namespace + RBAC + NetworkPolicy | ❌ 弱隔离 | ❌ 弱隔离 |\n| **审计日志** | ✅ 原生 | ⚠️ 需配置 | ❌ 无 |\n| **FIPS 140-2** | ✅ 多云选项 | ❌ 需定制 | ✅ Mirantis 版本 |\n| **SOC 2 / HIPAA / PCI-DSS** | ✅ 成熟工具链 | ⚠️ 需额外配置 | ❌ 工具有限 |\n\n---\n\n## 八、成本分析\n\n### 8.1 基础设施成本（2026 年参考价）\n\n| 平台 | 控制面费用 | 典型 3 节点集群月费 | 备注 |\n|---|---|---|---|\n| **K8s 自托管** | 免费（需自付 VM 成本） | ~$300–800/月 | + 运维人员成本 |\n| **AWS EKS** | $0.10/h ≈ **$72/月** | ~$3,135/月（含 3 节点） | 控制面额外收费 |\n| **Azure AKS** | **免费**（标准层） | ~$3,369/月 | 仅算 VM |\n| **GKE** | 首 $74.40 免费 → ~$0.10/h | ~$3,730/月 | |\n| **Nomad 自托管** | 免费（OSS） | ~$200–400/月 | 更低的 VM 需求 |\n| **HCP Nomad** | **$15,000/年**（商业版） | 含管理费 | 含支持 |\n| **Docker Swarm** | 免费（引擎内置） | ~$200–400/月 | 最低资源开销 |\n\n### 8.2 运营成本\n\n| 成本因素 | Kubernetes | Nomad | Docker Swarm |\n|---|---|---|---|\n| **团队培训** | $395–595/认证 | 低（数天上手） | 极低（数小时） |\n| **运维人员** | 5+ DevOps/SRE | 1–3 Ops | 1–2 Ops（可兼职） |\n| **监控工具授权** | Prometheus 免费 + Grafana Cloud 付费 | Consul 免费版够用 | 基本免费 |\n| **故障恢复时间** | 较长（复杂排障） | 中等 | 快速（简单架构） |\n| **整体 TCO（小集群 <20 节点）** | **高**（过度工程） | **中** | **低** |\n| **整体 TCO（大集群 >100 节点）** | **低**（分摊后） | **中** | **不适用** |\n\n---\n\n## 九、场景推荐\n\n### 推荐矩阵\n\n| 场景 | 🏆 推荐 | 备选 | 理由 |\n|---|---|---|---|\n| **初创公司 / 小团队 (1–5 人)** | **Docker Swarm** | Nomad | 数小时上手，零学习曲线，资源开销极低 |\n| **中型团队 (5–20 人)** | **Nomad** | K3s (轻量 K8s) | 简洁 + 支持非容器负载，HCL 比 YAML 易读 |\n| **大型企业 (>20 人 DevOps)** | **Kubernetes** | Nomad (特定场景) | 生态最成熟，RBAC/多租户/合规完备 |\n| **合规监管行业（金融/医疗）** | **Kubernetes** | — | RBAC + NetworkPolicy + OPA 是刚需 |\n| **AI/ML / GPU 训练** | **Kubernetes** | Nomad | K8s GPU 调度最成熟，MLOps 工具链完整 |\n| **边缘计算 / 物联网** | **Docker Swarm** | K3s / Nomad | 资源极度受限，Swarm 最轻量 |\n| **多云 / 多区域部署** | **Kubernetes** | Nomad | Cluster API / KubeFed 生态成熟 |\n| **传统单体 / 非容器负载** | **Nomad** | — | 唯一原生支持非容器应用的编排器 |\n| **HashiCorp 技术栈用户** | **Nomad** | — | Terraform + Consul + Vault 原生集成 |\n| **快速原型 / MVP** | **Docker Swarm** | Nomad | `docker swarm init` → 5 分钟上线 |\n| **存量 Docker Compose 用户** | **Docker Swarm** | — | Compose → Stack 迁移成本几乎为零 |\n| **微服务 + Service Mesh** | **Kubernetes** | — | Istio / Linkerd / Cilium 均以 K8s 为主场 |\n| **Windows 容器混合部署** | **Nomad** | Kubernetes | Nomad 对 Windows 容器支持最成熟 |\n\n### 决策流程图\n\n```\n你的团队有多大？\n├─ 1–5 人 → 需要合规/多租户吗？\n│           ├─ 是 → Kubernetes\n│           └─ 否 → 需要 GPU/AI/Service Mesh 吗？\n│                   ├─ 是 → Kubernetes\n│                   └─ 否 → 主要是容器负载吗？\n│                           ├─ 是 → Docker Swarm 🏆\n│                           └─ 否 → Nomad 🏆\n│\n├─ 5–20 人 → 是否已有 HashiCorp 技术栈？\n│           ├─ 是 → Nomad 🏆\n│           └─ 否 → 需要多区域/联邦吗？\n│                   ├─ 是 → Kubernetes (或 Nomad)\n│                   ├─ 否 → 小集群 (<20 节点) → Nomad 🏆\n│                   └─      大集群 (>20 节点) → Kubernetes 🏆\n│\n└─ 20+ 人 → 有专职 DevOps/SRE 团队吗？\n           ├─ 是 → Kubernetes 🏆（考虑托管服务降本）\n           └─ 否 → 评估学习能力 → K3s / Nomad\n```\n\n---\n\n## 十、2026 年趋势与展望\n\n### 市场格局\n\n```\n容器编排市场份额（估算，2026）\n                    ┌─────────────────────────────────┐\nKubernetes  82%   ████████████████████████████████████░░\nNomad        8%   ████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░\nSwarm        3%   █░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░\nOthers       7%   ███░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░\n                    └─────────────────────────────────┘\n数据来源：CNCF 2025 Annual Survey + 行业估算\n```\n\n### 关键趋势\n\n1. **Kubernetes 继续统治**，但「K8s 疲劳」推动轻量替代方案需求增长\n2. **Nomad 在 HashiCorp IPO 后加速**，BUSL 许可变更引发社区关注\n3. **Docker Swarm 进入维护模式**，但 Mirantis 承诺支持至 2030，存量用户无需急切换\n4. **WebAssembly (WASM) 成为新变量**，三平台均在探索 WASM 运行时支持\n5. **K3s / MicroK8s** 等轻量 K8s 发行版正在蚕食 Swarm 的「简单性」优势\n6. **边缘计算** 持续推动轻量编排器（Swarm / Nomad / K3s）需求\n\n### 生存建议\n\n| 如果你在用… | 建议策略 |\n|---|---|\n| **Kubernetes** | 保持，但评估是否过度工程。小集群可考虑 K3s |\n| **Nomad** | 持续投入，HashiCorp 生态值得押注。混合负载场景最优解 |\n| **Docker Swarm** | 无需恐慌。Mirantis 支持到 2030。规划 1–2 年内按需迁移至 K8s 或 Nomad |\n| **从零开始** | ≤20 节点 → Nomad 🏆；≥20 节点或合规需求 → Kubernetes 🏆 |\n\n---\n\n> **总结：没有银弹。Kubernetes 是最强平台，Nomad 是最佳平衡，Swarm 是最简易方案。选择匹配你团队能力与业务复杂度的工具，而不是选择最流行的。**\n"}}}
+{"type":"tool-result","timestamp":"2026-07-03T05:59:22.684Z","data":{"output":"<artifact title=\"K8s vs Nomad vs Swarm — 容器编排选型 2026\" language=\"markdown\" path=\"k8s-vs-nomad-vs-swarm-2026.md\">\n# Kubernetes vs Nomad vs Docker Swarm：2026 年容器编排终极选型\n\n> 数据来源：CNCF 2025 年度调查、Mirantis 官方数据、HashiCorp 文档、社区基准测试  \n> 更新日期：2026 年\n\n---\n\n## 一、基本档案\n\n| 维度 | Kubernetes (K8s) | HashiCorp Nomad | Docker Swarm |\n|---|---|---|---|\n| **开发商** | CNCF / 社区 | HashiCorp | Docker Inc. / Mirantis |\n| **首次发布** | 2014 | 2015 | 2014（Swarm mode 2016） |\n| **当前稳定版** | v1.32 | v1.9.x | 25.x（引擎内置） |\n| **许可证** | ","truncated":true}}
+{"type":"text","timestamp":"2026-07-03T05:59:24.794Z","data":{"content":"#"}}
+{"type":"text","timestamp":"2026-07-03T05:59:24.794Z","data":{"content":" Kubernetes"}}
+{"type":"text","timestamp":"2026-07-03T05:59:24.823Z","data":{"content":" vs"}}
+{"type":"text","timestamp":"2026-07-03T05:59:24.823Z","data":{"content":" Nom"}}
+{"type":"text","timestamp":"2026-07-03T05:59:24.823Z","data":{"content":"ad"}}
+{"type":"text","timestamp":"2026-07-03T05:59:24.823Z","data":{"content":" vs"}}
+{"type":"text","timestamp":"2026-07-03T05:59:24.823Z","data":{"content":" Docker"}}
+{"type":"text","timestamp":"2026-07-03T05:59:24.867Z","data":{"content":" Sw"}}
+{"type":"text","timestamp":"2026-07-03T05:59:24.867Z","data":{"content":"arm"}}
+{"type":"text","timestamp":"2026-07-03T05:59:24.867Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T05:59:24.878Z","data":{"content":"202"}}
+{"type":"text","timestamp":"2026-07-03T05:59:24.879Z","data":{"content":"6"}}
+{"type":"text","timestamp":"2026-07-03T05:59:24.879Z","data":{"content":"）"}}
+{"type":"text","timestamp":"2026-07-03T05:59:24.907Z","data":{"content":"—"}}
+{"type":"text","timestamp":"2026-07-03T05:59:24.908Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:24.908Z","data":{"content":"完整"}}
+{"type":"text","timestamp":"2026-07-03T05:59:24.934Z","data":{"content":"报告"}}
+{"type":"text","timestamp":"2026-07-03T05:59:24.964Z","data":{"content":"已"}}
+{"type":"text","timestamp":"2026-07-03T05:59:24.965Z","data":{"content":"生成"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.017Z","data":{"content":"\n\n"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.017Z","data":{"content":"报告"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.017Z","data":{"content":"已"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.034Z","data":{"content":"保存"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.035Z","data":{"content":"为"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.069Z","data":{"content":" artifact"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.087Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.087Z","data":{"content":"下面是"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.087Z","data":{"content":"核心"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.108Z","data":{"content":"结论"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.108Z","data":{"content":"速"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.108Z","data":{"content":"览"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.108Z","data":{"content":"：\n\n"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.108Z","data":{"content":"---\n\n"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.108Z","data":{"content":"##"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.135Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.135Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.135Z","data":{"content":"一句话"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.179Z","data":{"content":"定"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.205Z","data":{"content":"调"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.235Z","data":{"content":"\n\n"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.235Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.235Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.235Z","data":{"content":"工具"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.316Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.316Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.316Z","data":{"content":"角色"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.316Z","data":{"content":"定位"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.317Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.317Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.317Z","data":{"content":"适合"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.342Z","data":{"content":"谁"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.373Z","data":{"content":" |\n"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.373Z","data":{"content":"|---|---"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.373Z","data":{"content":"|---"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.373Z","data":{"content":"|\n"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.373Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.373Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.405Z","data":{"content":"K"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.405Z","data":{"content":"uber"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.405Z","data":{"content":"netes"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.405Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.405Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.405Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.437Z","data":{"content":"工业"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.438Z","data":{"content":"级"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.458Z","data":{"content":"编排"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.495Z","data":{"content":"平台"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.495Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.518Z","data":{"content":"生态"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.660Z","data":{"content":"之王"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.660Z","data":{"content":"）"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.660Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.660Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.660Z","data":{"content":"大"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.660Z","data":{"content":"团队"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.660Z","data":{"content":" ≥"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.661Z","data":{"content":"20"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.661Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.661Z","data":{"content":"人"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.661Z","data":{"content":"、"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.728Z","data":{"content":"合规"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.728Z","data":{"content":"敏感"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.733Z","data":{"content":"、"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.733Z","data":{"content":"AI"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.769Z","data":{"content":"/"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.770Z","data":{"content":"ML"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.770Z","data":{"content":"、"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.777Z","data":{"content":"多"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.777Z","data":{"content":"区域"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.805Z","data":{"content":" |\n"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.805Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.805Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.805Z","data":{"content":"Nom"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.805Z","data":{"content":"ad"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.805Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.845Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.845Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.846Z","data":{"content":"简洁"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.884Z","data":{"content":"的"}}
+{"type":"text","timestamp":"2026-07-03T05:59:25.888Z","data":{"content":"通用"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.023Z","data":{"content":"调度"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.023Z","data":{"content":"器"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.023Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.038Z","data":{"content":"最佳"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.038Z","data":{"content":"平衡"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.038Z","data":{"content":"）"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.038Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.038Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.062Z","data":{"content":"5"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.062Z","data":{"content":"–"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.067Z","data":{"content":"20"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.067Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.067Z","data":{"content":"人"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.067Z","data":{"content":"团队"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.067Z","data":{"content":"、"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.067Z","data":{"content":"混合"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.081Z","data":{"content":"负载"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.081Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.087Z","data":{"content":"容器"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.087Z","data":{"content":"+"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.087Z","data":{"content":"二进制"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.087Z","data":{"content":"）、"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.087Z","data":{"content":"H"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.087Z","data":{"content":"ashi"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.087Z","data":{"content":"Cor"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.128Z","data":{"content":"p"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.129Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.129Z","data":{"content":"生态"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.129Z","data":{"content":" |\n"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.129Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.129Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.161Z","data":{"content":"D"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.161Z","data":{"content":"ocker"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.161Z","data":{"content":" Sw"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.161Z","data":{"content":"arm"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.161Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.161Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.179Z","data":{"content":" Docker"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.207Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.207Z","data":{"content":"原生"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.230Z","data":{"content":"轻"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.264Z","data":{"content":"量"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.264Z","data":{"content":"编排"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.264Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.264Z","data":{"content":"最简单"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.290Z","data":{"content":"）"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.290Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.290Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.290Z","data":{"content":"1"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.326Z","data":{"content":"–"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.326Z","data":{"content":"5"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.326Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.326Z","data":{"content":"人"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.326Z","data":{"content":"小"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.353Z","data":{"content":"团队"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.353Z","data":{"content":"、"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.353Z","data":{"content":"边缘"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.398Z","data":{"content":"计算"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.399Z","data":{"content":"、"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.399Z","data":{"content":"快速"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.436Z","data":{"content":"原型"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.437Z","data":{"content":"、"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.437Z","data":{"content":"存量"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.437Z","data":{"content":" Comp"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.437Z","data":{"content":"ose"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.437Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.463Z","data":{"content":"用户"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.463Z","data":{"content":" |\n\n"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.464Z","data":{"content":"---\n\n"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.464Z","data":{"content":"##"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.464Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.488Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.488Z","data":{"content":"关键"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.488Z","data":{"content":"数字"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.521Z","data":{"content":"\n\n"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.521Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.521Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.521Z","data":{"content":"指标"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.547Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.547Z","data":{"content":" K"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.547Z","data":{"content":"8"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.547Z","data":{"content":"s"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.547Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.605Z","data":{"content":" Nom"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.605Z","data":{"content":"ad"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.605Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.605Z","data":{"content":" Sw"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.605Z","data":{"content":"arm"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.617Z","data":{"content":" |\n"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.617Z","data":{"content":"|---|---"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.617Z","data":{"content":"|---|---"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.617Z","data":{"content":"|\n"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.617Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.617Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.617Z","data":{"content":"生产"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.633Z","data":{"content":"采纳"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.633Z","data":{"content":"率"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.633Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.633Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.633Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.664Z","data":{"content":"82"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.664Z","data":{"content":"%"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.664Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.664Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.664Z","data":{"content":" ~"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.694Z","data":{"content":"8"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.694Z","data":{"content":"%"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.717Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.717Z","data":{"content":" ~"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.717Z","data":{"content":"2"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.744Z","data":{"content":"."}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.745Z","data":{"content":"5"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.745Z","data":{"content":"%"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.745Z","data":{"content":" |\n"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.745Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.745Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.776Z","data":{"content":"3"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.776Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.776Z","data":{"content":"节点"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.802Z","data":{"content":"集群"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.802Z","data":{"content":" RAM"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.968Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.968Z","data":{"content":"开销"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.968Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.968Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.968Z","data":{"content":" ~"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.969Z","data":{"content":"6"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.969Z","data":{"content":"–"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.969Z","data":{"content":"8"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.969Z","data":{"content":" GB"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.969Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.969Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.969Z","data":{"content":"~"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.969Z","data":{"content":"300"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.969Z","data":{"content":"–"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.969Z","data":{"content":"500"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.973Z","data":{"content":" MB"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.973Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.973Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.973Z","data":{"content":" ~"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.973Z","data":{"content":"300"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.973Z","data":{"content":"–"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.973Z","data":{"content":"600"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.973Z","data":{"content":" MB"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.973Z","data":{"content":" |\n"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.973Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.973Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T05:59:26.985Z","data":{"content":"初次"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.021Z","data":{"content":"部署"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.049Z","data":{"content":"时间"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.049Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.049Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.049Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.067Z","data":{"content":"数"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.067Z","data":{"content":"小时"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.096Z","data":{"content":"~"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.120Z","data":{"content":"数"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.120Z","data":{"content":"天"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.121Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.121Z","data":{"content":" ~"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.148Z","data":{"content":"30"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.148Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.148Z","data":{"content":"分钟"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.149Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.149Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.149Z","data":{"content":"~"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.179Z","data":{"content":"1"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.180Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.180Z","data":{"content":"分钟"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.180Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.180Z","data":{"content":" |\n"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.180Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.204Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.204Z","data":{"content":"最大"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.233Z","data":{"content":"节点"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.233Z","data":{"content":"数"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.233Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.233Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.233Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.262Z","data":{"content":"5"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.262Z","data":{"content":","}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.262Z","data":{"content":"000"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.262Z","data":{"content":"+"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.262Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.263Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.289Z","data":{"content":"10"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.289Z","data":{"content":","}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.289Z","data":{"content":"000"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.289Z","data":{"content":"+"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.289Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.289Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.319Z","data":{"content":" ~"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.319Z","data":{"content":"1"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.319Z","data":{"content":","}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.319Z","data":{"content":"000"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.319Z","data":{"content":" |\n"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.319Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.347Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.347Z","data":{"content":"学习"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.347Z","data":{"content":"曲线"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.373Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.373Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.373Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.404Z","data":{"content":"陡"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.405Z","data":{"content":"峭"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.405Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.431Z","data":{"content":"月"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.459Z","data":{"content":"）"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.459Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.460Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.460Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.460Z","data":{"content":"中等"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.491Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.491Z","data":{"content":"天"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.525Z","data":{"content":"）"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.525Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.526Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.526Z","data":{"content":"平"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.550Z","data":{"content":"缓"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.551Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.551Z","data":{"content":"小时"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.551Z","data":{"content":"）"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.551Z","data":{"content":" |\n\n"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.551Z","data":{"content":"##"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.582Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.582Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.616Z","data":{"content":"我的"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.616Z","data":{"content":"建议"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.640Z","data":{"content":"\n\n"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.640Z","data":{"content":"-"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.640Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.640Z","data":{"content":"从"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.674Z","data":{"content":"零"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.674Z","data":{"content":"开始"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.698Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.723Z","data":{"content":"小"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.723Z","data":{"content":"团队"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.723Z","data":{"content":" →"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.751Z","data":{"content":" Nom"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.780Z","data":{"content":"ad"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.780Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.780Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.828Z","data":{"content":"H"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.828Z","data":{"content":"CL"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.855Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.855Z","data":{"content":"比"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.863Z","data":{"content":" Y"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.863Z","data":{"content":"AML"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.863Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.863Z","data":{"content":"友好"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.896Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.896Z","data":{"content":"资源"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.918Z","data":{"content":"开销"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.950Z","data":{"content":"低"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.950Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.950Z","data":{"content":"还能"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.979Z","data":{"content":"跑"}}
+{"type":"text","timestamp":"2026-07-03T05:59:27.979Z","data":{"content":"非"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.007Z","data":{"content":"容器"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.008Z","data":{"content":"负载"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.008Z","data":{"content":"）\n"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.008Z","data":{"content":"-"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.008Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.008Z","data":{"content":"已有"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.035Z","data":{"content":" Docker"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.035Z","data":{"content":" Comp"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.100Z","data":{"content":"ose"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.100Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.100Z","data":{"content":"工作"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.120Z","data":{"content":"流"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.120Z","data":{"content":" →"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.120Z","data":{"content":" Sw"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.120Z","data":{"content":"arm"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.120Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.150Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.150Z","data":{"content":"迁移"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.233Z","data":{"content":"成本"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.233Z","data":{"content":"几乎"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.233Z","data":{"content":"为零"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.233Z","data":{"content":"）\n"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.233Z","data":{"content":"-"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.233Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.233Z","data":{"content":"玩"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.262Z","data":{"content":"大的"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.353Z","data":{"content":" /"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.354Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.354Z","data":{"content":"进"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.354Z","data":{"content":"大"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.354Z","data":{"content":"厂"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.354Z","data":{"content":" /"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.368Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.368Z","data":{"content":"搞"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.399Z","data":{"content":" AI"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.399Z","data":{"content":" →"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.399Z","data":{"content":" Kubernetes"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.433Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.433Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.433Z","data":{"content":"无可"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.469Z","data":{"content":"争议"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.469Z","data":{"content":"的"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.521Z","data":{"content":"行业"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.521Z","data":{"content":"标准"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.524Z","data":{"content":"）\n"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.524Z","data":{"content":"-"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.524Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.524Z","data":{"content":"纯"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.550Z","data":{"content":"纯"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.614Z","data":{"content":"想"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.621Z","data":{"content":"省"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.621Z","data":{"content":"事"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.633Z","data":{"content":" →"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.633Z","data":{"content":" Docker"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.662Z","data":{"content":" Sw"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.662Z","data":{"content":"arm"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.662Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.662Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.662Z","data":{"content":"`"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.696Z","data":{"content":"docker"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.696Z","data":{"content":" swarm"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.696Z","data":{"content":" init"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.696Z","data":{"content":"`"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.696Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.719Z","data":{"content":"5"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.719Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.719Z","data":{"content":"秒"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.750Z","data":{"content":"搞定"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.930Z","data":{"content":"）\n\n"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.930Z","data":{"content":"报告"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.930Z","data":{"content":"详细"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.935Z","data":{"content":"覆盖"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.938Z","data":{"content":"了"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.938Z","data":{"content":"："}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.939Z","data":{"content":"基本"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.959Z","data":{"content":"档案"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.959Z","data":{"content":"、"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.960Z","data":{"content":"架构"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.960Z","data":{"content":"对比"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.980Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T05:59:28.997Z","data":{"content":"含"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.022Z","data":{"content":" ASCII"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.022Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.022Z","data":{"content":"架构"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.037Z","data":{"content":"图"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.037Z","data":{"content":"）、"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.037Z","data":{"content":"完整"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.054Z","data":{"content":"功能"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.054Z","data":{"content":"矩阵"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.054Z","data":{"content":"表"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.054Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.054Z","data":{"content":"20"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.087Z","data":{"content":"+"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.087Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.087Z","data":{"content":"维度"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.087Z","data":{"content":"）、"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.087Z","data":{"content":"性能"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.087Z","data":{"content":"与"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.090Z","data":{"content":"资源"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.090Z","data":{"content":"开销"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.090Z","data":{"content":"数据"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.161Z","data":{"content":"、"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.161Z","data":{"content":"学习"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.166Z","data":{"content":"曲线"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.166Z","data":{"content":"量化"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.188Z","data":{"content":"、"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.189Z","data":{"content":"生态"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.215Z","data":{"content":"工具"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.232Z","data":{"content":"链"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.233Z","data":{"content":"、"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.233Z","data":{"content":"安全"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.233Z","data":{"content":"合规"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.262Z","data":{"content":"、"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.296Z","data":{"content":"成本"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.296Z","data":{"content":"分析"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.324Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.324Z","data":{"content":"含"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.359Z","data":{"content":"托管"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.511Z","data":{"content":"服务"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.553Z","data":{"content":"定价"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.590Z","data":{"content":"）、"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.590Z","data":{"content":"场景"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.590Z","data":{"content":"推荐"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.622Z","data":{"content":"矩阵"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.622Z","data":{"content":"、"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.622Z","data":{"content":"决策"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.663Z","data":{"content":"流程图"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.663Z","data":{"content":"、"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.663Z","data":{"content":"以及"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.663Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.694Z","data":{"content":"202"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.694Z","data":{"content":"6"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.694Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.694Z","data":{"content":"年"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.694Z","data":{"content":"趋势"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.694Z","data":{"content":"展望"}}
+{"type":"text","timestamp":"2026-07-03T05:59:29.710Z","data":{"content":"。"}}
+{"type":"done","timestamp":"2026-07-03T05:59:29.749Z","data":{"result":"。","toolCalls":10,"toolErrors":1,"turns":10,"tokens":53652,"cacheReadTokens":0,"cost":0,"durationMs":72440,"sessionId":"8e487783-af45-4d0e-bb1f-df81c6034573"}}

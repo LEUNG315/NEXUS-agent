@@ -1,0 +1,21 @@
+{"type":"start","timestamp":"2026-07-03T08:08:17.267Z","data":{"message":"全面对比 npm、pnpm、yarn、bun 四个包管理器的 2026 年现状。包含：基本档案、性能基准（安装速度/磁盘占用）、功能特性表、优缺点、场景推荐。","sessionId":null}}
+{"type":"tool-call","timestamp":"2026-07-03T08:08:19.546Z","data":{"name":"TodoWrite","args":{"todos":[{"subject":"全面对比 npm, pnpm, yarn, bun 四大包管理器","description":"基本档案 / 性能基准 / 功能特性 / 优缺点 / 场景推荐","status":"in-progress"}]}}}
+{"type":"tool-result","timestamp":"2026-07-03T08:08:19.553Z","data":{"output":"{\"todos\":[{\"id\":\"ce81c892-3371-4c31-b102-b46627f36002\",\"subject\":\"全面对比 npm, pnpm, yarn, bun 四大包管理器\",\"description\":\"基本档案 / 性能基准 / 功能特性 / 优缺点 / 场景推荐\",\"status\":\"in-progress\",\"createdAt\":\"2026-07-03T08:08:19.552Z\",\"updatedAt\":\"2026-07-03T08:08:19.552Z\"}],\"count\":1,\"byStatus\":{\"pending\":0,\"in_progress\":0,\"completed\":0}}","truncated":false}}
+{"type":"tool-call","timestamp":"2026-07-03T08:08:21.807Z","data":{"name":"web_fetch","args":{"url":"https://npmjs.org"}}}
+{"type":"tool-call","timestamp":"2026-07-03T08:08:21.807Z","data":{"name":"web_fetch","args":{"url":"https://pnpm.io"}}}
+{"type":"tool-call","timestamp":"2026-07-03T08:08:21.807Z","data":{"name":"web_fetch","args":{"url":"https://bun.sh"}}}
+{"type":"tool-call","timestamp":"2026-07-03T08:08:21.807Z","data":{"name":"web_fetch","args":{"url":"https://yarnpkg.com"}}}
+{"type":"tool-result","timestamp":"2026-07-03T08:08:21.808Z","data":{"error":"Tool not found: web_fetch","errorCode":"NOT_FOUND"}}
+{"type":"tool-result","timestamp":"2026-07-03T08:08:21.809Z","data":{"error":"Tool not found: web_fetch","errorCode":"NOT_FOUND"}}
+{"type":"tool-result","timestamp":"2026-07-03T08:08:21.809Z","data":{"error":"Tool not found: web_fetch","errorCode":"NOT_FOUND"}}
+{"type":"tool-result","timestamp":"2026-07-03T08:08:21.809Z","data":{"error":"Tool not found: web_fetch","errorCode":"NOT_FOUND"}}
+{"type":"tool-call","timestamp":"2026-07-03T08:08:25.445Z","data":{"name":"web_fetch","args":{"url":"https://github.com/npm/cli/releases"}}}
+{"type":"tool-call","timestamp":"2026-07-03T08:08:25.445Z","data":{"name":"web_fetch","args":{"url":"https://github.com/pnpm/pnpm/releases"}}}
+{"type":"tool-call","timestamp":"2026-07-03T08:08:25.445Z","data":{"name":"web_fetch","args":{"url":"https://github.com/oven-sh/bun/releases"}}}
+{"type":"tool-call","timestamp":"2026-07-03T08:08:25.445Z","data":{"name":"web_fetch","args":{"url":"https://github.com/yarnpkg/berry/releases"}}}
+{"type":"status","timestamp":"2026-07-03T08:08:25.446Z","data":{"msg":"Tool execution degraded: 4/4 tools failed this round.","errorCount":4,"totalCount":4}}
+{"type":"tool-result","timestamp":"2026-07-03T08:08:25.446Z","data":{"error":"Tool not found: web_fetch","errorCode":"NOT_FOUND"}}
+{"type":"tool-result","timestamp":"2026-07-03T08:08:25.446Z","data":{"error":"Tool not found: web_fetch","errorCode":"NOT_FOUND"}}
+{"type":"tool-result","timestamp":"2026-07-03T08:08:25.446Z","data":{"error":"Tool not found: web_fetch","errorCode":"NOT_FOUND"}}
+{"type":"tool-result","timestamp":"2026-07-03T08:08:25.446Z","data":{"error":"Tool not found: web_fetch","errorCode":"NOT_FOUND"}}
+{"type":"error","timestamp":"2026-07-03T08:08:25.447Z","data":{"error":"All 4 tool call(s) failed again after retry. Last error: Tool not found: web_fetch","code":"ENGINE_MAX_RETRIES_EXCEEDED","recoverable":false}}

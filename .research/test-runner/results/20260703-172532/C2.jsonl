@@ -1,0 +1,2 @@
+{"type":"start","timestamp":"2026-07-03T09:26:04.331Z","data":{"message":"比较 PostgreSQL 和 MySQL 在 2026 年的现状。至少包含：基本档案表、性能对比表、功能特性对比表、适用场景推荐表。","sessionId":null}}
+{"type":"error","timestamp":"2026-07-03T09:26:35.291Z","data":{"error":"All 3 retries exhausted","code":"PROVIDER_API_ERROR","recoverable":false}}

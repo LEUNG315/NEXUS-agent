@@ -1,0 +1,2 @@
+{"type":"start","timestamp":"2026-07-03T09:18:36.670Z","data":{"message":"创建一个自定义 React Hook src/hooks/useLocalStorage.ts。支持泛型 <T>，接受 key 和 initialValue 参数，返回 [value, setValue] 元组。setValue 时同时更新 state 和 localStorage。","sessionId":null}}
+{"type":"error","timestamp":"2026-07-03T09:19:07.408Z","data":{"error":"All 3 retries exhausted","code":"PROVIDER_API_ERROR","recoverable":false}}

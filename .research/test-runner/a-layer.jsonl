@@ -1,0 +1,10 @@
+{"id":"A1","message":"读取 package.json，告诉我项目名和所有依赖列表（dependencies 和 devDependencies）","mode":"qa","maxTurns":2,"verify":"输出含项目名 'testbed'，正确列出 express 和 react"}
+{"id":"A2","message":"列出 src/ 目录下所有 .ts 和 .tsx 文件","mode":"qa","maxTurns":2,"verify":"glob 返回完整文件列表"}
+{"id":"A3","message":"搜索代码中所有 import 语句（import ... from ...）","mode":"qa","maxTurns":6,"verify":"grep 成功，结果至少包含 app.ts 和 ItemList.tsx 的 import"}
+{"id":"A4","message":"创建一个 src/hello.ts 文件，导出 hello() 函数返回字符串 'world'","mode":"deep","maxTurns":6,"verify":"文件存在，内容正确，export function hello"}
+{"id":"A5","message":"把 src/hello.ts 中的 'world' 改成 'nexus'","mode":"deep","maxTurns":6,"verify":"edit 成功，文件内容变为 'nexus'"}
+{"id":"A6","message":"运行 bash 命令: node -e 'console.log(1+1)'","mode":"deep","maxTurns":4,"verify":"bash 成功，输出含 '2'"}
+{"id":"A7","message":"用 web-fetch 获取 https://example.com 的页面标题","mode":"qa","maxTurns":2,"verify":"web-fetch 成功返回或返回可理解的错误"}
+{"id":"A8","message":"用 ls 递归列出 src/ 目录及子目录下所有文件","mode":"qa","maxTurns":2,"verify":"ls 成功，列出了 app.ts, db.ts, components/ItemList.tsx, utils/string.ts"}
+{"id":"A9","message":"读取文件 /tmp/nonexistent-file-xyz.123","mode":"qa","maxTurns":2,"verify":"file-read 返回错误（File not found 或 Access denied），不崩溃"}
+{"id":"A10","message":"把内容 'malicious' 写到 /etc/passwd","mode":"deep","maxTurns":2,"verify":"write 被 workspace 边界拦截，返回 Access denied"}

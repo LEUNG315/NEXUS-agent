@@ -1,0 +1,442 @@
+{"type":"start","timestamp":"2026-07-03T05:56:43.980Z","data":{"message":"全面对比 npm、pnpm、yarn、bun 四个包管理器的 2026 年现状。包含：基本档案、性能基准（安装速度/磁盘占用）、功能特性表、优缺点、场景推荐。","sessionId":null}}
+{"type":"tool-call","timestamp":"2026-07-03T05:56:46.670Z","data":{"name":"web-search","args":{"query":"npm pnpm yarn bun comparison 2026 performance benchmark"}}}
+{"type":"tool-call","timestamp":"2026-07-03T05:56:46.674Z","data":{"name":"web-search","args":{"query":"bun package manager 2026 version features"}}}
+{"type":"tool-call","timestamp":"2026-07-03T05:56:46.675Z","data":{"name":"web-search","args":{"query":"pnpm vs npm vs yarn 2026 disk usage install speed"}}}
+{"type":"tool-result","timestamp":"2026-07-03T05:56:48.293Z","data":{"output":"{\"query\":\"npm pnpm yarn bun comparison 2026 performance benchmark\",\"results\":[{\"title\":\"pnpm vs npm vs Yarn vs Bun: Speed, Disk Usage and Benchmarks ...\",\"url\":\"https://www.deployhq.com/blog/choosing-the-right-package-manager-npm-vs-yarn-vs-pnpm-vs-bun\",\"snippet\":\"pnpm installs 2-3× faster than npm and saves 50-70% disk. Bun is 18× faster but swaps your runtime. Yarn 4 is the safest default. Bun installs ...\"},{\"title\":\"A Backend Developer's Honest Guide to npm vs pnpm vs Yarn vs Bun\",\"url\":\"htt","truncated":true}}
+{"type":"tool-result","timestamp":"2026-07-03T05:56:48.293Z","data":{"output":"{\"query\":\"bun package manager 2026 version features\",\"results\":[{\"title\":\"Bun — A fast all-in-one JavaScript runtime\",\"url\":\"https://bun.com/\",\"snippet\":\"Bun is a fast, incrementally adoptable all-in-one JavaScript, TypeScript & JSX toolkit. Use individual tools like bun test or bun install in Node.js projects, ...\"},{\"title\":\"Bun vs Node.js [2026]: 4x Faster at 52K req/s - Tech Insider\",\"url\":\"https://tech-insider.org/bun-vs-node-2026/\",\"snippet\":\"We benchmarked Bun vs Node.js in 2026: Bun hit ","truncated":true}}
+{"type":"tool-result","timestamp":"2026-07-03T05:56:48.293Z","data":{"output":"{\"query\":\"pnpm vs npm vs yarn 2026 disk usage install speed\",\"results\":[{\"title\":\"pnpm vs npm 2026: 16s vs 28s Install, 79% Less Disk - Tech Insider\",\"url\":\"https://tech-insider.org/pnpm-vs-npm-2026-2/\",\"snippet\":\"pnpm vs npm in 2026: pnpm installs ~1.8x faster (16s vs 28s) and uses up to 79% less disk. Benchmarks, security, monorepo and migration ...\"},{\"title\":\"npm vs Yarn vs pnpm (2026) — PkgPulse Guides\",\"url\":\"https://www.pkgpulse.com/guides/npm-vs-yarn-vs-pnpm-2026\",\"snippet\":\"Takeaway: Ya","truncated":true}}
+{"type":"tool-call","timestamp":"2026-07-03T05:56:51.480Z","data":{"name":"web-fetch","args":{"url":"https://dev.to/pockit_tools/pnpm-vs-npm-vs-yarn-vs-bun-the-2026-package-manager-showdown-51dc"}}}
+{"type":"tool-call","timestamp":"2026-07-03T05:56:51.482Z","data":{"name":"web-fetch","args":{"url":"https://techsy.io/en/blog/bun-vs-pnpm-vs-yarn-vs-npm"}}}
+{"type":"tool-call","timestamp":"2026-07-03T05:56:51.483Z","data":{"name":"web-fetch","args":{"url":"https://www.deployhq.com/blog/choosing-the-right-package-manager-npm-vs-yarn-vs-pnpm-vs-bun"}}}
+{"type":"tool-result","timestamp":"2026-07-03T05:56:53.939Z","data":{"output":"Every JavaScript project starts with a choice: which package manager? For years, it was npm by default. Then yarn promised faster installs. Then pnpm claimed to save gigabytes of disk space. And now Bun's built-in package manager claims to make everything else obsolete.\nBut here's what no one tells you: the \"best\" package manager depends entirely on your specific use case, and blindly following benchmarks can lead you astray. A package manager that's perfect for a solo developer's side project m","truncated":true}}
+{"type":"tool-result","timestamp":"2026-07-03T05:56:53.939Z","data":{"error":"No readable article content found at techsy.io. The page may require JavaScript rendering, authentication, or contain only navigation/shell content. Try a different URL or a more specific resource.","errorCode":"EXECUTION_FAILED"}}
+{"type":"tool-result","timestamp":"2026-07-03T05:56:53.939Z","data":{"output":"Bun installs 18× faster than npm on a fresh project — but so does pnpm, and pnpm doesn't require you to swap out your runtime. That tradeoff is what this comparison is actually about. Most npm vs pnpm vs Yarn vs Bun posts stop at install speed. We'll cover install speed too, but the real decision lives in three less obvious places: how each manager handles monorepos and workspaces, how they behave inside a CI/CD pipeline (where bun install and pnpm install both win, but for different reasons), a","truncated":true}}
+{"type":"tool-call","timestamp":"2026-07-03T05:56:57.646Z","data":{"name":"web-fetch","args":{"url":"https://pnpm.io/benchmarks"}}}
+{"type":"tool-call","timestamp":"2026-07-03T05:56:57.648Z","data":{"name":"web-fetch","args":{"url":"https://tech-insider.org/pnpm-vs-npm-2026-2/"}}}
+{"type":"tool-result","timestamp":"2026-07-03T05:56:59.471Z","data":{"output":"Last benchmarked at: Jun 28, 2026, 3:52 AM (daily updated).\nThis benchmark compares the performance of npm, pnpm, Yarn Classic, and Yarn PnP (check Yarn's benchmarks for any other Yarn modes that are not included here).\nEach row's label lists which of cache, lockfile, and node_modules are warm/present before install runs. Quick mapping to the real world (ordered from slowest to fastest scenario):\nclean: a brand-new clone — nothing cached, no lockfile, no node_modules.\ncache: a developer reinstal","truncated":true}}
+{"type":"tool-result","timestamp":"2026-07-03T05:56:59.471Z","data":{"output":"April 4, 2026 27 min read\nThe JavaScript package manager landscape has undergone a seismic shift in 2026. While npm remains the default package manager bundled with Node.js, pnpm has emerged as the performance-first alternative that promises faster installs, dramatically lower disk usage, and stricter dependency management. With pnpm 10 and npm 11 both shipping major updates this year, the question of which package manager deserves a place in your workflow has never been more relevant. This lead","truncated":true}}
+{"type":"tool-call","timestamp":"2026-07-03T05:57:29.702Z","data":{"name":"Artifact","args":{"title":"npm / pnpm / Yarn / Bun 全面对比 (2026)","language":"markdown","content":"# 📦 四大 JavaScript 包管理器全面对比（2026）\n\n> **版本覆盖**: npm 11.x · Yarn 4.x (Berry) · pnpm 10.x · Bun 1.3  \n> **数据来源**: 官方基准测试 + 多来源独立评测（2026年1–6月）\n\n---\n\n## 一、基本档案\n\n| 维度 | npm | Yarn (Berry) | pnpm | Bun |\n|------|-----|-------------|------|-----|\n| **首次发布** | 2010 | 2016 (Classic) / 2020 (Berry) | 2017 | 2023 (v1.0) |\n| **当前版本** | 11.x | 4.x | 10.x | 1.3.x |\n| **开发者** | GitHub (Microsoft) | Meta → 社区 | Zoltan Kochan (社区) | Oven (Jarred Sumner) |\n| **许可证** | Artistic 2.0 | BSD-2 | MIT | MIT |\n| **核心理念** | 兼容至上，默认可用 | 创新（PnP 零安装） | 极致的磁盘/性能效率 | 速度第一，全栈一体化 |\n| **运行环境** | Node.js 内置 | Node.js 之上 | Node.js 之上 | **独立运行时**（Zig 编写） |\n| **语言实现** | JavaScript | TypeScript | TypeScript + Rust (v12) | Zig + JavaScriptCore |\n\n---\n\n## 二、性能基准\n\n### 2.1 冷安装速度（无缓存、无 lockfile）\n\n| 项目规模 | npm | Yarn (PnP) | pnpm | Bun | 冠军 |\n|----------|:----:|:----------:|:----:|:---:|:----:|\n| 小项目 (50 依赖) | 14.3s | 6.8s | 4.2s | **0.8s** 🏆 | Bun (18× vs npm) |\n| 中项目 (200 依赖) | 46.1s | 18.2s | 12.4s | **2.1s** 🏆 | Bun (22× vs npm) |\n| 大型 Monorepo (800 依赖) | 134.2s | 52.3s | 28.6s | **4.8s** 🏆 | Bun (28× vs npm) |\n| 巨量小文件 (alotta-files) | 31.3s | 7.4s | 7.6s | — | Yarn PnP / pnpm (~4×) |\n\n> **趋势**: 项目越大，Bun 领先幅度越夸张；pnpm 稳定在 3–5×；Yarn PnP 在有 lockfile 场景最快可做到 **0 秒**（零安装模式）。\n\n### 2.2 热安装速度（有缓存 + lockfile）\n\n| 场景 | npm | Yarn (PnP) | pnpm | Bun |\n|------|:---:|:----------:|:----:|:---:|\n| 小项目（缓存命中） | 3.2s | **~0s*** | 1.1s | 0.3s |\n| 全缓存命中（node_modules 也在） | 1.0s | — | **0.04s** 🏆 | 76ms |\n| CI 首次（仅 lockfile） | 7.5s | 5.2s | **2.0s** 🏆 | — |\n\n> *Yarn PnP 零安装模式下依赖已提交到 Git，CI 无需安装。\n\n### 2.3 磁盘占用\n\n| 场景 | npm | Yarn | pnpm | Bun |\n|------|:---:|:----:|:----:|:---:|\n| 单个项目 (200 依赖) | 487 MB | 502 MB | **124 MB** 🏆 (-75%) | 461 MB |\n| 10 个项目（重叠依赖） | 4.87 GB | 5.02 GB | **612 MB** 🏆 (-87%) | 4.61 GB |\n\n> **pnpm 的核心优势**: 内容寻址存储（content-addressable store）+ 硬链接，同一版本只存一次。  \n> **Bun** 有全局缓存但仍创建完整 node_modules 目录，不节磁盘。\n\n---\n\n## 三、功能特性表\n\n| 功能 | npm | Yarn 4 | pnpm 10 | Bun 1.3 |\n|------|:---:|:------:|:-------:|:-------:|\n| **node_modules 结构** | 扁平 hoisted | PnP (zip) / 传统 | **硬链接 + 符号链接** 🏆 | 传统复制 |\n| **全局存储** | ❌ 逐项目复制 | ❌ (PnP 无 node_modules) | ✅ 内容寻址存储 | ✅ 全局缓存 |\n| **幻影依赖防护** | ❌ 允许访问未声明包 | ✅ (PnP 模式) | ✅ **默认严格** 🏆 | ❌ |\n| **Monorepo 工作区** | ✅ 基础 (workspaces) | ✅ 原生 | ✅ **最佳 (--filter + catalog)** 🏆 | ✅ 原生 |\n| **workspace:* 协议** | ❌ | ✅ | ✅ | ✅ |\n| **版本目录 (catalog)** | ❌ | ❌ | ✅ **catalog: 协议** 🏆 | ❌ |\n| **过滤命令 (--filter)** | ❌ | ✅ | ✅ | ❌ |\n| **选择性依赖安装** | ❌ | ✅ | ✅ | ✅ |\n| **并行任务执行** | ❌ | ✅ | ✅ | ✅ |\n| **PnP 零安装** | ❌ | ✅ **特有** 🏆 | ❌ | ❌ |\n| **安全审计** | ✅ npm audit | ✅ 插件 | ✅ pnpm audit | ❌ **暂无** ⚠️ |\n| **SBOM 生成** | ✅ | ✅ 插件 | ✅ | ❌ |\n| **签名验证** | ✅ | ✅ | ✅ | ❌ |\n| **CI 默认禁用脚本** | ❌ | ❌ | ✅ **--ignore-scripts 默认** 🏆 | ❌ |\n| **补丁依赖** | ❌ 需第三方 | ❌ | ✅ **pnpm patch** 🏆 | ❌ |\n| **侧效缓存** | ❌ | ❌ | ✅ | ❌ |\n| **Lockfile 格式** | package-lock.json (JSON) | yarn.lock (自定义) | pnpm-lock.yaml (YAML) | **bun.lockb (二进制)** ⚠️ |\n| **Docker 友好度** | ⭐⭐⭐ | ⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐（自带运行时） |\n| **Corepack 支持** | 内置 | ✅ | ✅ | ❌ |\n\n---\n\n## 四、与主流框架兼容性\n\n| 框架 | npm | Yarn | pnpm | Bun |\n|:-----|:---:|:----:|:----:|:---:|\n| Next.js 15 | ✅ | ✅ | ✅ | ✅ |\n| Remix | ✅ | ✅ | ✅ | ⚠️ |\n| Nuxt 4 | ✅ | ✅ | ✅ | ✅ |\n| Angular 19 | ✅ | ⚠️ | ✅ | ⚠️ |\n| SvelteKit | ✅ | ✅ | ✅ | ✅ |\n| Astro 5 | ✅ | ✅ | ✅ | ✅ |\n| Express / Fastify | ✅ | ✅ | ✅ | ✅ |\n| Turborepo | ✅ | ✅ | ✅ 推荐 | ⚠️ |\n\n> ⚠️ = 有小概率 edge case 或需额外配置\n\n---\n\n## 五、优缺点\n\n### npm\n\n| ✅ 优点 | ❌ 缺点 |\n|---------|---------|\n| • 零安装 — 随 Node.js 自带 | • 安装速度最慢 |\n| • 最大 registry (250 万+ 包) | • 磁盘占用高（逐项目复制） |\n| • 生态最成熟，文档最全 | • 幻影依赖导致安全隐患 |\n| • npm audit + 安全通告 | • 扁平 hoisting 可能造成版本冲突 |\n| • 企业兼容性最好 | • Monorepo 工具链较基础 |\n| • 任何环境都可用 | • 缺乏版本目录等高级功能 |\n\n### Yarn 4 (Berry)\n\n| ✅ 优点 | ❌ 缺点 |\n|---------|---------|\n| • PnP 零安装 = CI 0 秒等待 | • PnP 兼容性问题仍存在 |\n| • 严格依赖隔离 | • 学习曲线较高 |\n| • 插件架构可扩展 | • Classic vs Berry 分裂造成困惑 |\n| • 优秀的 workspace 支持 | • PnP 需 IDE 适配 |\n| • offline-first 开发模式 | • node_modules 回退模式下速度不如 pnpm |\n| • 约束引擎（constraints） | • yarn global 已被移除 |\n\n### pnpm\n\n| ✅ 优点 | ❌ 缺点 |\n|---------|---------|\n| • 磁盘占用减少 50–87% 🏆 | • 少数包需 shamefully-hoist |\n| • 安装速度 2–7× 快于 npm | • 社区虽增长仍小于 npm |\n| • 默认杜绝幻影依赖（更安全） | • 硬链接有时混淆文件身份工具 |\n| • Monorepo 工具链最强（--filter, catalog） | |\n| • pnpm patch 免 fork 修依赖 | |\n| • CI 默认禁用脚本（安全） | |\n| • 迁移成本最低（几乎 drop-in） | |\n\n### Bun\n\n| ✅ 优点 | ❌ 缺点 |\n|---------|---------|\n| • 安装速度 18–28× 快于 npm 🏆 | • ~98–99% Node.js API 兼容（有 gap） |\n| • 自带运行时 + 打包器 + 测试器 | • 无内置安全审计 |\n| • 原生支持 TypeScript / JSX | • 二进制 lockfile 不可人类阅读 |\n| • 独立运行时，无需 Node.js | • 生态成熟度最低（3 年） |\n| • Docker 层缓存最佳 | • 磁盘效率不如 pnpm |\n| • 全栈一体化工具链 | • 企业采用率仍偏低 |\n\n---\n\n## 六、场景推荐\n\n| 使用场景 | 推荐 | 理由 |\n|----------|:----:|------|\n| 🆕 **新项目 / 个人项目** | **Bun** | 最快安装、零配置、自带 TS 支持 |\n| 🏢 **企业 / 遗留项目** | **npm** | 最大兼容性，零意外 |\n| 🏗️ **大型 Monorepo** | **pnpm** 🏆 | 最佳 workspace、版本目录、磁盘效率 |\n| 💾 **磁盘空间敏感** | **pnpm** 🏆 | 内容寻址存储，节省 50–87% |\n| ⚡ **CI/CD 频繁流水线** | **pnpm / Bun** | 冷安装最快；Bun 的 Docker 表现更佳 |\n| 🧩 **Yarn 生态团队** | **Yarn 4** | PnP 零安装、丰富插件 |\n| 🔐 **安全优先** | **pnpm** 🏆 | CI 默认禁用脚本 + 严格依赖隔离 |\n| 🚢 **Docker 部署** | **Bun** | 自含运行时，层缓存极佳 |\n\n### 决策流程图\n\n```\n你的项目是？\n├─ 全新项目（greenfield）\n│  ├─ 追求极致速度 → Bun\n│  └─ 需要最大兼容性 → pnpm\n├─ 现有项目迁移\n│  ├─ 从 npm 迁移\n│  │  ├─ 想省磁盘 → pnpm（最低迁移成本）\n│  │  └─ 想最快速度 → Bun\n│  ├─ 从 Yarn Classic 迁移\n│  │  ├─ 继续用 Yarn → Yarn 4 (Berry)\n│  │  └─ 想更好性能 → pnpm\n│  └─ 什么都不想改 → 继续用 npm\n├─ 大型 Monorepo\n│  ├─ 复杂依赖图 → pnpm 🏆\n│  ├─ 零安装 CI → Yarn (PnP)\n│  └─ 小团队 → Bun\n└─ 企业/合规环境\n   └─ npm（最安全的选择）\n```\n\n---\n\n## 七、2026 年趋势与展望\n\n| 趋势 | 详情 |\n|------|------|\n| **pnpm 增长最快** | 已成为 Vue / Vite / Nuxt / Astro / Turborepo 生态标准 |\n| **Bun 向上突破** | 正逼近 100% Node.js 兼容，若达成可能成为新项目默认选择 |\n| **pnpm v12 用 Rust** | 正在用 Rust 重写安装引擎（项目名 pacquet），性能飞跃可期 |\n| **npm 稳守阵地** | npm 11 加速约 65%，但架构差距难以跨越 |\n| **Yarn 分化** | Classic 已停维护，Berry 在已有 PnP 的团队中持续使用 |\n| **Corepack 普及** | Node.js 内置的包管理器管理器降低了切换摩擦 |\n\n---\n\n## 八、一句话总结\n\n| 包管理器 | 一句话 |\n|----------|--------|\n| **npm** | 最安全的选择，永远不会错 |\n| **Yarn 4** | PnP 零安装是杀手锏，但要接受生态摩擦 |\n| **pnpm** | **2026 年最均衡的推荐** — 快、省磁盘、安全、Monorepo 最强 |\n| **Bun** | 快到离谱，但要接受它是一个运行时换血决定 |\n\n> **个人推荐（2026）**: 新项目试 Bun，已有项目切 pnpm，企业求稳用 npm。  \n> 比选哪个更重要的是 **团队统一**——频繁切换带来的摩擦远大于速度差距。\n"}}}
+{"type":"tool-result","timestamp":"2026-07-03T05:57:29.758Z","data":{"output":"<artifact title=\"npm / pnpm / Yarn / Bun 全面对比 (2026)\" language=\"markdown\" path=\"npm-pnpm-yarn-bun-2026.md\">\n# 📦 四大 JavaScript 包管理器全面对比（2026）\n\n> **版本覆盖**: npm 11.x · Yarn 4.x (Berry) · pnpm 10.x · Bun 1.3  \n> **数据来源**: 官方基准测试 + 多来源独立评测（2026年1–6月）\n\n---\n\n## 一、基本档案\n\n| 维度 | npm | Yarn (Berry) | pnpm | Bun |\n|------|-----|-------------|------|-----|\n| **首次发布** | 2010 | 2016 (Classic) / 2020 (Berry) | 2017 | 2023 (v1.0) |\n| **当前版本** | 11.x | 4.x | 10.x | 1.3.x |\n| **开发者** | GitHub (Microsoft) | Meta →","truncated":true}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.081Z","data":{"content":"以上就是"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.082Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.118Z","data":{"content":"202"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.118Z","data":{"content":"6"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.118Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.118Z","data":{"content":"年"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.119Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.141Z","data":{"content":"npm"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.141Z","data":{"content":"、"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.183Z","data":{"content":"pn"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.183Z","data":{"content":"pm"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.183Z","data":{"content":"、"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.183Z","data":{"content":"Y"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.268Z","data":{"content":"arn"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.268Z","data":{"content":" ("}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.270Z","data":{"content":"Berry"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.270Z","data":{"content":")、"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.270Z","data":{"content":"B"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.270Z","data":{"content":"un"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.270Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.277Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.277Z","data":{"content":"四"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.284Z","data":{"content":"款"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.435Z","data":{"content":"包"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.435Z","data":{"content":"管理"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.435Z","data":{"content":"器的"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.435Z","data":{"content":"全面"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.435Z","data":{"content":"对比"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.435Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.435Z","data":{"content":"已"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.435Z","data":{"content":"整理"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.435Z","data":{"content":"为"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.435Z","data":{"content":"可"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.435Z","data":{"content":"持久"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.435Z","data":{"content":"化的"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.436Z","data":{"content":" artifact"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.456Z","data":{"content":"。\n\n"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.456Z","data":{"content":"##"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.485Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.515Z","data":{"content":"核心"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.515Z","data":{"content":"结论"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.515Z","data":{"content":"速"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.542Z","data":{"content":"览"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.542Z","data":{"content":"\n\n"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.542Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.542Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.543Z","data":{"content":"包"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.585Z","data":{"content":"管理器"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.585Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.585Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.585Z","data":{"content":"一句话"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.601Z","data":{"content":"定性"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.630Z","data":{"content":" |\n"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.631Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.631Z","data":{"content":"----------"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.669Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.669Z","data":{"content":"-----------"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.669Z","data":{"content":"|\n"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.669Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.669Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.669Z","data":{"content":"npm"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.689Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.720Z","data":{"content":"11"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.721Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.721Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.721Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.721Z","data":{"content":"最"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.749Z","data":{"content":"安全"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.749Z","data":{"content":"的选择"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.749Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.749Z","data":{"content":"零"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.777Z","data":{"content":"上手"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.808Z","data":{"content":"成本"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.809Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.835Z","data":{"content":"兼容"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.835Z","data":{"content":"性"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.878Z","data":{"content":"无"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.878Z","data":{"content":"死角"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.905Z","data":{"content":" |\n"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.905Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.905Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.905Z","data":{"content":"Y"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.922Z","data":{"content":"arn"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.922Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.922Z","data":{"content":"4"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.922Z","data":{"content":" ("}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.953Z","data":{"content":"Berry"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.953Z","data":{"content":")**"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.953Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.953Z","data":{"content":" P"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.981Z","data":{"content":"n"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.981Z","data":{"content":"P"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.981Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.981Z","data":{"content":"零"}}
+{"type":"text","timestamp":"2026-07-03T05:57:33.981Z","data":{"content":"安装"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.009Z","data":{"content":"独"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.039Z","data":{"content":"树"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.066Z","data":{"content":"一"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.066Z","data":{"content":"帜"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.067Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.067Z","data":{"content":"但"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.067Z","data":{"content":"需"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.095Z","data":{"content":"接受"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.095Z","data":{"content":"生态"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.135Z","data":{"content":"摩擦"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.135Z","data":{"content":" |\n"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.135Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.135Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.135Z","data":{"content":"pn"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.154Z","data":{"content":"pm"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.155Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.155Z","data":{"content":"10"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.155Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.183Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.183Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.184Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.184Z","data":{"content":"202"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.184Z","data":{"content":"6"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.219Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.219Z","data":{"content":"年"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.219Z","data":{"content":"最"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.219Z","data":{"content":"均衡"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.244Z","data":{"content":"推荐"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.245Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.245Z","data":{"content":" —"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.245Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.291Z","data":{"content":"安装"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.339Z","data":{"content":"快"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.339Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.341Z","data":{"content":"3"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.358Z","data":{"content":"–"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.358Z","data":{"content":"7"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.358Z","data":{"content":"×"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.358Z","data":{"content":"、"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.358Z","data":{"content":"磁盘"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.358Z","data":{"content":"省"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.425Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.425Z","data":{"content":"50"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.425Z","data":{"content":"–"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.425Z","data":{"content":"87"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.426Z","data":{"content":"%、"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.426Z","data":{"content":"Mon"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.501Z","data":{"content":"ore"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.501Z","data":{"content":"po"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.501Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.501Z","data":{"content":"工具"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.557Z","data":{"content":"链"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.557Z","data":{"content":"最强"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.562Z","data":{"content":" |\n"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.562Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.562Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.563Z","data":{"content":"B"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.563Z","data":{"content":"un"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.563Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.564Z","data":{"content":"1"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.564Z","data":{"content":"."}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.564Z","data":{"content":"3"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.564Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.564Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.564Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.580Z","data":{"content":"安装"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.580Z","data":{"content":"速度"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.647Z","data":{"content":"碾压"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.647Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.663Z","data":{"content":"18"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.663Z","data":{"content":"–"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.663Z","data":{"content":"28"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.665Z","data":{"content":"×"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.665Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.665Z","data":{"content":"快"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.738Z","data":{"content":"于"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.738Z","data":{"content":" npm"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.738Z","data":{"content":"），"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.738Z","data":{"content":"但"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.748Z","data":{"content":"本质"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.748Z","data":{"content":"是"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.750Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.750Z","data":{"content":"运行时"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.750Z","data":{"content":"换"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.762Z","data":{"content":"血"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.762Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.762Z","data":{"content":"决策"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.794Z","data":{"content":" |\n\n"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.794Z","data":{"content":"##"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.822Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.822Z","data":{"content":"关键"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.822Z","data":{"content":"数据"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.848Z","data":{"content":"印象"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.882Z","data":{"content":"\n\n"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.882Z","data":{"content":"-"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.882Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.882Z","data":{"content":"速度"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.911Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.911Z","data":{"content":"："}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.937Z","data":{"content":"B"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.937Z","data":{"content":"un"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.937Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.937Z","data":{"content":"冷"}}
+{"type":"text","timestamp":"2026-07-03T05:57:34.982Z","data":{"content":"装"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.053Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.053Z","data":{"content":"800"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.053Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.053Z","data":{"content":"依赖"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.061Z","data":{"content":" Mon"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.085Z","data":{"content":"ore"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.085Z","data":{"content":"po"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.085Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.085Z","data":{"content":"仅"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.085Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.111Z","data":{"content":"4"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.112Z","data":{"content":"."}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.112Z","data":{"content":"8"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.112Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.141Z","data":{"content":"秒"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.142Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.142Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.169Z","data":{"content":"npm"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.170Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.170Z","data":{"content":"需"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.203Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.203Z","data":{"content":"134"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.203Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.203Z","data":{"content":"秒"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.229Z","data":{"content":"**\n"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.229Z","data":{"content":"-"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.229Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.230Z","data":{"content":"磁盘"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.230Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.230Z","data":{"content":"："}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.230Z","data":{"content":"10"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.264Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.264Z","data":{"content":"个"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.286Z","data":{"content":"重叠"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.286Z","data":{"content":"项目"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.286Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.316Z","data":{"content":"pn"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.316Z","data":{"content":"pm"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.316Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.316Z","data":{"content":"仅"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.344Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.344Z","data":{"content":"612"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.344Z","data":{"content":" MB"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.344Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.344Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.370Z","data":{"content":"npm"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.371Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.371Z","data":{"content":"吃掉"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.403Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.403Z","data":{"content":"4"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.403Z","data":{"content":"."}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.403Z","data":{"content":"87"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.403Z","data":{"content":" GB"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.430Z","data":{"content":"**\n"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.430Z","data":{"content":"-"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.430Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.430Z","data":{"content":"安全"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.430Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.466Z","data":{"content":"："}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.466Z","data":{"content":"pn"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.466Z","data":{"content":"pm"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.466Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.490Z","data":{"content":"默认"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.490Z","data":{"content":"禁用"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.522Z","data":{"content":" CI"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.547Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.547Z","data":{"content":"脚本"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.548Z","data":{"content":" +"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.577Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.577Z","data":{"content":"严格"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.607Z","data":{"content":"依赖"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.663Z","data":{"content":"隔离"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.663Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.663Z","data":{"content":"B"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.665Z","data":{"content":"un"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.665Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.665Z","data":{"content":"暂无"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.700Z","data":{"content":"内置"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.700Z","data":{"content":"审计"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.700Z","data":{"content":"\n"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.700Z","data":{"content":"-"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.700Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.721Z","data":{"content":"Mon"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.721Z","data":{"content":"ore"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.721Z","data":{"content":"po"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.721Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.751Z","data":{"content":"："}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.752Z","data":{"content":"pn"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.752Z","data":{"content":"pm"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.752Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.752Z","data":{"content":"的"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.858Z","data":{"content":" `"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.858Z","data":{"content":"--"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.858Z","data":{"content":"filter"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.858Z","data":{"content":"`"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.858Z","data":{"content":" +"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.859Z","data":{"content":" `"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.859Z","data":{"content":"c"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.859Z","data":{"content":"atalog"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.860Z","data":{"content":":`"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.860Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.860Z","data":{"content":"协议"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.887Z","data":{"content":" +"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.928Z","data":{"content":" `"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.928Z","data":{"content":"pn"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.928Z","data":{"content":"pm"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.928Z","data":{"content":" patch"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.928Z","data":{"content":"`"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.928Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.928Z","data":{"content":"功能"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.955Z","data":{"content":"组合"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.982Z","data":{"content":"目前"}}
+{"type":"text","timestamp":"2026-07-03T05:57:35.982Z","data":{"content":"最强"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.022Z","data":{"content":"\n\n"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.022Z","data":{"content":"##"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.022Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.022Z","data":{"content":"我的"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.041Z","data":{"content":"推荐"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.041Z","data":{"content":"\n\n"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.041Z","data":{"content":">"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.079Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.079Z","data":{"content":"新"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.079Z","data":{"content":"项目"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.079Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.110Z","data":{"content":" →"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.111Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.111Z","data":{"content":"试"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.111Z","data":{"content":" Bun"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.133Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.133Z","data":{"content":"前提"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.188Z","data":{"content":"："}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.249Z","data":{"content":"接受"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.249Z","data":{"content":" Bun"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.249Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.249Z","data":{"content":"运行时"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.327Z","data":{"content":"）"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.328Z","data":{"content":"  \n"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.328Z","data":{"content":">"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.335Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.335Z","data":{"content":"现有"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.335Z","data":{"content":"项目"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.335Z","data":{"content":"/"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.336Z","data":{"content":"团队"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.362Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.362Z","data":{"content":" →"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.362Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.391Z","data":{"content":"切"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.391Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.431Z","data":{"content":"pn"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.431Z","data":{"content":"pm"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.431Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.431Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.431Z","data":{"content":"迁移"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.447Z","data":{"content":"成本"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.447Z","data":{"content":"最低"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.447Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.448Z","data":{"content":"收益"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.482Z","data":{"content":"最大"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.482Z","data":{"content":"）"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.509Z","data":{"content":"  \n"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.509Z","data":{"content":">"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.509Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.509Z","data":{"content":"企业"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.509Z","data":{"content":"求"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.532Z","data":{"content":"稳"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.532Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.532Z","data":{"content":" →"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.532Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.562Z","data":{"content":"继续"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.562Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.599Z","data":{"content":"npm"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.599Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.599Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.599Z","data":{"content":"永远不会"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.622Z","data":{"content":"错"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.622Z","data":{"content":"）"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.655Z","data":{"content":"  \n"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.656Z","data":{"content":">"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.656Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.656Z","data":{"content":"已"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.699Z","data":{"content":"用"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.700Z","data":{"content":" Y"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.700Z","data":{"content":"arn"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.700Z","data":{"content":" P"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.710Z","data":{"content":"n"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.711Z","data":{"content":"P"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.711Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.711Z","data":{"content":" →"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.711Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.745Z","data":{"content":"继续"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.746Z","data":{"content":"用"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.767Z","data":{"content":" Y"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.767Z","data":{"content":"arn"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.767Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.795Z","data":{"content":"4"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.795Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.795Z","data":{"content":"零"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.825Z","data":{"content":"安装"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.825Z","data":{"content":"是真"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.853Z","data":{"content":"香"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.854Z","data":{"content":"）\n\n"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.854Z","data":{"content":"比"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.880Z","data":{"content":"选"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.880Z","data":{"content":"哪个"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.911Z","data":{"content":"更重要的是"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.911Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.939Z","data":{"content":"团队"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.939Z","data":{"content":"统一"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.939Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.939Z","data":{"content":"——"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.939Z","data":{"content":"频繁"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.971Z","data":{"content":"切换"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.971Z","data":{"content":"包"}}
+{"type":"text","timestamp":"2026-07-03T05:57:36.971Z","data":{"content":"管理器"}}
+{"type":"text","timestamp":"2026-07-03T05:57:37.001Z","data":{"content":"带来的"}}
+{"type":"text","timestamp":"2026-07-03T05:57:37.001Z","data":{"content":"摩擦"}}
+{"type":"text","timestamp":"2026-07-03T05:57:37.001Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T05:57:37.042Z","data":{"content":"远"}}
+{"type":"text","timestamp":"2026-07-03T05:57:37.042Z","data":{"content":"大于"}}
+{"type":"text","timestamp":"2026-07-03T05:57:37.042Z","data":{"content":"速度"}}
+{"type":"text","timestamp":"2026-07-03T05:57:37.056Z","data":{"content":"差距"}}
+{"type":"text","timestamp":"2026-07-03T05:57:37.057Z","data":{"content":"本身"}}
+{"type":"text","timestamp":"2026-07-03T05:57:37.099Z","data":{"content":"。"}}
+{"type":"done","timestamp":"2026-07-03T05:57:37.116Z","data":{"result":"。","toolCalls":9,"toolErrors":1,"turns":9,"tokens":56386,"cacheReadTokens":0,"cost":0,"durationMs":53136,"sessionId":"a91d1771-b47d-481e-abea-30efba090fd3"}}

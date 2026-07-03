@@ -1,0 +1,2 @@
+{"type":"start","timestamp":"2026-07-03T09:28:40.569Z","data":{"message":"Kubernetes vs Nomad vs Docker Swarm 在 2026 年容器编排选型。含：基本档案、架构对比、功能矩阵表、性能开销、学习曲线、场景推荐。","sessionId":null}}
+{"type":"error","timestamp":"2026-07-03T09:29:11.489Z","data":{"error":"All 3 retries exhausted","code":"PROVIDER_API_ERROR","recoverable":false}}

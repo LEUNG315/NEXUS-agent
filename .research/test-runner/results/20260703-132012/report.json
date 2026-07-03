@@ -1,0 +1,13 @@
+[
+  {
+    "id": "C1",
+    "status": "FAIL",
+    "tokens": 0,
+    "cost": 0,
+    "elapsedS": 25,
+    "toolCalls": 8,
+    "errors": 1,
+    "mode": "qa",
+    "message": "给我一份今日 AI/LLM 行业简报（2026年7月）。覆盖：主要公司动态（OpenAI/Anthropic/Google/Meta）、模型发布、政策监管、开源社区。至少4个章节，末尾列出 Sources。"
+  }
+]

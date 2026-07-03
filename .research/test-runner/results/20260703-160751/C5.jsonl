@@ -1,0 +1,1047 @@
+{"type":"start","timestamp":"2026-07-03T08:08:25.892Z","data":{"message":"用中文解释分布式系统中的 CAP 理论。包含：定义、三个属性的含义、为什么不能三者兼得、实际系统中的取舍案例（如 MongoDB/PostgreSQL/Etcd 各选择了哪两个）。用表格呈现。","sessionId":null}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.024Z","data":{"content":"##"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.024Z","data":{"content":" CAP"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.024Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.024Z","data":{"content":"理论"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.078Z","data":{"content":" —"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.078Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.078Z","data":{"content":"分布式"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.086Z","data":{"content":"系统的"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.086Z","data":{"content":"核心"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.111Z","data":{"content":"权衡"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.142Z","data":{"content":"\n\n"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.143Z","data":{"content":"###"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.143Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.143Z","data":{"content":"定义"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.205Z","data":{"content":"\n\n"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.205Z","data":{"content":"CAP"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.205Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.205Z","data":{"content":"定理"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.205Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.225Z","data":{"content":"又称"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.256Z","data":{"content":" Brewer"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.256Z","data":{"content":"'s"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.285Z","data":{"content":" Theorem"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.285Z","data":{"content":"）"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.285Z","data":{"content":"由"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.285Z","data":{"content":" Eric"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.460Z","data":{"content":" Brewer"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.460Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.460Z","data":{"content":"于"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.460Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.461Z","data":{"content":"200"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.461Z","data":{"content":"0"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.461Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.461Z","data":{"content":"年"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.461Z","data":{"content":"提出"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.461Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.462Z","data":{"content":"后被"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.462Z","data":{"content":" Lynch"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.503Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.503Z","data":{"content":"等人"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.503Z","data":{"content":"证明"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.503Z","data":{"content":"。"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.504Z","data":{"content":"它"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.504Z","data":{"content":"指出"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.504Z","data":{"content":"："}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.534Z","data":{"content":"一个"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.580Z","data":{"content":"分布式"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.580Z","data":{"content":"系统"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.580Z","data":{"content":"在"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.585Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.610Z","data":{"content":"一致性"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.610Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.646Z","data":{"content":"Cons"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.646Z","data":{"content":"istency"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.646Z","data":{"content":"）、"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.646Z","data":{"content":"可用"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.672Z","data":{"content":"性"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.672Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.672Z","data":{"content":"Availability"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.672Z","data":{"content":"）、"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.672Z","data":{"content":"分区"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.672Z","data":{"content":"容"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.707Z","data":{"content":"错"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.707Z","data":{"content":"性"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.707Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.707Z","data":{"content":"Part"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.707Z","data":{"content":"ition"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.707Z","data":{"content":" Tolerance"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.729Z","data":{"content":"）"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.729Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.729Z","data":{"content":"这三个"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.729Z","data":{"content":"属性"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.772Z","data":{"content":"中"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.772Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.772Z","data":{"content":"最多"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.806Z","data":{"content":"只能"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.806Z","data":{"content":"同时"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.806Z","data":{"content":"满足"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.806Z","data":{"content":"两个"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.820Z","data":{"content":"。\n\n"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.820Z","data":{"content":"这里的"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.851Z","data":{"content":"\""}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.851Z","data":{"content":"分布式"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.874Z","data":{"content":"系统"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.874Z","data":{"content":"\""}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.909Z","data":{"content":"指"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.909Z","data":{"content":"运行"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.938Z","data":{"content":"在网络"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.962Z","data":{"content":"上的"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.962Z","data":{"content":"多"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.991Z","data":{"content":"节点"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.991Z","data":{"content":"系统"}}
+{"type":"text","timestamp":"2026-07-03T08:08:28.991Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.022Z","data":{"content":"节点"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.052Z","data":{"content":"间"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.052Z","data":{"content":"通过网络"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.083Z","data":{"content":"通信"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.112Z","data":{"content":"。\n\n"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.112Z","data":{"content":"---\n\n"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.112Z","data":{"content":"###"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.112Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.112Z","data":{"content":"三个"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.140Z","data":{"content":"属性的"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.140Z","data":{"content":"含义"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.140Z","data":{"content":"\n\n"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.140Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.141Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.141Z","data":{"content":"属性"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.170Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.170Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.170Z","data":{"content":"含义"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.170Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.170Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.170Z","data":{"content":"通俗"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.200Z","data":{"content":"理解"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.200Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.228Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.228Z","data":{"content":"违反"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.265Z","data":{"content":"时的"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.266Z","data":{"content":"表现"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.289Z","data":{"content":" |\n"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.289Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.289Z","data":{"content":"------"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.290Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.290Z","data":{"content":"------"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.290Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.318Z","data":{"content":"---------"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.318Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.318Z","data":{"content":"------------"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.347Z","data":{"content":"|\n"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.347Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.347Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.347Z","data":{"content":"C"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.347Z","data":{"content":" —"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.376Z","data":{"content":" Consistency"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.377Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.377Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.377Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.377Z","data":{"content":"所有"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.406Z","data":{"content":"节点"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.406Z","data":{"content":"在同一"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.406Z","data":{"content":"时刻"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.437Z","data":{"content":"看到"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.437Z","data":{"content":"相同"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.437Z","data":{"content":"的数据"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.485Z","data":{"content":"。"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.504Z","data":{"content":"写"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.521Z","data":{"content":"操作"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.522Z","data":{"content":"完成后"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.548Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.549Z","data":{"content":"任何"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.580Z","data":{"content":"后续"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.580Z","data":{"content":"读"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.580Z","data":{"content":"操作"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.613Z","data":{"content":"都"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.613Z","data":{"content":"返回"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.613Z","data":{"content":"最新"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.655Z","data":{"content":"写入"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.673Z","data":{"content":"的值"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.673Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.674Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.674Z","data":{"content":"你在"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.699Z","data":{"content":" A"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.733Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.733Z","data":{"content":"节点"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.733Z","data":{"content":"写入"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.733Z","data":{"content":" `"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.759Z","data":{"content":"x"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.759Z","data":{"content":"="}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.790Z","data":{"content":"1"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.791Z","data":{"content":"`"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.791Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.791Z","data":{"content":"立即"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.816Z","data":{"content":"在"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.817Z","data":{"content":" B"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.817Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.817Z","data":{"content":"节点"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.817Z","data":{"content":"读"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.848Z","data":{"content":" `"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.876Z","data":{"content":"x"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.876Z","data":{"content":"`"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.876Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.876Z","data":{"content":"结果"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.912Z","data":{"content":"必须是"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.939Z","data":{"content":" `"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.939Z","data":{"content":"1"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.939Z","data":{"content":"`"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.939Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.971Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.971Z","data":{"content":"读到"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.992Z","data":{"content":"旧"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.992Z","data":{"content":"数据"}}
+{"type":"text","timestamp":"2026-07-03T08:08:29.992Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.027Z","data":{"content":"st"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.027Z","data":{"content":"ale"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.027Z","data":{"content":" read"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.111Z","data":{"content":"）"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.111Z","data":{"content":" |\n"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.111Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.111Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.111Z","data":{"content":"A"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.111Z","data":{"content":" —"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.112Z","data":{"content":" Availability"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.112Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.112Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.112Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.112Z","data":{"content":"每个"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.113Z","data":{"content":"请求"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.146Z","data":{"content":"都能"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.166Z","data":{"content":"收到"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.201Z","data":{"content":"一个"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.202Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.231Z","data":{"content":"非"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.231Z","data":{"content":"错误的"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.231Z","data":{"content":"响应"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.258Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.258Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.288Z","data":{"content":"不"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.288Z","data":{"content":"保证"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.319Z","data":{"content":"是最"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.346Z","data":{"content":"新"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.346Z","data":{"content":"数据"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.346Z","data":{"content":"）"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.346Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.387Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.387Z","data":{"content":"即使"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.407Z","data":{"content":"部分"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.407Z","data":{"content":"节点"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.440Z","data":{"content":"挂了"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.440Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.440Z","data":{"content":"系统"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.440Z","data":{"content":"仍"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.463Z","data":{"content":"能"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.464Z","data":{"content":"正常"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.492Z","data":{"content":"响应"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.520Z","data":{"content":"请求"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.520Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.552Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.553Z","data":{"content":"请求"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.582Z","data":{"content":"超"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.582Z","data":{"content":"时"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.583Z","data":{"content":"或"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.583Z","data":{"content":"返回"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.607Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.607Z","data":{"content":"5"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.607Z","data":{"content":"xx"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.607Z","data":{"content":" |\n"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.607Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.607Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.638Z","data":{"content":"P"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.639Z","data":{"content":" —"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.639Z","data":{"content":" Partition"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.639Z","data":{"content":" Tolerance"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.639Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.639Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.669Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.669Z","data":{"content":"系统"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.669Z","data":{"content":"在"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.695Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.723Z","data":{"content":"网络"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.723Z","data":{"content":"分区"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.723Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.723Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.758Z","data":{"content":"节点"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.758Z","data":{"content":"间"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.758Z","data":{"content":"通信"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.790Z","data":{"content":"中断"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.790Z","data":{"content":"）"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.791Z","data":{"content":"时"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.791Z","data":{"content":"仍"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.817Z","data":{"content":"能"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.817Z","data":{"content":"正常运行"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.817Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.817Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.817Z","data":{"content":"机房"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.843Z","data":{"content":"光纤"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.910Z","data":{"content":"断了"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.910Z","data":{"content":"、"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.910Z","data":{"content":"交换机"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.933Z","data":{"content":"挂了"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.964Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.964Z","data":{"content":"系统"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.993Z","data":{"content":"照样"}}
+{"type":"text","timestamp":"2026-07-03T08:08:30.993Z","data":{"content":"工作"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.023Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.023Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.023Z","data":{"content":"分区"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.051Z","data":{"content":"发生后"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.121Z","data":{"content":"系统"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.121Z","data":{"content":"完全"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.139Z","data":{"content":"不可"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.139Z","data":{"content":"用"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.140Z","data":{"content":" |\n\n"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.140Z","data":{"content":">"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.140Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.264Z","data":{"content":"网络"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.265Z","data":{"content":"分区"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.265Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.265Z","data":{"content":"是"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.265Z","data":{"content":"分布式"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.265Z","data":{"content":"系统的"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.265Z","data":{"content":"\""}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.265Z","data":{"content":"常态"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.304Z","data":{"content":"\""}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.304Z","data":{"content":"而非"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.352Z","data":{"content":"异常"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.352Z","data":{"content":"——"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.352Z","data":{"content":"丢"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.390Z","data":{"content":"包"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.390Z","data":{"content":"、"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.390Z","data":{"content":"延迟"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.413Z","data":{"content":"抖动"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.433Z","data":{"content":"、"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.433Z","data":{"content":"交换机"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.467Z","data":{"content":"故障"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.490Z","data":{"content":"都会"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.490Z","data":{"content":"导致"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.520Z","data":{"content":"节点"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.556Z","data":{"content":"间"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.556Z","data":{"content":"暂时"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.650Z","data":{"content":"失"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.650Z","data":{"content":"联"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.650Z","data":{"content":"。"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.650Z","data":{"content":"因此"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.650Z","data":{"content":" P"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.650Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.650Z","data":{"content":"通常"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.672Z","data":{"content":"被"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.672Z","data":{"content":"要求"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.699Z","data":{"content":"必须"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.734Z","data":{"content":"满足"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.734Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.734Z","data":{"content":"实际"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.758Z","data":{"content":"取舍"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.785Z","data":{"content":"变成了"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.814Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.814Z","data":{"content":"CP"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.848Z","data":{"content":" vs"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.848Z","data":{"content":" AP"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.886Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.886Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.903Z","data":{"content":"的二"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.904Z","data":{"content":"选"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.904Z","data":{"content":"一"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.904Z","data":{"content":"。\n\n"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.904Z","data":{"content":"---\n\n"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.904Z","data":{"content":"###"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.953Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.953Z","data":{"content":"为什么"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.953Z","data":{"content":"不能"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.953Z","data":{"content":"三者"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.953Z","data":{"content":"兼"}}
+{"type":"text","timestamp":"2026-07-03T08:08:31.972Z","data":{"content":"得"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.001Z","data":{"content":"\n\n"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.001Z","data":{"content":"核心"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.038Z","data":{"content":"矛盾"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.052Z","data":{"content":"在于"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.052Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.052Z","data":{"content":"网络"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.079Z","data":{"content":"分区"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.079Z","data":{"content":"发生时"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.111Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.111Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.192Z","data":{"content":"C"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.204Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.204Z","data":{"content":"和"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.204Z","data":{"content":" A"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.204Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.204Z","data":{"content":"无法"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.212Z","data":{"content":"同时"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.212Z","data":{"content":"保证"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.243Z","data":{"content":"：\n\n"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.243Z","data":{"content":"```\n"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.243Z","data":{"content":"正常"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.267Z","data":{"content":"状态"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.301Z","data":{"content":":"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.301Z","data":{"content":"  "}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.319Z","data":{"content":" A"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.349Z","data":{"content":"节点"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.371Z","data":{"content":" ←"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.371Z","data":{"content":"网络"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.403Z","data":{"content":"→"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.403Z","data":{"content":" B"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.430Z","data":{"content":"节点"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.430Z","data":{"content":"   "}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.430Z","data":{"content":" ("}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.533Z","data":{"content":"C"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.533Z","data":{"content":" +"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.533Z","data":{"content":" A"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.534Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.534Z","data":{"content":"可以"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.534Z","data":{"content":"同时"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.534Z","data":{"content":"满足"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.574Z","data":{"content":")\n"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.574Z","data":{"content":"分区"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.574Z","data":{"content":"发生"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.582Z","data":{"content":":"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.582Z","data":{"content":"  "}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.582Z","data":{"content":" A"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.582Z","data":{"content":"节点"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.583Z","data":{"content":"  "}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.607Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.640Z","data":{"content":"   "}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.669Z","data":{"content":" B"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.669Z","data":{"content":"节点"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.669Z","data":{"content":"   "}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.701Z","data":{"content":" ("}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.701Z","data":{"content":"网络"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.728Z","data":{"content":"中断"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.771Z","data":{"content":")\n\n"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.771Z","data":{"content":"此时"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.796Z","data":{"content":"你必须"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.823Z","data":{"content":"选择"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.852Z","data":{"content":"：\n"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.852Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.852Z","data":{"content":" -"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.873Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.873Z","data":{"content":"让"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.906Z","data":{"content":" B"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.906Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.974Z","data":{"content":"节点"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.974Z","data":{"content":"拒绝"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.974Z","data":{"content":"写入"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.975Z","data":{"content":"/"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.988Z","data":{"content":"返回"}}
+{"type":"text","timestamp":"2026-07-03T08:08:32.988Z","data":{"content":"错误"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.022Z","data":{"content":" →"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.022Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.048Z","data":{"content":"牺牲"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.097Z","data":{"content":" A"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.157Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.157Z","data":{"content":"保证"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.158Z","data":{"content":" C"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.158Z","data":{"content":" ("}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.166Z","data":{"content":"CP"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.166Z","data":{"content":")\n"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.166Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.166Z","data":{"content":" -"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.166Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.166Z","data":{"content":"让"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.202Z","data":{"content":" B"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.202Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.202Z","data":{"content":"节点"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.203Z","data":{"content":"继续"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.203Z","data":{"content":"处理"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.227Z","data":{"content":"请求"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.255Z","data":{"content":"  "}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.286Z","data":{"content":" →"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.286Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.286Z","data":{"content":"数据"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.318Z","data":{"content":"可能"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.318Z","data":{"content":"不一致"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.318Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.346Z","data":{"content":"牺牲"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.346Z","data":{"content":" C"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.377Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.377Z","data":{"content":"保证"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.377Z","data":{"content":" A"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.404Z","data":{"content":" ("}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.404Z","data":{"content":"AP"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.404Z","data":{"content":")\n"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.404Z","data":{"content":"```\n\n"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.404Z","data":{"content":"分区"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.434Z","data":{"content":"一旦"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.506Z","data":{"content":"发生"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.506Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.506Z","data":{"content":"C"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.506Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.506Z","data":{"content":"和"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.506Z","data":{"content":" A"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.506Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.506Z","data":{"content":"就是"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.651Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.651Z","data":{"content":"互"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.651Z","data":{"content":"斥"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.651Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.651Z","data":{"content":"的"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.651Z","data":{"content":"——"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.652Z","data":{"content":"不存在"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.652Z","data":{"content":"一条"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.667Z","data":{"content":"\""}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.693Z","data":{"content":"既"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.726Z","data":{"content":"返回"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.766Z","data":{"content":"最新"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.766Z","data":{"content":"数据"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.787Z","data":{"content":"又"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.787Z","data":{"content":"保证"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.814Z","data":{"content":"不"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.814Z","data":{"content":"报"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.846Z","data":{"content":"错"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.846Z","data":{"content":"\""}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.846Z","data":{"content":"的"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.846Z","data":{"content":"路径"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.872Z","data":{"content":"。"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.872Z","data":{"content":"由于"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.909Z","data":{"content":"网络"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.934Z","data":{"content":"分区"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.934Z","data":{"content":"是"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.934Z","data":{"content":"物理"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.961Z","data":{"content":"上的"}}
+{"type":"text","timestamp":"2026-07-03T08:08:33.991Z","data":{"content":"必"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.020Z","data":{"content":"发"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.081Z","data":{"content":"事件"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.081Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.081Z","data":{"content":"所以"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.085Z","data":{"content":"系统"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.085Z","data":{"content":"永远"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.108Z","data":{"content":"无法"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.108Z","data":{"content":"同时"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.152Z","data":{"content":"满足"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.153Z","data":{"content":"三者"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.166Z","data":{"content":"。\n\n"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.166Z","data":{"content":"---\n\n"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.166Z","data":{"content":"###"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.166Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.166Z","data":{"content":"实际"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.192Z","data":{"content":"系统中的"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.193Z","data":{"content":"取舍"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.193Z","data":{"content":"\n\n"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.193Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.193Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.225Z","data":{"content":"系统"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.225Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.225Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.225Z","data":{"content":"选择"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.254Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.254Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.254Z","data":{"content":"放弃"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.283Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.283Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.324Z","data":{"content":"典型"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.346Z","data":{"content":"场景"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.375Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.375Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.375Z","data":{"content":"具体"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.415Z","data":{"content":"表现"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.415Z","data":{"content":" |\n"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.415Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.416Z","data":{"content":"------"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.416Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.416Z","data":{"content":":"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.443Z","data":{"content":"----"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.443Z","data":{"content":":|"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.443Z","data":{"content":":"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.443Z","data":{"content":"----"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.443Z","data":{"content":":|"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.443Z","data":{"content":"---------"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.462Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.462Z","data":{"content":"---------"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.462Z","data":{"content":"|\n"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.462Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.462Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.462Z","data":{"content":"Et"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.492Z","data":{"content":"cd"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.492Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.492Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.492Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.492Z","data":{"content":"CP"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.521Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.521Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.521Z","data":{"content":" A"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.564Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.564Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.564Z","data":{"content":"分布式"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.593Z","data":{"content":"锁"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.593Z","data":{"content":"、"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.593Z","data":{"content":"服务"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.639Z","data":{"content":"发现"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.695Z","data":{"content":"、"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.695Z","data":{"content":"配置"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.695Z","data":{"content":"管理"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.700Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.700Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.700Z","data":{"content":"集群"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.706Z","data":{"content":"失去"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.727Z","data":{"content":"多数"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.728Z","data":{"content":"节点"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.761Z","data":{"content":"时"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.761Z","data":{"content":"停止"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.784Z","data":{"content":"写入"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.784Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.831Z","data":{"content":"raft"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.842Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.871Z","data":{"content":"协议"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.907Z","data":{"content":"要求"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.907Z","data":{"content":" qu"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.939Z","data":{"content":"orum"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.939Z","data":{"content":"），"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.939Z","data":{"content":"返回"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.974Z","data":{"content":" `"}}
+{"type":"text","timestamp":"2026-07-03T08:08:34.998Z","data":{"content":"et"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.058Z","data":{"content":"cd"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.058Z","data":{"content":"server"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.058Z","data":{"content":":"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.059Z","data":{"content":" leader"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.102Z","data":{"content":" changed"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.111Z","data":{"content":"`"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.112Z","data":{"content":" —"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.139Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.139Z","data":{"content":"宁可"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.177Z","data":{"content":"不可"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.197Z","data":{"content":"用"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.197Z","data":{"content":"也不"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.197Z","data":{"content":"让"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.229Z","data":{"content":"读到"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.259Z","data":{"content":"不一致"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.259Z","data":{"content":"数据"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.259Z","data":{"content":" |\n"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.259Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.260Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.260Z","data":{"content":"M"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.288Z","data":{"content":"ongo"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.288Z","data":{"content":"DB"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.288Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.288Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.325Z","data":{"content":"默认"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.325Z","data":{"content":"）"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.345Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.345Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.345Z","data":{"content":"AP"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.345Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.345Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.345Z","data":{"content":" C"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.374Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.374Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.374Z","data":{"content":"内容"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.414Z","data":{"content":"管理"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.414Z","data":{"content":"、"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.414Z","data":{"content":"日志"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.433Z","data":{"content":"存储"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.462Z","data":{"content":"、"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.463Z","data":{"content":"IoT"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.493Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.493Z","data":{"content":"数据"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.525Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.525Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.525Z","data":{"content":"副本"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.554Z","data":{"content":"集"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.554Z","data":{"content":"模式下"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.582Z","data":{"content":"启用"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.612Z","data":{"content":" secondary"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.648Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.673Z","data":{"content":"读"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.673Z","data":{"content":"时"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.704Z","data":{"content":"可能"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.704Z","data":{"content":"返回"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.734Z","data":{"content":"旧"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.734Z","data":{"content":"数据"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.734Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.758Z","data":{"content":"最终"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.788Z","data":{"content":"一致性"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.788Z","data":{"content":"）；"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.788Z","data":{"content":"可"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.817Z","data":{"content":"配置"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.846Z","data":{"content":" `"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.876Z","data":{"content":"w"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.906Z","data":{"content":":"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.937Z","data":{"content":" majority"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.937Z","data":{"content":"`"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.937Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.966Z","data":{"content":"变为"}}
+{"type":"text","timestamp":"2026-07-03T08:08:35.999Z","data":{"content":" CP"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.000Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.023Z","data":{"content":"但"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.023Z","data":{"content":"写"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.066Z","data":{"content":"延迟"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.090Z","data":{"content":"增加"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.090Z","data":{"content":" |\n"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.090Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.090Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.091Z","data":{"content":"Post"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.120Z","data":{"content":"greSQL"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.120Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.120Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.120Z","data":{"content":"流"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.145Z","data":{"content":"复制"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.145Z","data":{"content":"）"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.145Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.145Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.187Z","data":{"content":"CP"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.187Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.187Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.187Z","data":{"content":" A"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.206Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.206Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.206Z","data":{"content":"金融"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.239Z","data":{"content":"交易"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.239Z","data":{"content":"、"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.239Z","data":{"content":"ERP"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.263Z","data":{"content":"、"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.264Z","data":{"content":"订单"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.294Z","data":{"content":"系统"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.294Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.294Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.294Z","data":{"content":"主"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.325Z","data":{"content":"库"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.325Z","data":{"content":"挂了"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.351Z","data":{"content":"后"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.377Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.377Z","data":{"content":"从"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.448Z","data":{"content":"库"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.449Z","data":{"content":"晋升"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.449Z","data":{"content":"为"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.465Z","data":{"content":"新的"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.465Z","data":{"content":"主"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.491Z","data":{"content":"库"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.491Z","data":{"content":"需要"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.491Z","data":{"content":"几"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.524Z","data":{"content":"秒"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.524Z","data":{"content":"到"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.524Z","data":{"content":"几十"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.569Z","data":{"content":"秒"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.569Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.569Z","data":{"content":"选举"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.587Z","data":{"content":"+"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.612Z","data":{"content":"W"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.639Z","data":{"content":"AL"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.640Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.640Z","data":{"content":"回"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.671Z","data":{"content":"放"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.671Z","data":{"content":"），"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.671Z","data":{"content":"这"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.699Z","data":{"content":"期间"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.700Z","data":{"content":"写"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.735Z","data":{"content":"不可"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.735Z","data":{"content":"用"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.781Z","data":{"content":" |\n"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.781Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.781Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.789Z","data":{"content":"Cass"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.789Z","data":{"content":"andra"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.789Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.789Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.821Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.821Z","data":{"content":"AP"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.821Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.821Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.822Z","data":{"content":" C"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.846Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.846Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.846Z","data":{"content":"时序"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.885Z","data":{"content":"数据"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.906Z","data":{"content":"、"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.906Z","data":{"content":"推荐"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.942Z","data":{"content":"系统"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.942Z","data":{"content":"、"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.942Z","data":{"content":"大规模"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.961Z","data":{"content":"写入"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.996Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.996Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:36.997Z","data":{"content":"使用"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.021Z","data":{"content":" hinted"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.048Z","data":{"content":" hand"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.048Z","data":{"content":"off"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.048Z","data":{"content":" +"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.048Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.079Z","data":{"content":"读"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.109Z","data":{"content":"修复"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.109Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.138Z","data":{"content":"写入"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.166Z","data":{"content":"总是"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.196Z","data":{"content":"成功"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.196Z","data":{"content":"；"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.224Z","data":{"content":"读"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.261Z","data":{"content":"时"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.261Z","data":{"content":"通过"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.318Z","data":{"content":" `"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.318Z","data":{"content":"CL"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.343Z","data":{"content":"."}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.386Z","data":{"content":"QU"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.386Z","data":{"content":"OR"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.386Z","data":{"content":"UM"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.386Z","data":{"content":"`"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.415Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.415Z","data":{"content":"可"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.427Z","data":{"content":"调"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.428Z","data":{"content":"平衡"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.458Z","data":{"content":"点"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.486Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.486Z","data":{"content":"但"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.516Z","data":{"content":"默认"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.516Z","data":{"content":"是"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.562Z","data":{"content":" AP"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.575Z","data":{"content":" |\n"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.575Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.575Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.575Z","data":{"content":"Redis"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.603Z","data":{"content":" Cluster"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.638Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.638Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.638Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.638Z","data":{"content":"CP"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.661Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.661Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.786Z","data":{"content":"分区"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.790Z","data":{"content":"时"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.802Z","data":{"content":"）"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.802Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.802Z","data":{"content":" A"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.802Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T08:08:37.804Z","data":{"content":"部分"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.021Z","data":{"content":"）"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.021Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.021Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.021Z","data":{"content":"缓存"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.021Z","data":{"content":"、"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.021Z","data":{"content":"会话"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.021Z","data":{"content":"管理"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.024Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.024Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.024Z","data":{"content":"主"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.024Z","data":{"content":"节点"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.025Z","data":{"content":"挂"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.025Z","data":{"content":"掉"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.025Z","data":{"content":"后"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.025Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.025Z","data":{"content":"从"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.070Z","data":{"content":"节点"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.070Z","data":{"content":"晋升"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.082Z","data":{"content":"期间"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.104Z","data":{"content":"该"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.132Z","data":{"content":"槽"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.158Z","data":{"content":"位"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.189Z","data":{"content":"不可"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.189Z","data":{"content":"用"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.220Z","data":{"content":"；"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.220Z","data":{"content":"网络"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.261Z","data":{"content":"脑"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.274Z","data":{"content":"裂"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.274Z","data":{"content":"时"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.307Z","data":{"content":"可能"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.307Z","data":{"content":"丢"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.330Z","data":{"content":"数据"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.330Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.330Z","data":{"content":"牺牲"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.360Z","data":{"content":" C"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.394Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.394Z","data":{"content":"的程度"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.424Z","data":{"content":"取决于"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.456Z","data":{"content":"配置"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.487Z","data":{"content":"）"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.487Z","data":{"content":" |\n"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.487Z","data":{"content":"|"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.487Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.487Z","data":{"content":"D"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.514Z","data":{"content":"ynam"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.514Z","data":{"content":"o"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.514Z","data":{"content":"DB"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.514Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.515Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.515Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.543Z","data":{"content":"AP"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.543Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.543Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.543Z","data":{"content":" C"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.543Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.577Z","data":{"content":"弱"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.601Z","data":{"content":"一致性"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.627Z","data":{"content":"读"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.655Z","data":{"content":"）"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.655Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.655Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.655Z","data":{"content":"购物"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.701Z","data":{"content":"车"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.701Z","data":{"content":"、"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.701Z","data":{"content":"用户"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.721Z","data":{"content":"偏好"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.742Z","data":{"content":" |"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.774Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.775Z","data":{"content":"默认"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.852Z","data":{"content":"最终"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.860Z","data":{"content":"一致性"}}
+{"type":"text","timestamp":"2026-07-03T08:08:38.865Z","data":{"content":"读"}}
+{"type":"text","timestamp":"2026-07-03T08:08:39.271Z","data":{"content":"；"}}
+{"type":"text","timestamp":"2026-07-03T08:08:39.271Z","data":{"content":"可选"}}
+{"type":"text","timestamp":"2026-07-03T08:08:39.300Z","data":{"content":"强"}}
+{"type":"text","timestamp":"2026-07-03T08:08:39.300Z","data":{"content":"一致性"}}
+{"type":"text","timestamp":"2026-07-03T08:08:39.301Z","data":{"content":"读"}}
+{"type":"text","timestamp":"2026-07-03T08:08:39.301Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T08:08:39.303Z","data":{"content":"牺牲"}}
+{"type":"text","timestamp":"2026-07-03T08:08:39.303Z","data":{"content":"可用"}}
+{"type":"text","timestamp":"2026-07-03T08:08:39.303Z","data":{"content":"性"}}
+{"type":"text","timestamp":"2026-07-03T08:08:39.304Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T08:08:39.304Z","data":{"content":"吞吐"}}
+{"type":"text","timestamp":"2026-07-03T08:08:39.304Z","data":{"content":"量"}}
+{"type":"text","timestamp":"2026-07-03T08:08:39.304Z","data":{"content":"减"}}
+{"type":"text","timestamp":"2026-07-03T08:08:39.304Z","data":{"content":"半"}}
+{"type":"text","timestamp":"2026-07-03T08:08:39.304Z","data":{"content":"）"}}
+{"type":"text","timestamp":"2026-07-03T08:08:39.304Z","data":{"content":" |\n\n"}}
+{"type":"text","timestamp":"2026-07-03T08:08:39.304Z","data":{"content":"####"}}
+{"type":"text","timestamp":"2026-07-03T08:08:39.304Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:39.304Z","data":{"content":"关键"}}
+{"type":"text","timestamp":"2026-07-03T08:08:39.304Z","data":{"content":"洞察"}}
+{"type":"text","timestamp":"2026-07-03T08:08:39.304Z","data":{"content":"\n\n"}}
+{"type":"text","timestamp":"2026-07-03T08:08:39.304Z","data":{"content":"-"}}
+{"type":"text","timestamp":"2026-07-03T08:08:39.304Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T08:08:39.305Z","data":{"content":"\""}}
+{"type":"text","timestamp":"2026-07-03T08:08:39.305Z","data":{"content":"选"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.167Z","data":{"content":"两个"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.200Z","data":{"content":"\""}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.200Z","data":{"content":"是"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.260Z","data":{"content":"理论"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.276Z","data":{"content":"简化"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.298Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.329Z","data":{"content":" —"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.329Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.329Z","data":{"content":"现实中"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.341Z","data":{"content":"通过"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.358Z","data":{"content":"配置"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.377Z","data":{"content":"可以在"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.381Z","data":{"content":" C"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.397Z","data":{"content":"-A"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.400Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.400Z","data":{"content":"连续"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.416Z","data":{"content":"谱"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.417Z","data":{"content":"上"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.417Z","data":{"content":"滑动"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.420Z","data":{"content":"。"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.420Z","data":{"content":"M"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.429Z","data":{"content":"ongo"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.430Z","data":{"content":"DB"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.430Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.430Z","data":{"content":"可"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.432Z","data":{"content":"配"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.434Z","data":{"content":"成"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.441Z","data":{"content":" CP"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.441Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.441Z","data":{"content":"Cass"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.443Z","data":{"content":"andra"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.443Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.443Z","data":{"content":"可通过"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.447Z","data":{"content":" `"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.447Z","data":{"content":"CL"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.448Z","data":{"content":"."}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.448Z","data":{"content":"QU"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.452Z","data":{"content":"OR"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.452Z","data":{"content":"UM"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.452Z","data":{"content":"`"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.452Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.452Z","data":{"content":"读"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.454Z","data":{"content":"拿到"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.456Z","data":{"content":"强"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.457Z","data":{"content":"一致性"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.457Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.465Z","data":{"content":"代价"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.465Z","data":{"content":"是"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.466Z","data":{"content":"可用"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.467Z","data":{"content":"性"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.467Z","data":{"content":"降低"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.468Z","data":{"content":"。\n"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.468Z","data":{"content":"-"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.468Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.468Z","data":{"content":"P"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.468Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.470Z","data":{"content":"几乎"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.470Z","data":{"content":"必"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.470Z","data":{"content":"选"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.470Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.470Z","data":{"content":" —"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.472Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.472Z","data":{"content":"网络"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.472Z","data":{"content":"分区"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.472Z","data":{"content":"不是"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.472Z","data":{"content":"\""}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.474Z","data":{"content":"如果"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.474Z","data":{"content":"\""}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.474Z","data":{"content":"而是"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.474Z","data":{"content":"\""}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.474Z","data":{"content":"何时"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.474Z","data":{"content":"\"。"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.474Z","data":{"content":"放弃"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.477Z","data":{"content":" P"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.477Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.477Z","data":{"content":"意味着"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.478Z","data":{"content":"你的"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.478Z","data":{"content":"系统"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.478Z","data":{"content":"只能在"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.478Z","data":{"content":"单"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.478Z","data":{"content":"机房"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.478Z","data":{"content":"单"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.478Z","data":{"content":"网络"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.499Z","data":{"content":"内"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.499Z","data":{"content":"运行"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.499Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.526Z","data":{"content":"一旦"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.526Z","data":{"content":"发生"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.550Z","data":{"content":"网络"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.550Z","data":{"content":"故障"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.594Z","data":{"content":"整个"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.594Z","data":{"content":"系统"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.594Z","data":{"content":"就"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.594Z","data":{"content":"挂了"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.702Z","data":{"content":"，"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.703Z","data":{"content":"这在"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.740Z","data":{"content":"生产"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.740Z","data":{"content":"环境中"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.740Z","data":{"content":"不可"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.740Z","data":{"content":"接受"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.740Z","data":{"content":"。\n"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.740Z","data":{"content":"-"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.740Z","data":{"content":" **"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.740Z","data":{"content":"\""}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.769Z","data":{"content":"CP"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.799Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.799Z","data":{"content":"战胜"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.824Z","data":{"content":" AP"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.862Z","data":{"content":"\""}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.862Z","data":{"content":"还是"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.891Z","data":{"content":"\""}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.891Z","data":{"content":"AP"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.891Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.891Z","data":{"content":"战胜"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.924Z","data":{"content":" CP"}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.924Z","data":{"content":"\""}}
+{"type":"text","timestamp":"2026-07-03T08:08:40.924Z","data":{"content":"取决于"}}
+{"type":"text","timestamp":"2026-07-03T08:08:41.014Z","data":{"content":"业务"}}
+{"type":"text","timestamp":"2026-07-03T08:08:41.016Z","data":{"content":"**"}}
+{"type":"text","timestamp":"2026-07-03T08:08:41.018Z","data":{"content":" —"}}
+{"type":"text","timestamp":"2026-07-03T08:08:41.018Z","data":{"content":" "}}
+{"type":"text","timestamp":"2026-07-03T08:08:41.018Z","data":{"content":"银行"}}
+{"type":"text","timestamp":"2026-07-03T08:08:41.044Z","data":{"content":"选"}}
+{"type":"text","timestamp":"2026-07-03T08:08:41.070Z","data":{"content":" CP"}}
+{"type":"text","timestamp":"2026-07-03T08:08:41.070Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T08:08:41.070Z","data":{"content":"宁"}}
+{"type":"text","timestamp":"2026-07-03T08:08:41.101Z","data":{"content":"死"}}
+{"type":"text","timestamp":"2026-07-03T08:08:41.123Z","data":{"content":"不给"}}
+{"type":"text","timestamp":"2026-07-03T08:08:41.161Z","data":{"content":"错"}}
+{"type":"text","timestamp":"2026-07-03T08:08:41.183Z","data":{"content":"账"}}
+{"type":"text","timestamp":"2026-07-03T08:08:41.183Z","data":{"content":"），"}}
+{"type":"text","timestamp":"2026-07-03T08:08:41.183Z","data":{"content":"社交媒体"}}
+{"type":"text","timestamp":"2026-07-03T08:08:41.210Z","data":{"content":"选"}}
+{"type":"text","timestamp":"2026-07-03T08:08:41.210Z","data":{"content":" AP"}}
+{"type":"text","timestamp":"2026-07-03T08:08:41.211Z","data":{"content":"（"}}
+{"type":"text","timestamp":"2026-07-03T08:08:41.211Z","data":{"content":"宁可"}}
+{"type":"text","timestamp":"2026-07-03T08:08:41.252Z","data":{"content":"显示"}}
+{"type":"text","timestamp":"2026-07-03T08:08:41.272Z","data":{"content":"已"}}
+{"type":"text","timestamp":"2026-07-03T08:08:41.297Z","data":{"content":"过"}}
+{"type":"text","timestamp":"2026-07-03T08:08:41.297Z","data":{"content":"时的"}}
+{"type":"text","timestamp":"2026-07-03T08:08:41.327Z","data":{"content":"赞"}}
+{"type":"text","timestamp":"2026-07-03T08:08:41.357Z","data":{"content":"数"}}
+{"type":"text","timestamp":"2026-07-03T08:08:41.357Z","data":{"content":"也不能"}}
+{"type":"text","timestamp":"2026-07-03T08:08:41.357Z","data":{"content":"打"}}
+{"type":"text","timestamp":"2026-07-03T08:08:41.394Z","data":{"content":"不开"}}
+{"type":"text","timestamp":"2026-07-03T08:08:41.394Z","data":{"content":"页面"}}
+{"type":"text","timestamp":"2026-07-03T08:08:41.394Z","data":{"content":"）。"}}
+{"type":"done","timestamp":"2026-07-03T08:08:41.435Z","data":{"result":"）。","toolCalls":0,"toolErrors":0,"turns":0,"tokens":20819,"cacheReadTokens":0,"cost":0,"durationMs":15543,"sessionId":"c64cbe80-9ff8-49db-ba2e-a42fcf55f785"}}

@@ -1,0 +1,112 @@
+[
+  {
+    "id": "C1",
+    "status": "PASS",
+    "tokens": 46002,
+    "cost": 0,
+    "elapsedS": 48,
+    "toolCalls": 11,
+    "errors": 0,
+    "mode": "qa",
+    "message": "给我一份今日 AI/LLM 行业简报（2026年7月）。覆盖：主要公司动态（OpenAI/Anthropic/Google/Meta）、模型发布、政策监管、开源社区。至少4个章节，末尾列出 Sources。"
+  },
+  {
+    "id": "C2",
+    "status": "PASS",
+    "tokens": 106587,
+    "cost": 0,
+    "elapsedS": 55,
+    "toolCalls": 6,
+    "errors": 0,
+    "mode": "qa",
+    "message": "比较 PostgreSQL 和 MySQL 在 2026 年的现状。至少包含：基本档案表、性能对比表、功能特性对比表、适用场景推荐表。"
+  },
+  {
+    "id": "C3",
+    "status": "PASS",
+    "tokens": 53099,
+    "cost": 0,
+    "elapsedS": 66,
+    "toolCalls": 9,
+    "errors": 0,
+    "mode": "qa",
+    "message": "评估在 2026 年用 Rust 替代 C++ 做系统编程的利弊。包含：代码对比（同一小功能两种写法）、性能数据、生态成熟度、学习曲线、行业采用案例。"
+  },
+  {
+    "id": "C4",
+    "status": "PASS",
+    "tokens": 56386,
+    "cost": 0,
+    "elapsedS": 53,
+    "toolCalls": 9,
+    "errors": 0,
+    "mode": "qa",
+    "message": "全面对比 npm、pnpm、yarn、bun 四个包管理器的 2026 年现状。包含：基本档案、性能基准（安装速度/磁盘占用）、功能特性表、优缺点、场景推荐。"
+  },
+  {
+    "id": "C5",
+    "status": "PASS",
+    "tokens": 36226,
+    "cost": 0,
+    "elapsedS": 14,
+    "toolCalls": 0,
+    "errors": 0,
+    "mode": "qa",
+    "message": "用中文解释分布式系统中的 CAP 理论。包含：定义、三个属性的含义、为什么不能三者兼得、实际系统中的取舍案例（如 MongoDB/PostgreSQL/Etcd 各选择了哪两个）。用表格呈现。"
+  },
+  {
+    "id": "C6",
+    "status": "PASS",
+    "tokens": 37254,
+    "cost": 0,
+    "elapsedS": 24,
+    "toolCalls": 0,
+    "errors": 0,
+    "mode": "qa",
+    "message": "设计一个 URL 短链接服务（如 bit.ly）的系统架构。包含：API 设计（至少两个端点）、数据库选型与 schema、高并发处理策略、短码生成算法（对比多种方案）。用表格呈现。"
+  },
+  {
+    "id": "C7",
+    "status": "PASS",
+    "tokens": 53652,
+    "cost": 0,
+    "elapsedS": 72,
+    "toolCalls": 10,
+    "errors": 0,
+    "mode": "qa",
+    "message": "Kubernetes vs Nomad vs Docker Swarm 在 2026 年容器编排选型。含：基本档案、架构对比、功能矩阵表、性能开销、学习曲线、场景推荐。"
+  },
+  {
+    "id": "C8",
+    "status": "PASS",
+    "tokens": 37841,
+    "cost": 0,
+    "elapsedS": 25,
+    "toolCalls": 0,
+    "errors": 0,
+    "mode": "qa",
+    "message": "解释 JWT（JSON Web Token）的工作原理和结构（header/payload/signature）。包含安全最佳实践（何时用/何时不用、刷新策略、存储位置）。给出代码示例。"
+  },
+  {
+    "id": "C9",
+    "status": "PASS",
+    "tokens": 109676,
+    "cost": 0,
+    "elapsedS": 41,
+    "toolCalls": 6,
+    "errors": 0,
+    "mode": "qa",
+    "message": "如何优化 React 应用的首次加载性能？按优先级排列：1)代码分割 2)图片优化 3)缓存策略 4)SSR/SSG 5)Bundle 分析。每项给出具体的性能提升数据（如减少 X% 的 FCP/LCP）。"
+  },
+  {
+    "id": "C10",
+    "status": "PASS",
+    "tokens": 37910,
+    "cost": 0,
+    "elapsedS": 27,
+    "toolCalls": 0,
+    "errors": 0,
+    "mode": "qa",
+    "message": "对比 GraphQL 和 REST API 的设计哲学。从数据获取效率、类型系统、缓存策略、错误处理、学习曲线、版本管理六个维度分析。给出同一功能的两种实现代码示例。"
+  }
+]

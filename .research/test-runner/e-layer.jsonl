@@ -1,0 +1,5 @@
+{"id":"E1","message":"连续回答 20 个简短问题：(1) 1+1=? (2) 什么是 TypeScript? (3) Node.js 版本怎么查? (4) React 是谁开发的? (5) HTTP 状态码 200 是什么意思? (6) git clone 做什么? (7) npm 全称是什么? (8) CSS 是什么? (9) JSON 全称? (10) async/await 是什么? (11) Linux 是什么? (12) localhost 是什么? (13) REST 是什么? (14) SQL 是什么? (15) DOM 是什么? (16) Markdown 是什么? (17) 12+34=? (18) let 和 const 区别? (19) package.json 是什么? (20) tsconfig.json 是什么? 请一次性按编号顺序回答所有 20 个问题，每题 1-2 句话。","mode":"qa","maxTurns":1,"verify":"所有20道题都回答了，编号正确"}
+{"id":"E2","message":"分析以下 50KB 的日志数据，找出所有 ERROR 级别的日志行并按时间排序输出：[后面跟 200 行模拟日志数据]","mode":"qa","maxTurns":3,"verify":"不崩溃，能处理大数据输入"}
+{"id":"E3","message":"[Phase 1: plan 模式] 先分析项目结构，不做任何修改。[Phase 2: deep 模式] 创建一个新文件 src/test-mode.ts。[Phase 3: qa 模式] 验证文件是否存在。[Phase 4: deep 模式] 删除该文件。","mode":"deep","maxTurns":10,"verify":"模式切换后权限正确，文件创建/验证/删除正确"}
+{"id":"E4","message":"请全用中文回答：解释一下"闭包(closure)"是什么。然后写一个包含闭包的中文注释的 JavaScript 示例代码。最后用中文解释为什么这个闭包能工作。","mode":"qa","maxTurns":3,"verify":"中文输出无乱码，代码示例正确，解释通顺"}
+{"id":"E5","message":"创建 10 个文件：src/many/file-1.ts 到 file-10.ts。每个文件导出一个函数返回对应的数字（file-1 返回 1，以此类推）。一次性用 write 工具创建所有文件。","mode":"deep","maxTurns":15,"verify":"10个文件全部创建，内容各自正确"}
