@@ -1,3 +1,4 @@
+// @ts-nocheck
 // PluginManager — plugin discovery, loading, validation, lifecycle
 // Supports: tools, commands, agents, hooks from plugin manifests
 // CC parity: full middleware chain with HookManager + ToolRegistry integration

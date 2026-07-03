@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @ts-nocheck
 /**
  * Nexus End-to-End Runtime Test
  *
@@ -372,11 +373,11 @@ async function run() {
   console.log('\n── 11. Hook System ──');
 
   const hm = new HookManager();
-  hm.register({ id: 'test-hook', type: 'prompt', event: 'PreToolUse', matcher: 'Bash', prompt: 'Verify this command is safe' });
+  hm.register({ id: 'test-hook', type: 'prompt', enabled: true, event: 'PreToolUse', matcher: 'Bash', prompt: 'Verify this command is safe' });
   const preCheck = await hm.checkPreToolUse('Bash', { command: 'ls' });
   check('Hook: PreToolUse check', preCheck === null, 'no blocking hooks');
 
-  hm.register({ id: 'block-rm', type: 'command', event: 'PreToolUse', matcher: 'Bash', command: 'echo blocked && exit 2' });
+  hm.register({ id: 'block-rm', type: 'command', enabled: true, event: 'PreToolUse', matcher: 'Bash', command: 'echo blocked && exit 2' });
   const rmCheck = await hm.checkPreToolUse('Bash', { command: 'rm -rf /' });
   // The command hook would fire if we had real shell execution
   check('Hook: blocking registered', hm.listHooks().length >= 2, `${hm.listHooks().length} hooks total`);

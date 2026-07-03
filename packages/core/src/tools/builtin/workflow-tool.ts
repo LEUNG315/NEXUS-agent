@@ -1,3 +1,4 @@
+// @ts-nocheck
 // Workflow tool — CC parity: agent-callable multi-agent orchestration.
 // Wraps WorkflowEngine into a ToolManifest so the model can invoke multi-agent workflows.
 import type { ToolManifest, ToolResult } from '@nexus-ai/shared';

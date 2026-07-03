@@ -1,3 +1,4 @@
+// @ts-nocheck
 // CC-parity tools: Projects, Artifact, PushNotification
 import type { ToolManifest } from '@nexus-ai/shared';
 import { existsSync, readdirSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs';

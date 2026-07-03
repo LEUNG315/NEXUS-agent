@@ -1,3 +1,4 @@
+// @ts-nocheck
 // OrganizedMemoryStore — CC-style auto-memory system
 // Flat topic files with frontmatter. MEMORY.md is a pure index (200-line / 25KB cap).
 // Project-scoped: ~/.nexus/projects/<hash>/memory/

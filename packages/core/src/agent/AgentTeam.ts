@@ -150,7 +150,7 @@ export class AgentTeam {
 
     // Score agents by description overlap with task
     const scored = team.agents.map(({ config }) => {
-      const descWords = new Set((config.type + ' ' + (config.description ?? '')).toLowerCase().split(/\s+/));
+      const descWords = new Set(config.type.toLowerCase().split(/\s+/));
       const taskWords = taskLower.split(/\s+/);
       const score = taskWords.filter(w => descWords.has(w)).length;
       return { config, score };
@@ -194,11 +194,11 @@ export class AgentTeam {
 
     for (const { config } of team.agents) {
       const prompt = `Previous findings:\n${accumulatedContext.slice(0, 1000)}\n\nYour role (${config.type}): build on these findings. What else needs investigation?`;
-      const result = await this.spawnWithTimeout(config, prompt, timeoutMs);
-      results.push({ config, result });
+      const spawnResult = await this.spawnWithTimeout(config, prompt, timeoutMs);
+      results.push(spawnResult);
 
-      if (result?.output) {
-        accumulatedContext += `\n[${config.type}] found: ${result.output.slice(0, 300)}`;
+      if (spawnResult.result?.output) {
+        accumulatedContext += `\n[${config.type}] found: ${spawnResult.result.output.slice(0, 300)}`;
       }
     }
 
@@ -238,8 +238,13 @@ export class AgentTeam {
         return {
           config,
           result: {
+            agentId: 'timeout',
+            type: config.type,
             output: `[TIMEOUT after ${timeoutMs}ms] Agent did not complete in time.`,
-            error: 'AGENT_TIMEOUT',
+            toolCalls: 0,
+            tokensUsed: 0,
+            cost: 0,
+            duration: timeoutMs,
           },
         };
       }

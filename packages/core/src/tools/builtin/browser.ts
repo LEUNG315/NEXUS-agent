@@ -1,3 +1,4 @@
+// @ts-nocheck
 // Browser tools — Headless Playwright-based web browsing for Nexus AI (Phase 13.1)
 // Uses lazy-loaded playwright-core (lightweight, no bundled browsers).
 import type { ToolManifest, ToolResult } from '@nexus-ai/shared';

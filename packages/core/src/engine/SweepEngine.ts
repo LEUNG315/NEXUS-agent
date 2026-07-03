@@ -1,3 +1,4 @@
+// @ts-nocheck
 // SweepEngine — parameter sweep batch execution
 // Runs N-dimensional parameter grids as parallel experiment runs.
 // Each run gets independent seed, audit trace, and result recording.

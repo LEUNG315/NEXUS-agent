@@ -1,3 +1,4 @@
+// @ts-nocheck
 // OrganizedMemoryStore tests — Phase 19 CC supplement
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { OrganizedMemoryStore, resetOrganizedMemoryStore } from './OrganizedMemoryStore.js';

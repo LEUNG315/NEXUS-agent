@@ -159,7 +159,8 @@ export class GlobalMemory {
       return this.cache;
     }
     try {
-      this.cache = JSON.parse(readFileSync(path, 'utf-8'));
+      const parsed = JSON.parse(readFileSync(path, 'utf-8')) as GlobalImpressionFile;
+      this.cache = parsed;
     } catch {
       this.cache = { impressions: [], lastConsolidated: new Date().toISOString() };
     }
