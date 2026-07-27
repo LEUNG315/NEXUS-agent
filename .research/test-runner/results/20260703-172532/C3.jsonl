@@ -1,2 +1,0 @@
-{"type":"start","timestamp":"2026-07-03T09:26:35.675Z","data":{"message":"评估在 2026 年用 Rust 替代 C++ 做系统编程的利弊。包含：代码对比（同一小功能两种写法）、性能数据、生态成熟度、学习曲线、行业采用案例。","sessionId":null}}
-{"type":"error","timestamp":"2026-07-03T09:27:06.137Z","data":{"error":"All 3 retries exhausted","code":"PROVIDER_API_ERROR","recoverable":false}}

@@ -1,2 +1,0 @@
-{"type":"start","timestamp":"2026-07-03T09:27:06.668Z","data":{"message":"全面对比 npm、pnpm、yarn、bun 四个包管理器的 2026 年现状。包含：基本档案、性能基准（安装速度/磁盘占用）、功能特性表、优缺点、场景推荐。","sessionId":null}}
-{"type":"error","timestamp":"2026-07-03T09:27:37.438Z","data":{"error":"All 3 retries exhausted","code":"PROVIDER_API_ERROR","recoverable":false}}

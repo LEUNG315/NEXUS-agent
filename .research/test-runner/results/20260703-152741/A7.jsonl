@@ -1,7 +1,0 @@
-{"type":"start","timestamp":"2026-07-03T07:29:12.042Z","data":{"message":"用 web-fetch 获取 https://example.com 的页面标题","sessionId":null}}
-{"type":"tool-call","timestamp":"2026-07-03T07:29:13.824Z","data":{"name":"TodoWrite","args":{"todos":[{"subject":"Fetch https://example.com and extract page title","status":"in-progress"}],"merge":true}}}
-{"type":"tool-result","timestamp":"2026-07-03T07:29:13.828Z","data":{"output":"{\"todos\":[{\"id\":\"419d8cfe-32d6-470b-bd96-f338ae8fc6ec\",\"subject\":\"Fetch https://example.com and extract page title\",\"description\":\"\",\"status\":\"in-progress\",\"createdAt\":\"2026-07-03T07:29:13.827Z\",\"updatedAt\":\"2026-07-03T07:29:13.827Z\"}],\"count\":1,\"byStatus\":{\"pending\":0,\"in_progress\":0,\"completed\":0}}","truncated":false}}
-{"type":"tool-call","timestamp":"2026-07-03T07:29:15.147Z","data":{"name":"web-fetch","args":{"url":"https://example.com"}}}
-{"type":"tool-result","timestamp":"2026-07-03T07:29:15.922Z","data":{"output":"This domain is for use in documentation examples without needing permission. Avoid use in operations.Learn more","truncated":false}}
-{"type":"tool-call","timestamp":"2026-07-03T07:29:18.797Z","data":{"name":"web-fetch","args":{"url":"https://example.com","mode":"raw"}}}
-{"type":"error","timestamp":"2026-07-03T07:29:18.797Z","data":{"error":"Reached max-turns limit (2)","code":"MAX_TURNS_EXCEEDED"}}

@@ -1,2 +1,0 @@
-{"type":"start","timestamp":"2026-07-03T09:20:10.718Z","data":{"message":"当前 src/app.ts 所有路由都在一个文件里。请拆分为：routes/health.ts（/api/health）、routes/users.ts（/api/users）、routes/products.ts（/api/products）。每个路由文件用 express.Router()。在 app.ts 中用 app.use() 挂载。","sessionId":null}}
-{"type":"error","timestamp":"2026-07-03T09:20:41.848Z","data":{"error":"All 3 retries exhausted","code":"PROVIDER_API_ERROR","recoverable":false}}

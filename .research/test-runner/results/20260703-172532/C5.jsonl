@@ -1,2 +1,0 @@
-{"type":"start","timestamp":"2026-07-03T09:27:37.967Z","data":{"message":"用中文解释分布式系统中的 CAP 理论。包含：定义、三个属性的含义、为什么不能三者兼得、实际系统中的取舍案例（如 MongoDB/PostgreSQL/Etcd 各选择了哪两个）。用表格呈现。","sessionId":null}}
-{"type":"error","timestamp":"2026-07-03T09:28:08.866Z","data":{"error":"All 3 retries exhausted","code":"PROVIDER_API_ERROR","recoverable":false}}
